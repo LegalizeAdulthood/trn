@@ -13,6 +13,7 @@
 #include <trn/artsrch.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
+#include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/head.h>
@@ -23,7 +24,6 @@
 #include <trn/respond.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
-#include <trn/search.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>

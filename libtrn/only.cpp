@@ -6,10 +6,10 @@
 #include <trn/only.h>
 
 #include <config/common.h>
+#include <trn/CompiledRegex.h>
 #include <trn/final.h>
 #include <trn/ngdata.h>
 #include <trn/ngsrch.h>
-#include <trn/search.h>
 #include <trn/trn.h>
 #include <trn/util.h>
 

@@ -13,6 +13,7 @@ add_library(libtrn
     include/trn/change_dir.h
     charsubst.cpp include/trn/charsubst.h
     color.cpp include/trn/color.h
+    CompiledRegex.cpp include/trn/CompiledRegex.h regex-bytecode.h
     DataSourceConfig.cpp include/trn/DataSourceConfig.h
     datasrc.cpp include/trn/datasrc.h
     decode.cpp include/trn/decode.h

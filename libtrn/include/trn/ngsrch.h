@@ -5,7 +5,7 @@
 #ifndef TRN_NGSRCH_H
 #define TRN_NGSRCH_H
 
-#include <trn/search.h>
+#include <trn/CompiledRegex.h>
 
 #include <string_view>
 

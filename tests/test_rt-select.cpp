@@ -20,6 +20,7 @@
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/score.h>
+#include <trn/search.h>
 #include <trn/smisc.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>

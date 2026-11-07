@@ -9,6 +9,7 @@
 #include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
 #include <trn/autosub.h>
+#include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/ngdata.h>
 #include <trn/ngsrch.h>
@@ -17,7 +18,6 @@
 #include <trn/rcstuff.h>
 #include <trn/rt-page.h>
 #include <trn/rt-select.h>
-#include <trn/search.h>
 #include <trn/size_cast.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>

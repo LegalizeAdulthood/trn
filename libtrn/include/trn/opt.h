@@ -5,10 +5,10 @@
 #ifndef TRN_OPT_H
 #define TRN_OPT_H
 
+#include <trn/CompiledRegex.h>
 #include <trn/enum-flags.h>
 #include <trn/head.h>
 #include <trn/init.h>
-#include <trn/search.h>
 
 #include <filesystem>
 #include <optional>

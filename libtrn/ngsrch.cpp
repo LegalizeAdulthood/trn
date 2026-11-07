@@ -7,6 +7,7 @@
 
 #include <config/common.h>
 #include <trn/addng.h>
+#include <trn/CompiledRegex.h>
 #include <trn/final.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
@@ -15,7 +16,6 @@
 #include <trn/rcstuff.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
-#include <trn/search.h>
 #include <trn/terminal.h>
 
 #include <fmt/format.h>

@@ -15,6 +15,7 @@
 #include <trn/cache.h>
 #include <trn/charsubst.h>
 #include <trn/color.h>
+#include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/head.h>
@@ -31,7 +32,6 @@
 #include <trn/rt-util.h>
 #include <trn/rt-wumpus.h>
 #include <trn/rthread.h>
-#include <trn/search.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>

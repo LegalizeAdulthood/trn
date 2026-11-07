@@ -9,6 +9,7 @@
 #include <trn/artio.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
+#include <trn/CompiledRegex.h>
 #include <trn/final.h>
 #include <trn/head.h>
 #include <trn/intrp.h>
@@ -19,7 +20,6 @@
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
-#include <trn/search.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 

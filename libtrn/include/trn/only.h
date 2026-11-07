@@ -9,7 +9,7 @@
 
 // TODO: why does this need to be here?
 #ifndef NBRA
-#include <trn/search.h>
+#include <trn/CompiledRegex.h>
 #endif
 
 #include <array>

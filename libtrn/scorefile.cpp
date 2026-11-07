@@ -12,12 +12,12 @@
 #include <config/env.h>
 #include <config/string_case_compare.h>
 #include <trn/cache.h>
+#include <trn/CompiledRegex.h> // regex matches
 #include <trn/head.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/rt-util.h>
 #include <trn/score.h>  // shared stuff...
-#include <trn/search.h> // regex matches
 #include <trn/size_cast.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h> // finish_command()

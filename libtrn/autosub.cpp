@@ -7,9 +7,9 @@
 
 #include <config/common.h>
 #include <config/env.h>
+#include <trn/CompiledRegex.h>
 #include <trn/final.h>
 #include <trn/ngsrch.h>
-#include <trn/search.h>
 
 #include <fmt/format.h>
 

@@ -3,6 +3,8 @@
 
 #include <trn/search.h>
 
+#include <trn/CompiledRegex.h>
+
 #include <gtest/gtest.h>
 
 #include <cstddef>

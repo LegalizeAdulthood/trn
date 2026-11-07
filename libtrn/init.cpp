@@ -35,6 +35,7 @@
 #include <trn/rcstuff.h>
 #include <trn/respond.h>
 #include <trn/rthread.h>
+#include <trn/search.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/univ.h>

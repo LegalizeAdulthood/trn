@@ -5,8 +5,8 @@
 #ifndef TRN_ARTSRCH_H
 #define TRN_ARTSRCH_H
 
+#include <trn/CompiledRegex.h>
 #include <trn/head.h>
-#include <trn/search.h>
 
 #include <functional>
 #include <string>

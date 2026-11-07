@@ -7,7 +7,7 @@
 
 #include <config/typedef.h>
 
-#include "trn/search.h"
+#include "trn/CompiledRegex.h"
 
 #include <string>
 #include <string_view>

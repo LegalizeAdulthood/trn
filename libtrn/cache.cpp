@@ -8,6 +8,7 @@
 
 #include <config/common.h>
 #include <trn/bits.h>
+#include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/hash.h>
@@ -25,7 +26,6 @@
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/score.h>
-#include <trn/search.h>
 #include <trn/string-algos.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>

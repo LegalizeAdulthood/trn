@@ -9,6 +9,7 @@
 #include <config/env.h>
 #include <config/fdio.h>
 #include <nntp/nntpclient.h>
+#include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/IniDocument.h>
@@ -16,7 +17,6 @@
 #include <trn/IniSection.h>
 #include <trn/IniSectionValues.h>
 #include <trn/intrp.h>
-#include <trn/search.h>
 #include <trn/smisc.h> // g_s_default_cmd
 #include <trn/string-algos.h>
 #include <trn/terminal.h>

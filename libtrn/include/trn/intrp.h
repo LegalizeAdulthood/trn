@@ -5,7 +5,7 @@
 #ifndef TRN_INTRP_H
 #define TRN_INTRP_H
 
-#include <trn/search.h>
+#include <trn/CompiledRegex.h>
 
 #include <cstddef>
 #include <string>
