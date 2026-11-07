@@ -5,6 +5,7 @@
 
 #include <trn/artio.h>
 #include <trn/PresentationBuffer.h>
+#include <trn/PreserveArticleBuffer.h>
 
 #include "artio-buffer.h"
 
@@ -41,23 +42,6 @@ char            g_wrapped_nl{WRAPPED_NL}; //
 int             g_word_wrap_offset{8};    // right-hand column size (0 is off)
 
 PresentationBuffer g_art_buf;
-
-PreserveArticleBuffer::PreserveArticleBuffer() :
-    m_buffer{std::move(g_art_buf.bytes)},
-    m_position{g_art_buf.pos()},
-    m_seek{g_art_buf.seek()},
-    m_length{g_art_buf.len()}
-{
-    g_art_buf.clear_art_buf();
-}
-
-PreserveArticleBuffer::~PreserveArticleBuffer()
-{
-    g_art_buf.bytes = std::move(m_buffer);
-    g_art_buf.position = m_position;
-    g_art_buf.set_seek(m_seek);
-    g_art_buf.length = m_length;
-}
 
 // open an article, unless it's already open
 

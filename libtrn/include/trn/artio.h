@@ -8,6 +8,7 @@
 #include <config/typedef.h>
 #include <trn/ArticleInput.h>
 #include <trn/PresentationBuffer.h>
+#include <trn/PreserveArticleBuffer.h>
 
 #include <cstddef>
 #include <cstdio>
@@ -29,21 +30,6 @@ extern char            g_wrapped_nl;
 extern int             g_word_wrap_offset; // right-hand column size (0 is off)
 
 extern PresentationBuffer g_art_buf;
-
-class PreserveArticleBuffer
-{
-public:
-    PreserveArticleBuffer();
-    ~PreserveArticleBuffer();
-    PreserveArticleBuffer(const PreserveArticleBuffer &) = delete;
-    PreserveArticleBuffer &operator=(const PreserveArticleBuffer &) = delete;
-
-private:
-    std::string     m_buffer;
-    ArticlePosition m_position;
-    ArticlePosition m_seek;
-    ArticlePosition m_length;
-};
 
 std::FILE *art_open(ArticleNum art_num, ArticlePosition pos);
 void art_close();

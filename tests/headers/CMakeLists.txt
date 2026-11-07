@@ -54,6 +54,7 @@ add_executable(trn-headers-test
     test_OptionCatalog.cpp
     test_OptionDraft.cpp
     test_PresentationBuffer.cpp
+    test_PreserveArticleBuffer.cpp
     test_patchlevel.cpp
     test_rcln.cpp
     test_RcGroupConfig.cpp
