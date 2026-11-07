@@ -121,6 +121,7 @@ add_library(libtrn
     CharsetDecoder.cpp include/trn/CharsetDecoder.h utf-internal.h
     HtmlRenderer.cpp include/trn/HtmlRenderer.h mime-private.h
     MimeSection.cpp include/trn/MimeSection.h
+    MimeContext.cpp include/trn/MimeContext.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

@@ -42,6 +42,7 @@ add_executable(trn-headers-test
     test_CharsetDecoder.cpp
     test_HtmlRenderer.cpp
     test_MimeSection.cpp
+    test_MimeContext.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
