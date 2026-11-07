@@ -9,6 +9,7 @@
 #include <config/config.h>
 #include <trn/enum-flags.h>
 #include <trn/init.h>
+#include <trn/InputPushback.h>
 #include <trn/MouseInteraction.h>
 
 #include <functional>
@@ -175,17 +176,6 @@ std::string save_typeahead();
 void  settle_down();
 using TerminalInputReader = std::function<int(char *, int)>;
 extern TerminalInputReader g_terminal_input_reader;
-
-struct InputPushback
-{
-    void push(char_int c);
-    int  take(char *addr);
-    void clear();
-
-    char circle_buf[PUSH_SIZE]{};
-    int  next_in{};
-    int  next_out{};
-};
 
 extern InputPushback g_pushback;
 
