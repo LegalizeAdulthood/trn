@@ -39,6 +39,7 @@ add_executable(trn-headers-test
     test_UnicodeSubstitutionProfile.cpp
     test_CharSubstitution.cpp
     test_SubstitutionSettings.cpp
+    test_CharsetDecoder.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp

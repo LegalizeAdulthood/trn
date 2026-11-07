@@ -118,6 +118,7 @@ add_library(libtrn
     UnicodeSubstitutionProfile.cpp include/trn/UnicodeSubstitutionProfile.h
     CharSubstitution.cpp include/trn/CharSubstitution.h
     SubstitutionSettings.cpp include/trn/SubstitutionSettings.h
+    CharsetDecoder.cpp include/trn/CharsetDecoder.h utf-internal.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
