@@ -111,6 +111,7 @@ add_library(libtrn
     NewsgroupRestrictions.cpp include/trn/NewsgroupRestrictions.h
     Multirc.cpp include/trn/Multirc.h
     LastRunState.cpp include/trn/LastRunState.h
+    OptionEditSession.cpp include/trn/OptionEditSession.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
