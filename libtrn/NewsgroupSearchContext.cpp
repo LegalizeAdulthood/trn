@@ -1,0 +1,254 @@
+/* NewsgroupSearchContext.cpp
+ */
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+#include <trn/NewsgroupSearchContext.h>
+
+#include <algorithm>
+#include <cctype>
+#include <config/common.h>
+#include <cstdio>
+#include <fmt/format.h>
+#include <string>
+#include <string_view>
+#include <trn/addng.h>
+#include <trn/CompiledRegex.h>
+#include <trn/final.h>
+#include <trn/ng.h>
+#include <trn/ngdata.h>
+#include <trn/ngsrch.h>
+#include <trn/ngstuff.h>
+#include <trn/rcln.h>
+#include <trn/rcstuff.h>
+#include <trn/rt-select.h>
+#include <trn/rt-util.h>
+#include <trn/terminal.h>
+
+void NewsgroupSearchContext::init()
+{
+    do_empty = false;
+    compex.init_compex();
+}
+
+NewsgroupSearchResult NewsgroupSearchContext::search(std::string_view command, bool get_cmd)
+{
+    g_int_count = 0;
+    if (command.empty())
+    {
+        return NGS_ABORT;
+    }
+
+    std::string completed_command;
+    if (get_cmd)
+    {
+        completed_command = finish_command(command.substr(0, 1), false); // get rest of command
+        if (completed_command.empty())
+        {
+            return NGS_ABORT;
+        }
+        command = completed_command;
+    }
+
+    g_status.init(g_newsgroup_to_read.value_of());
+    const char             cmdchr = command.front(); // what kind of search?
+    const std::string_view search_text = command.substr(1);
+    std::string            pattern_text;
+    pattern_text.reserve(search_text.size());
+    std::size_t tail_start{};
+    while (tail_start < search_text.size())
+    {
+        if (search_text[tail_start] == '\\' && tail_start + 1 < search_text.size() &&
+            search_text[tail_start + 1] == cmdchr)
+        {
+            ++tail_start;
+        }
+        else if (search_text[tail_start] == cmdchr)
+        {
+            break;
+        }
+        pattern_text += search_text[tail_start];
+        ++tail_start;
+    }
+    std::string_view pattern{pattern_text}; // unparsed pattern
+    while (!pattern.empty() && pattern.front() == ' ')
+    {
+        pattern.remove_prefix(1);
+    }
+    if (!pattern.empty())
+    {
+        do_empty = false;
+    }
+
+    std::string_view modifier_tail = search_text.substr(tail_start);
+    if (!modifier_tail.empty()) // modifiers or commands?
+    {
+        modifier_tail.remove_prefix(1);
+        std::size_t modifier_pos{};
+        bool        done_modifiers{};
+        while (modifier_pos < modifier_tail.size() && !done_modifiers)
+        {
+            switch (modifier_tail[modifier_pos])
+            {
+            case 'r':
+                do_empty = true;
+                ++modifier_pos;
+                break;
+
+            default:
+                done_modifiers = true;
+                break;
+            }
+        }
+        modifier_tail.remove_prefix(modifier_pos);
+    }
+    const std::string_view::const_iterator command_begin =
+        std::find_if_not(modifier_tail.begin(), modifier_tail.end(),
+                         [](char ch) { return std::isspace(static_cast<unsigned char>(ch)) || ch == ':'; });
+    modifier_tail.remove_prefix(static_cast<std::size_t>(command_begin - modifier_tail.begin()));
+    std::string cmdlst; // list of commands to do
+    if (!modifier_tail.empty())
+    {
+        cmdlst = modifier_tail;
+    }
+    else if (g_general_mode == GM_SELECTOR)
+    {
+        cmdlst = "+";
+    }
+    NewsgroupSearchResult ret = NGS_NOT_FOUND; // assume no commands
+    if (!cmdlst.empty())
+    {
+        ret = NGS_DONE;
+    }
+    const std::string_view err = newsgroup_comp(compex, pattern, true, true);
+    if (!err.empty())
+    {
+        // compile regular expression
+        error_msg(err);
+        return NGS_ERROR;
+    }
+    if (cmdlst.empty())
+    {
+        fmt::print("\nSearching..."); // give them something to read
+        std::fflush(stdout);
+    }
+
+    const bool output_level = (!g_use_threads && g_general_mode != GM_SELECTOR);
+    if (!g_add_groups.empty())
+    {
+        for (AddGroupIndex index : g_add_groups.indices())
+        {
+            AddGroup *gp = &g_add_groups[index];
+            if (compex.execute(gp->m_name))
+            {
+                if (cmdlst.empty())
+                {
+                    return NGS_FOUND;
+                }
+                if (gp->add_group_perform(cmdlst, output_level && g_page_line == 1) < 0)
+                {
+                    return NGS_INTR;
+                }
+            }
+            if (!output_level && g_page_line == 1)
+            {
+                g_status.status(g_newsgroup_to_read.value_of(), 50);
+            }
+        }
+        return ret;
+    }
+
+    const bool           backward = cmdchr == '?'; // direction of search
+    const NewsgroupData *ng_start = g_newsgroup_ptr;
+    if (backward)
+    {
+        if (!g_newsgroup_ptr)
+        {
+            g_newsgroup_ptr = g_ng_order.last();
+            ng_start = g_ng_order.last();
+        }
+        else if (cmdlst.empty())
+        {
+            if (g_newsgroup_ptr == g_ng_order.first()) // skip current newsgroup
+            {
+                g_newsgroup_ptr = g_ng_order.last();
+            }
+            else
+            {
+                g_newsgroup_ptr = newsgroup_prev(g_newsgroup_ptr);
+            }
+        }
+    }
+    else
+    {
+        if (!g_newsgroup_ptr)
+        {
+            g_newsgroup_ptr = g_ng_order.first();
+            ng_start = g_ng_order.first();
+        }
+        else if (cmdlst.empty())
+        {
+            if (g_newsgroup_ptr == g_ng_order.last()) // skip current newsgroup
+            {
+                g_newsgroup_ptr = g_ng_order.first();
+            }
+            else
+            {
+                g_newsgroup_ptr = newsgroup_next(g_newsgroup_ptr);
+            }
+        }
+    }
+
+    if (!g_newsgroup_ptr)
+    {
+        return NGS_NOT_FOUND;
+    }
+
+    do
+    {
+        if (g_int_count)
+        {
+            g_int_count = 0;
+            ret = NGS_INTR;
+            break;
+        }
+
+        if (g_newsgroup_ptr->m_to_read >= TR_NONE && g_newsgroup_ptr->newsgroup_wanted())
+        {
+            if (g_newsgroup_ptr->m_to_read == TR_NONE)
+            {
+                g_newsgroup_ptr->set_to_read(ST_LAX);
+            }
+            if (do_empty || ((g_newsgroup_ptr->m_to_read > TR_NONE) ^ g_sel.rereading))
+            {
+                if (cmdlst.empty())
+                {
+                    return NGS_FOUND;
+                }
+                set_newsgroup(g_newsgroup_ptr);
+                if (newsgroup_perform(cmdlst, output_level && g_page_line == 1) < 0)
+                {
+                    return NGS_INTR;
+                }
+            }
+            if (output_level && cmdlst.empty())
+            {
+                fmt::print("\n[0 unread in {} -- skipping]", g_newsgroup_ptr->rc_line());
+                std::fflush(stdout);
+            }
+        }
+        if (!output_level && g_page_line == 1)
+        {
+            g_status.status(g_newsgroup_to_read.value_of(), 50);
+        }
+    } while ((g_newsgroup_ptr =
+                  (backward ? (newsgroup_prev(g_newsgroup_ptr) ? newsgroup_prev(g_newsgroup_ptr) : g_ng_order.last())
+                            : (newsgroup_next(g_newsgroup_ptr) ? newsgroup_next(g_newsgroup_ptr)
+                                                               : g_ng_order.first()))) != ng_start);
+
+    return ret;
+}
+
+bool NewsgroupSearchContext::matches(std::string_view line)
+{
+    return compex.execute(line);
+}
