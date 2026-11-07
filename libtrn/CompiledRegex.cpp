@@ -27,7 +27,7 @@
 
 #include "regex-bytecode.h"
 
-#include <trn/search.h>
+#include <trn/RegexExecution.h>
 
 #include <cctype>
 #include <string>
