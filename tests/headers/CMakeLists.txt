@@ -34,6 +34,7 @@ add_executable(trn-headers-test
     test_LastRunState.cpp
     test_OptionEditSession.cpp
     test_SelectorPolicy.cpp
+    test_SelectorPage.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp

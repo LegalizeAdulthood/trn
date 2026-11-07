@@ -113,6 +113,7 @@ add_library(libtrn
     LastRunState.cpp include/trn/LastRunState.h
     OptionEditSession.cpp include/trn/OptionEditSession.h
     SelectorPolicy.cpp include/trn/SelectorPolicy.h
+    SelectorPage.cpp include/trn/SelectorPage.h rt-page-internal.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
