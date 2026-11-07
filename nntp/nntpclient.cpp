@@ -544,17 +544,6 @@ int nntp_refresh_capabilities()
     }
 }
 
-bool NNTPLink::at_list_end(std::string_view s)
-{
-    if (!s.empty() && s[0] == '.' && (s.size() == 1 || s[1] == '\r'))
-    {
-        flags |= NNTP_NEW_CMD_OK;
-        return true;
-    }
-    flags &= ~NNTP_NEW_CMD_OK;
-    return false;
-}
-
 class SigIntHolder
 {
 public:
