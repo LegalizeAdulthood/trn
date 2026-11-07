@@ -123,6 +123,7 @@ add_library(libtrn
     MimeSection.cpp include/trn/MimeSection.h
     MimeContext.cpp include/trn/MimeContext.h
     MimeCapRegistry.cpp include/trn/MimeCapRegistry.h
+    ColorOutputContext.cpp include/trn/ColorOutputContext.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

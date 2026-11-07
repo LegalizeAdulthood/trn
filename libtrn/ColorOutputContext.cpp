@@ -1,0 +1,362 @@
+/* ColorOutputContext.cpp -  Color handling for trn 4.0.
+ */
+/* This software is copyrighted as detailed in the LICENSE file, and
+ * this file is also Copyright 1995 by Gran Larsson <hoh@approve.se>. */
+// Copyright (c) 2026, Richard Thomson
+
+//
+// The color handling is implemented as an attribute stack containing
+// foreground color, background color, and video attribute for an object.
+// Objects are screen features like "thread tree", "header lines",
+// "subject line", and "command prompt". The intended use is something
+// like this:
+//
+//      g_color.object(COLOR_HEADER, 1);
+//      fputs(header_string, stdout);
+//      g_color.pop();
+//
+// The g_color.pop function will take care of restoring all colors and
+// attribute to the state before the g_color.object function was called.
+//
+// Colors and attributes are parsed from the [attribute] section
+// in the trnrc file. Escape sequences for the colors are picked up
+// from the terminal color registry by calling g_tc_colors.capability.
+//
+// If colors were specified in the [attribute] section, then colors
+// are used, otherwise only normal monochrome video attributes.
+//
+
+#include <trn/ColorOutputContext.h>
+
+#include <algorithm>
+#include <cctype>
+#include <config/common.h>
+#include <config/string_case_compare.h>
+#include <cstdio>
+#include <fmt/format.h>
+#include <string>
+#include <string_view>
+#include <trn/color.h>
+#include <trn/final.h>
+#include <trn/terminal.h>
+
+static bool is_attribute_space(char ch)
+{
+    return std::isspace(static_cast<unsigned char>(ch)) != 0;
+}
+
+static void skip_attribute_token(std::string_view &text)
+{
+    const std::string_view::const_iterator token_end = std::find_if(text.begin(), text.end(), is_attribute_space);
+    text.remove_prefix(static_cast<std::size_t>(token_end - text.begin()));
+}
+
+static std::string_view next_attribute_token(std::string_view &text)
+{
+    const std::string_view::const_iterator token_begin = std::find_if_not(text.begin(), text.end(), is_attribute_space);
+    text.remove_prefix(static_cast<std::size_t>(token_begin - text.begin()));
+    const std::string_view::const_iterator token_end = std::find_if(text.begin(), text.end(), is_attribute_space);
+    const std::string_view                 token = text.substr(0, static_cast<std::size_t>(token_end - text.begin()));
+    text.remove_prefix(token.size());
+    return token;
+}
+
+// Initialize color support after trnrc is read.
+void ColorOutputContext::init()
+{
+    if (use_colors)
+    {
+        // Get default capabilities.
+        std::string_view fg = g_tc_colors.capability("fg default");
+        if (fg.empty())
+        {
+            fmt::print(stderr, "trn: you need a 'fg default' definition in the [termcap] section.\n");
+            finalize(1);
+        }
+        std::string_view bg = g_tc_colors.capability("bg default");
+        if (bg.empty())
+        {
+            fmt::print(stderr, "trn: you need a 'bg default' definition in the [termcap] section.\n");
+            finalize(1);
+        }
+        if (fg == bg)
+        {
+            bg = "";
+        }
+        for (ColorObj &obj : objects)
+        {
+            if (obj.fg.empty())
+            {
+                obj.fg = fg;
+            }
+            if (obj.bg.empty())
+            {
+                obj.bg = bg;
+            }
+        }
+    }
+
+    if (objects[COLOR_DEFAULT].attr == LAST_MARKING)
+    {
+        objects[COLOR_DEFAULT].attr = NO_MARKING;
+    }
+
+    // Set color to default.
+    deefault();
+}
+
+// Parse a line from the [attribute] section of trnrc.
+void ColorOutputContext::rc_attribute(std::string_view object, std::string_view value)
+{
+    // Find the specified object.
+    int i;
+    for (i = 0; i < MAX_COLORS; i++)
+    {
+        if (string_case_equal(object, objects[i].name))
+        {
+            break;
+        }
+    }
+    if (i >= MAX_COLORS)
+    {
+        fmt::print(stderr, "trn: unknown object '{}' in [attribute] section.\n", object);
+        finalize(1);
+    }
+
+    // Parse the video attribute.
+    if (!value.empty() && (value.front() == 's' || value.front() == 'S'))
+    {
+        objects[i].attr = STANDOUT;
+    }
+    else if (!value.empty() && (value.front() == 'u' || value.front() == 'U'))
+    {
+        objects[i].attr = UNDERLINE;
+    }
+    else if (!value.empty() && (value.front() == 'n' || value.front() == 'N'))
+    {
+        objects[i].attr = NO_MARKING;
+    }
+    else if (!value.empty() && value.front() == '-')
+    {
+        objects[i].attr = LAST_MARKING;
+    }
+    else
+    {
+        fmt::print(stderr, "trn: bad attribute '{}' for {} in [attribute] section.\n", value, object);
+        finalize(1);
+    }
+
+    // See if they specified a color
+    std::string_view rest = value;
+    skip_attribute_token(rest);
+    std::string_view color = next_attribute_token(rest);
+    if (color.empty())
+    {
+        objects[i].fg.clear();
+        objects[i].bg.clear();
+        return;
+    }
+
+    // We have both colors and attributes, so turn colors on.
+    use_colors = true;
+
+    // Parse the foreground color.
+    if (color.front() == '-')
+    {
+        objects[i].fg.clear();
+    }
+    else
+    {
+        const std::string      capability = fmt::format("fg {}", color);
+        const std::string_view color_capability = g_tc_colors.capability(capability);
+        if (color_capability.empty())
+        {
+            fmt::print(stderr, "trn: no color '{}' for {} in [attribute] section.\n", capability, object);
+            finalize(1);
+        }
+        objects[i].fg = color_capability;
+    }
+
+    // Make sure we have one more parameter.
+    color = next_attribute_token(rest);
+    if (color.empty() || !next_attribute_token(rest).empty())
+    {
+        fmt::print(stderr, "trn: wrong number of parameters for {} in [attribute] section.\n", object);
+        finalize(1);
+    }
+
+    // Parse the background color.
+    if (color.front() == '-')
+    {
+        objects[i].bg.clear();
+    }
+    else
+    {
+        const std::string      capability = fmt::format("bg {}", color);
+        const std::string_view color_capability = g_tc_colors.capability(capability);
+        if (color_capability.empty())
+        {
+            fmt::print(stderr, "trn: no color '{}' for {} in [attribute] section.\n", capability, object);
+            finalize(1);
+        }
+        objects[i].bg = color_capability;
+    }
+}
+
+// Turn on color attribute for an object.
+void ColorOutputContext::object(int object, bool push)
+{
+    // Merge in the colors/attributes that we are not setting
+    // from the current object.
+    ColorObj merged = stack[stack_pointer];
+
+    // Merge in the new colors/attributes.
+    if (!objects[object].fg.empty())
+    {
+        merged.fg = objects[object].fg;
+    }
+    if (!objects[object].bg.empty())
+    {
+        merged.bg = objects[object].bg;
+    }
+    if (objects[object].attr != LAST_MARKING)
+    {
+        merged.attr = objects[object].attr;
+    }
+
+    // Push onto stack.
+    if (push && ++stack_pointer >= STACK_SIZE)
+    {
+        // TODO: error reporting?
+        stack_pointer = 0; // empty stack
+        deefault();        // and set normal colors
+        return;
+    }
+    stack[stack_pointer] = merged;
+
+    // Set colors/attributes.
+    output();
+}
+
+// Pop the color/attribute stack.
+void ColorOutputContext::pop()
+{
+    // Trying to pop an empty stack?
+    if (--stack_pointer < 0)
+    {
+        stack_pointer = 0;
+    }
+    else
+    {
+        output();
+    }
+}
+
+// Color a string with the given object's color/attribute.
+void ColorOutputContext::print(int obj, std::string_view str)
+{
+    const bool had_newline = !str.empty() && str.back() == '\n';
+    if (had_newline)
+    {
+        str.remove_suffix(1);
+    }
+    if (!use_colors && has_underchar_capability() && objects[obj].attr == UNDERLINE)
+    {
+        const std::string text{str};
+        under_print(text); // hack for stupid terminals
+    }
+    else
+    {
+        object(obj, true);
+        if (!str.empty())
+        {
+            std::fwrite(str.data(), 1, str.size(), stdout);
+        }
+        pop();
+    }
+    if (had_newline)
+    {
+        std::putchar('\n');
+    }
+}
+
+// Turn off color attribute.
+void ColorOutputContext::deefault()
+{
+    stack[stack_pointer] = objects[COLOR_DEFAULT];
+    output();
+}
+
+// Set colors/attribute for an object.
+void ColorOutputContext::output()
+{
+    ColorObj *op = &stack[stack_pointer];
+
+    // If no change, just return.
+    if (op->attr == prior.attr && op->fg == prior.fg && op->bg == prior.bg)
+    {
+        return;
+    }
+
+    // Start by turning off any existing colors and/or attributes.
+    if (use_colors)
+    {
+        if (objects[COLOR_DEFAULT].fg != prior.fg //
+            || objects[COLOR_DEFAULT].bg != prior.bg)
+        {
+            prior.fg = objects[COLOR_DEFAULT].fg;
+            prior.bg = objects[COLOR_DEFAULT].bg;
+            fmt::print("{}", prior.fg);
+            fmt::print("{}", prior.bg);
+        }
+    }
+    switch (prior.attr)
+    {
+    case NO_MARKING:
+        break;
+
+    case STANDOUT:
+        un_standout();
+        break;
+
+    case UNDERLINE:
+        un_underline();
+        break;
+    }
+
+    // For color terminals we set the foreground and background color.
+    if (use_colors)
+    {
+        if (op->fg != prior.fg)
+        {
+            prior.fg = op->fg;
+            fmt::print("{}", prior.fg);
+        }
+        if (op->bg != prior.bg)
+        {
+            prior.bg = op->bg;
+            fmt::print("{}", prior.bg);
+        }
+    }
+
+    // For both monochrome and color terminals we set the video attribute.
+    switch (prior.attr = op->attr)
+    {
+    case NO_MARKING:
+        break;
+
+    case STANDOUT:
+#ifdef NO_FIREWORKS
+        no_so_fire();
+#endif
+        standout();
+        break;
+
+    case UNDERLINE:
+#ifdef NO_FIREWORKS
+        no_ul_fire();
+#endif
+        underline();
+        break;
+    }
+}
