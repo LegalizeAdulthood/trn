@@ -5,6 +5,8 @@
 
 #include <trn/rcstuff.h>
 
+#include "rcstuff-internal.h"
+
 #include <config/common.h>
 #include <config/env.h>
 #include <config/string_case_compare.h>
@@ -81,7 +83,6 @@ static Newsrc        *new_newsrc(const RcGroupConfig &config);
 static bool           lock_newsrc(Newsrc *rp);
 static void           unlock_newsrc(Newsrc *rp);
 static bool           open_newsrc(Newsrc *rp);
-static void           parse_rcline(NewsgroupData *np);
 static void           reserve_newsgroup_data(Multirc *mptr);
 static NewsgroupData *add_newsgroup(Newsrc *rp, std::string_view ngn, char_int c);
 static void           set_hash(NewsgroupData *np);
@@ -89,9 +90,6 @@ static void           rebuild_newsgroup_hash();
 static std::ptrdiff_t newsgroup_pointer_index(NewsgroupData *base, std::size_t count, NewsgroupData *np);
 static NewsgroupData *newsgroup_pointer_from_index(NewsgroupData *base, std::ptrdiff_t index);
 static int            rcline_cmp(std::string_view key, HashDatum data);
-static char           command_char(std::string_view command);
-static std::string    read_newsrc_prompt_command(std::string_view prompt, MinorMode newmode, std::string_view dflt);
-static void           print_prompt_command(std::string_view command);
 
 static void print_cant_recreate(const fs::path &name)
 {
@@ -915,7 +913,7 @@ static bool open_newsrc(Newsrc *rp)
     return true;
 }
 
-static void parse_rcline(NewsgroupData *np)
+void parse_rcline(NewsgroupData *np)
 {
     std::string                &rc_line = np->m_rc_line;
     const std::string::iterator delimiter =
@@ -939,58 +937,6 @@ static void parse_rcline(NewsgroupData *np)
     {
         rc_line[delimiter_pos] = '\0'; // null terminate newsgroup name
     }
-}
-
-void NewsgroupData::abandon_newsgroup()
-{
-    std::string some_buf;
-
-    // open newsrc backup copy and try to find the prior value for the group.
-    std::FILE *rcfp = std::fopen(m_rc->old_name.string().c_str(), "r");
-    if (rcfp != nullptr)
-    {
-        const std::string_view group_name = rc_name();
-        const std::size_t      separator = group_name.size();
-
-        while (!(some_buf = get_a_line(rcfp)).empty())
-        {
-            if (some_buf.back() == '\n')
-            {
-                some_buf.pop_back(); // wipe out newline
-            }
-            const std::string_view old_line{some_buf};
-            if (old_line.size() > separator &&
-                (old_line[separator] == ':' || old_line[separator] == UNSUBSCRIBED_CHAR) &&
-                old_line.substr(0, separator) == group_name)
-            {
-                break;
-            }
-            some_buf.clear();
-        }
-        std::fclose(rcfp);
-    }
-    else if (errno != ENOENT)
-    {
-        fmt::print("Unable to open {}.\n", m_rc->old_name.generic_string());
-        term_down(1);
-        return;
-    }
-    if (some_buf.empty())
-    {
-        m_rc_line.resize(static_cast<std::size_t>(m_num_offset - 1));
-        m_abs_first = ArticleNum{};         // force group to be re-calculated
-    }
-    else
-    {
-        m_rc_line = std::move(some_buf);
-    }
-    parse_rcline(this);
-    if (m_subscribe_char == UNSUBSCRIBED_CHAR)
-    {
-        m_subscribe_char = ':';
-    }
-    mark_changed();
-    set_to_read(ST_LAX);
 }
 
 // try to find or add an explicitly specified newsgroup
@@ -1267,12 +1213,12 @@ static NewsgroupData *add_newsgroup(Newsrc *rp, std::string_view ngn, char_int c
     return np;
 }
 
-static char command_char(std::string_view command)
+char command_char(std::string_view command)
 {
     return command.empty() ? '\0' : command.front();
 }
 
-static std::string read_newsrc_prompt_command(std::string_view prompt, MinorMode newmode, std::string_view dflt)
+std::string read_newsrc_prompt_command(std::string_view prompt, MinorMode newmode, std::string_view dflt)
 {
     MinorMode   mode_save = g_mode;
     GeneralMode gmode_save = g_general_mode;
@@ -1319,21 +1265,7 @@ static std::string read_newsrc_prompt_command(std::string_view prompt, MinorMode
     }
 }
 
-static bool relocation_command_needs_completion(std::string_view command)
-{
-    return command.size() > 1 && command[1] == FINISH_CMD;
-}
-
-static std::string finish_relocation_command(std::string_view command)
-{
-    if (!relocation_command_needs_completion(command))
-    {
-        return std::string{command};
-    }
-    return finish_command(command.substr(0, 1), true);
-}
-
-static void print_prompt_command(std::string_view command)
+void print_prompt_command(std::string_view command)
 {
     if (g_verify && command.size() > 1 && command[1] == FINISH_CMD)
     {
@@ -1351,201 +1283,6 @@ static void print_prompt_command(std::string_view command)
         }
         std::fflush(stdout);
     }
-}
-
-bool NewsgroupData::relocate_newsgroup(NewsgroupNum newnum)
-{
-    const std::string_view dflt = (this != g_current_newsgroup ? "$^.Lq" : "$^Lq");
-    SelectionSortMode      save_sort = g_sel.sort;
-
-    if (g_sel.newsgroup_sort != SS_NATURAL)
-    {
-        if (newnum < 0)
-        {
-            // ask if they want to keep the current order
-            const std::string command = read_newsrc_prompt_command(
-                "Sort newsrc(s) using current sort order?", MM_DELETE_BOGUS_NEWSGROUPS_PROMPT, "yn"); // TODO: !'D'
-            print_prompt_command(command);
-            newline();
-            if (command_char(command) == 'y')
-            {
-                g_sel.set_selector(SM_NEWSGROUP, SS_NATURAL);
-            }
-            else
-            {
-                g_sel.sort = SS_NATURAL;
-                g_sel.direction = 1;
-                g_ng_order.sort();
-            }
-        }
-        else
-        {
-            g_sel.sort = SS_NATURAL;
-            g_sel.direction = 1;
-            g_ng_order.sort();
-        }
-    }
-
-    g_start_here = nullptr; // Disable this optimization
-    if (!g_ng_order.move(this, newsgroup_before(g_newsgroup_count)))
-    {
-        return false;
-    }
-    mark_changed();
-
-    if (newnum < 0)
-    {
-reask_reloc:
-        unflush_output();               // disable any ^O in effect
-        if (g_verbose)
-        {
-            fmt::print("\nPut newsgroup where? [{}] ", dflt);
-        }
-        else
-        {
-            fmt::print("\nPut where? [{}] ", dflt);
-        }
-        std::fflush(stdout);
-        term_down(1);
-reinp_reloc:
-        eat_typeahead();
-        std::string command = get_cmd();
-        char        command_char = command.empty() ? '\0' : command.front();
-        if (errno || command_char == '\f')    // if return from stop signal
-        {
-            goto reask_reloc;           // give them a prompt again
-        }
-        g_s_default_cmd = false;
-        g_univ_default_cmd = false;
-        if (command_char == ' ' || command_char == '\n' || command_char == '\r')
-        {
-            g_s_default_cmd = true;
-            g_univ_default_cmd = true;
-            command.clear();
-            command.push_back(dflt.empty() ? '\0' : dflt.front());
-            command.push_back(FINISH_CMD);
-            command_char = command.empty() ? '\0' : command.front();
-        }
-        print_prompt_command(command);
-        if (command_char == 'h')
-        {
-            if (g_verbose)
-            {
-                fmt::print("\n"
-                           "\n"
-                           "Type ^ to put the newsgroup first (position 0).\n"
-                           "Type $ to put the newsgroup last (position {}).\n",
-                           g_newsgroup_count.value_of() - 1);
-                fmt::print("Type . to put it before the current newsgroup.\n"
-                           "Type -newsgroup name to put it before that newsgroup.\n"
-                           "Type +newsgroup name to put it after that newsgroup.\n"
-                           "Type a number between 0 and {} to put it at that position.\n",
-                           g_newsgroup_count.value_of() - 1);
-                fmt::print("Type L for a listing of newsgroups and their positions.\n"
-                           "Type q to abort the current action.\n");
-            }
-            else
-            {
-                fmt::print("\n"
-                           "\n"
-                           "^ to put newsgroup first (pos 0).\n"
-                           "$ to put last (pos {}).\n",
-                           g_newsgroup_count.value_of() - 1);
-                fmt::print(". to put before current newsgroup.\n"
-                           "-newsgroup to put before newsgroup.\n"
-                           "+newsgroup to put after.\n"
-                           "number in 0-{} to put at that pos.\n"
-                           "L for list of newsrc.\n"
-                           "q to abort\n",
-                           g_newsgroup_count.value_of() - 1);
-            }
-            term_down(10);
-            goto reask_reloc;
-        }
-        else if (command_char == 'q')
-        {
-            return false;
-        }
-        else if (command_char == 'L')
-        {
-            newline();
-            list_newsgroups();
-            goto reask_reloc;
-        }
-        else if (std::isdigit(static_cast<unsigned char>(command_char)))
-        {
-            const std::string full_command = finish_relocation_command(command);
-            if (full_command.empty()) // get rest of command
-            {
-                goto reinp_reloc;
-            }
-            long command_number{};
-            (void) std::from_chars(full_command.data(), full_command.data() + full_command.size(), command_number);
-            newnum = NewsgroupNum{command_number};
-            newnum = std::max(newnum, NewsgroupNum{});
-            if (newnum >= g_newsgroup_count)
-            {
-                newnum = newsgroup_before(g_newsgroup_count);
-            }
-        }
-        else if (command_char == '^')
-        {
-            newline();
-            newnum = NewsgroupNum{};
-        }
-        else if (command_char == '$')
-        {
-            newnum = newsgroup_before(g_newsgroup_count);
-        }
-        else if (command_char == '.')
-        {
-            newline();
-            newnum = g_current_newsgroup->m_num;
-        }
-        else if (command_char == '-' || command_char == '+')
-        {
-            const std::string full_command = finish_relocation_command(command);
-            if (full_command.empty()) // get rest of command
-            {
-                goto reinp_reloc;
-            }
-            std::string_view group_name{full_command};
-            group_name.remove_prefix(1);
-            NewsgroupData *np = find_newsgroup(group_name);
-            if (np == nullptr)
-            {
-                fmt::print("Not found.");
-                goto reask_reloc;
-            }
-            newnum = np->m_num;
-            if (command_char == '+')
-            {
-                ++newnum;
-            }
-        }
-        else
-        {
-            fmt::print("\nType h for help.\n");
-            term_down(2);
-            settle_down();
-            goto reask_reloc;
-        }
-    }
-
-    if (newnum < newsgroup_before(g_newsgroup_count))
-    {
-        if (!g_ng_order.move(this, newnum))
-        {
-            return false;
-        }
-    }
-    if (g_sel.newsgroup_sort != SS_NATURAL)
-    {
-        g_sel.sort = g_sel.newsgroup_sort;
-        g_ng_order.sort();
-        g_sel.sort = save_sort;
-    }
-    return true;
 }
 
 // List out the newsrc with annotations

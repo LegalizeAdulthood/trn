@@ -59,7 +59,7 @@ add_library(libtrn
     "${CMAKE_CURRENT_BINARY_DIR}/include/trn/patchlevel.h"
     rcln.cpp include/trn/rcln.h rcln-internal.h
     RcGroupConfig.cpp include/trn/RcGroupConfig.h
-    rcstuff.cpp include/trn/rcstuff.h
+    rcstuff.cpp include/trn/rcstuff.h rcstuff-internal.h
     ReadingNavigation.cpp include/trn/ReadingNavigation.h
     RegexExecution.cpp include/trn/RegexExecution.h
     RegexTranslation.cpp include/trn/RegexTranslation.h
