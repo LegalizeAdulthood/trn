@@ -62,6 +62,7 @@ add_executable(trn-headers-test
     test_INNTPConnection.cpp
     test_NntpCapabilities.cpp
     test_NNTPLink.cpp
+    test_NntpSession.cpp
     test_nntp.cpp
     test_only.cpp
     test_opt.cpp
