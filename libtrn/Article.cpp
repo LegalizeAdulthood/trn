@@ -11,6 +11,7 @@
 #include <trn/ng.h>
 #include <trn/rt-process.h>
 #include <trn/rt-select.h>
+#include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/string-algos.h>
 #include <trn/Subject.h>
@@ -22,6 +23,9 @@
 
 #include <fmt/format.h>
 
+#include <algorithm>
+#include <cctype>
+#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1194,4 +1198,141 @@ std::string Article::compress_date(int size) const
         date_text = date_text.substr(0, newline);
     }
     return std::string{date_text};
+}
+
+void Article::check_for_near_subj()
+{
+    g_subj.check_for_near_subj(m_subj);
+}
+
+// The article turned out to be a duplicate, so remove it from the cached
+// list and possibly destroy the subject (should only happen if the data
+// was corrupt and the duplicate id got a different subject).
+//
+void Article::uncache_article(bool remove_empties)
+{
+    if (m_subj)
+    {
+        if (all_bits(m_flags, AF_CACHED | AF_EXISTS))
+        {
+            Article *next = m_subj->m_articles;
+            if (next == this)
+            {
+                m_subj->m_articles = m_subj_next;
+            }
+            else
+            {
+                while (next)
+                {
+                    Article *ap2 = next->m_subj_next;
+                    if (ap2 == this)
+                    {
+                        next->m_subj_next = m_subj_next;
+                        break;
+                    }
+                    next = ap2;
+                }
+            }
+        }
+        if (remove_empties && !m_subj->m_articles)
+        {
+            g_subj.remove_empty(m_subj);
+            m_subj = nullptr;
+        }
+    }
+    m_flags2 |= AF2_BOGUS;
+    one_missing();
+}
+
+// subj not yet allocated, so we can tweak it first
+//
+void Article::set_subj_line(std::string_view subj)
+{
+    std::string_view subj_start;
+
+    if (subject_has_re(subj, subj_start))
+    {
+        m_flags |= AF_HAS_RE;
+    }
+    std::string      decoded_subject = decode_header(subj_start);
+    std::string_view stripped_subject{decoded_subject};
+
+    // Do the Re:-stripping over again, just in case it was encoded.
+    if (subject_has_re(decoded_subject, stripped_subject))
+    {
+        m_flags |= AF_HAS_RE;
+    }
+
+    std::string new_subj{"Re: "};
+    new_subj += stripped_subject;
+
+    const std::string_view new_key = stripped_subject;
+    if (m_subj && m_subj->stripped_view() == new_key)
+    {
+        return;
+    }
+
+    if (m_subj)
+    {
+        // This only happens when we freshen truncated subjects
+        g_subj.rekey(m_subj, new_subj);
+    }
+    else
+    {
+        m_subj = g_subj.find_or_create(std::move(new_subj), new_key);
+    }
+}
+
+void Article::set_cached_line(int which_line, std::string_view line)
+{
+    const auto parse_count = [](std::string_view text)
+    {
+        const std::string_view::const_iterator first = std::find_if_not(
+            text.begin(), text.end(), [](char ch) { return std::isspace(static_cast<unsigned char>(ch)); });
+        text.remove_prefix(static_cast<std::size_t>(first - text.begin()));
+
+        long value{};
+        if (!text.empty())
+        {
+            (void) std::from_chars(text.data(), text.data() + text.size(), value);
+        }
+        return value;
+    };
+
+    // SUBJ_LINE is handled specially above
+    switch (which_line)
+    {
+    case FROM_LINE:
+    {
+        m_from = decode_header(line);
+        break;
+    }
+
+    case XREF_LINE:
+    {
+        // Exclude an xref for just this group or "(none)".
+        const std::size_t first_colon = line.find(':');
+        if (first_colon == std::string_view::npos || line.find(':', first_colon + 1) == std::string_view::npos)
+        {
+            m_xrefs = "";
+        }
+        else
+        {
+            m_xrefs = std::string{line};
+        }
+        break;
+    }
+
+    case MSG_ID_LINE:
+        m_msg_id = std::string{line};
+        break;
+
+    case LINES_LINE:
+        m_lines = parse_count(line);
+        break;
+
+    case BYTES_LINE:
+        m_bytes = parse_count(line);
+        break;
+    }
 }
