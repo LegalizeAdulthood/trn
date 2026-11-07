@@ -22,6 +22,7 @@
 #include <trn/ngstuff.h>
 #include <trn/nntp.h>
 #include <trn/rcstuff.h>
+#include <trn/ReadingNavigation.h>
 #include <trn/rt-page.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>

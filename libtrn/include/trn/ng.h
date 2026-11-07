@@ -8,24 +8,11 @@
 #include <config/common.h>
 #include <config/config2.h>
 #include <config/typedef.h>
-#include <trn/ArticleLocation.h>
+#include <trn/ReadingNavigation.h>
 
 #include <functional>
 #include <optional>
 #include <string>
-
-struct ReadingNavigation
-{
-    void commit_current();
-    void restore_current()
-    {
-        target = current;
-    }
-
-    ArticleLocation target;  // current or prospective article
-    ArticleLocation current; // article currently being read
-    ArticleLocation recent;  // previous article for the '-' command
-};
 
 extern ReadingNavigation g_nav;
 extern int        g_check_count; // how many articles have we read in the current newsgroup since the last checkpoint?

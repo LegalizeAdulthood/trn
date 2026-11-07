@@ -53,6 +53,7 @@ add_library(libtrn
     rcln.cpp include/trn/rcln.h
     RcGroupConfig.cpp include/trn/RcGroupConfig.h
     rcstuff.cpp include/trn/rcstuff.h
+    ReadingNavigation.cpp include/trn/ReadingNavigation.h
     RegexExecution.cpp include/trn/RegexExecution.h
     RegexTranslation.cpp include/trn/RegexTranslation.h
     respond.cpp include/trn/respond.h include/trn/respond-internal.h

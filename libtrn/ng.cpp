@@ -31,6 +31,7 @@
 #include <trn/nntp.h>
 #include <trn/rcln.h>
 #include <trn/rcstuff.h>
+#include <trn/ReadingNavigation.h>
 #include <trn/respond.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
@@ -83,12 +84,6 @@ static bool debug_article_output(Article &article, int arg);
 
 DoNewsgroupResult        g_newsgroup_exit_code{NG_NORM};
 static bool              s_art_sel_lock{};
-
-void ReadingNavigation::commit_current()
-{
-    recent = current; // remember last article (for '-')
-    current = target; // set current article
-}
 
 static std::string_view unread_prompt(bool has_current_article, bool verbose)
 {
