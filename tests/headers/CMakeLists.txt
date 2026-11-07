@@ -23,6 +23,7 @@ add_executable(trn-headers-test
     test_ArticlePager.cpp
     test_SourceFile.cpp
     test_DataSource.cpp
+    test_AddGroup.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp

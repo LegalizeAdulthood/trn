@@ -102,6 +102,7 @@ add_library(libtrn
     ArticlePager.cpp include/trn/ArticlePager.h
     SourceFile.cpp include/trn/SourceFile.h
     DataSource.cpp include/trn/DataSource.h
+    AddGroup.cpp include/trn/AddGroup.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
