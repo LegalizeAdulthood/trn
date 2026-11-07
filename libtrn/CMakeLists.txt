@@ -25,6 +25,7 @@ add_library(libtrn
     include/trn/file-contents.h
     final.cpp include/trn/final.h
     hash.cpp include/trn/hash.h
+    HashLookupCursor.cpp include/trn/HashLookupCursor.h
     HashTable.cpp include/trn/HashTable.h hash-internal.h
     head.cpp include/trn/head.h
     help.cpp include/trn/help.h
