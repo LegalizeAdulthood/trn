@@ -11,6 +11,7 @@
 #include <trn/GroupArticleCache.h>
 #include <trn/hash.h>
 #include <trn/head.h>
+#include <trn/HeaderPrefetch.h>
 #include <trn/kfile.h>
 #include <trn/ngdata.h>
 #include <trn/SubjectIndex.h>
@@ -36,18 +37,6 @@ extern SubjectIndex g_subj;
 
 extern ArticleOrder g_art_order;
 
-#ifdef PENDING
-struct HeaderPrefetch
-{
-    bool cache_subjects();
-
-    // TODO: private
-    bool cache_xrefs();
-
-    ArticleNum subj_to_get{};
-    ArticleNum xref_to_get{};
-};
-#endif
 
 extern ArticleNum                    g_search_ahead; // are we in subject scan mode? (if so, contains art # found or -1)
 extern Article                      *g_sentinel_art_ptr;

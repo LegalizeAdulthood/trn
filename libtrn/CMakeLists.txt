@@ -95,6 +95,7 @@ add_library(libtrn
     SourceCheckpoint.cpp include/trn/SourceCheckpoint.h
     SubjectIndex.cpp include/trn/SubjectIndex.h cache-internal.h
     ArticleOrder.cpp include/trn/ArticleOrder.h
+    HeaderPrefetch.cpp include/trn/HeaderPrefetch.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
