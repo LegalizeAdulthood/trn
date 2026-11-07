@@ -6,6 +6,7 @@
 #define TRN_NNTPCLIENT_H
 
 #include <nntp/INNTPConnection.h>
+#include <nntp/NntpCapabilities.h>
 #include <trn/enum-flags.h>
 #include <trn/util.h>
 
@@ -27,20 +28,6 @@ enum NNTPFlags
     NNTP_FORCE_AUTH_NOW = 0x0004
 };
 DECLARE_FLAGS_ENUM(NNTPFlags, int);
-
-class NntpCapabilities
-{
-public:
-    // True only after a complete CAPABILITIES response.
-    bool available{};
-
-    void add(std::string_view line);
-    bool has(std::string_view capability) const;
-    bool has(std::string_view capability, std::string_view argument) const;
-
-private:
-    std::map<std::string, std::vector<std::string>> m_entries;
-};
 
 enum class NntpSecurity
 {

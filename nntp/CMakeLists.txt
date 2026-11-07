@@ -2,6 +2,7 @@ find_package(BoostAsio REQUIRED)
 find_package(OpenSSL 3.2 REQUIRED)
 
 add_library(nntp
+    NntpCapabilities.cpp include/nntp/NntpCapabilities.h
     INNTPConnection.cpp include/nntp/INNTPConnection.h
     nntpauth.cpp include/nntp/nntpauth.h
     nntpclient.cpp include/nntp/nntpclient.h
