@@ -6,6 +6,7 @@
 #define TRN_ARTIO_H
 
 #include <config/typedef.h>
+#include <trn/ArticleInput.h>
 
 #include <cstddef>
 #include <cstdio>
@@ -21,16 +22,6 @@ inline bool at_nl(char c)
 {
     return c == '\n' || c == WRAPPED_NL;
 }
-
-struct ArticleInput
-{
-    ArticlePosition ftell_art();
-
-    ArticlePosition pos{};      // byte position in article file
-    ArticleLine     line_num{}; // current line number in article file
-    std::FILE      *fp{};       // current article file pointer
-    ArticleNum      open_art{}; // the article number we have open
-};
 
 extern ArticleInput    g_art_input;
 extern char            g_wrapped_nl;

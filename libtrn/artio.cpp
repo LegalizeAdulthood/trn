@@ -7,6 +7,7 @@
 
 #include <config/common.h>
 #include <trn/art.h>
+#include <trn/ArticleInput.h>
 #include <trn/artstate.h>
 #include <trn/cache.h>
 #include <trn/charsubst.h>
@@ -148,11 +149,6 @@ int seek_art(ArticlePosition pos)
         return g_nntp_art.seek_art(pos);
     }
     return std::fseek(g_art_input.fp, pos.value_of(), 0);
-}
-
-ArticlePosition ArticleInput::ftell_art()
-{
-    return ArticlePosition{std::ftell(fp)};
 }
 
 ArticlePosition ftell_art()
