@@ -7,6 +7,7 @@
 #include <trn/decode.h>
 #include <trn/enum-flags.h>
 #include <trn/HtmlRenderer.h>
+#include <trn/MimeCapRegistry.h>
 #include <trn/MimeContext.h>
 #include <trn/MimeSection.h>
 #include <trn/utf.h>
@@ -28,38 +29,6 @@ struct MimeParamViews
 extern MimeContext  g_mime;
 extern std::string  g_multipart_separator;
 extern bool         g_auto_view_inline;
-
-enum MimeCapFlags : std::uint8_t
-{
-    MCF_NONE = 0x00,
-    MCF_NEEDS_TERMINAL = 0x01,
-    MCF_COPIOUS_OUTPUT = 0x02
-};
-DECLARE_FLAGS_ENUM(MimeCapFlags, std::uint8_t);
-
-struct MimeCapEntry
-{
-    std::string  content_type;
-    std::string  command;
-    std::string  test_command;
-    std::string  description;
-    MimeCapFlags flags{};
-};
-
-using MimeExecutor = std::function<int(std::string_view shell, std::string_view cmd)>;
-
-struct MimeCapRegistry
-{
-    void          set_executor(MimeExecutor executor);
-    void          read_mimecap(std::string_view mcname);
-    int           exec(std::string_view cmd);
-    MimeCapEntry *find(std::string_view contenttype, MimeCapFlags skip_flags);
-    void          init();
-    void          final();
-
-    std::vector<MimeCapEntry> entries;
-    MimeExecutor              executor;
-};
 
 extern MimeCapRegistry g_mimecap;
 
