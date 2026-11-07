@@ -24,6 +24,7 @@ add_library(libtrn
     include/trn/enum-flags.h
     include/trn/file-contents.h
     final.cpp include/trn/final.h
+    GroupArticleCache.cpp include/trn/GroupArticleCache.h
     hash.cpp include/trn/hash.h
     HashLookupCursor.cpp include/trn/HashLookupCursor.h
     HashTable.cpp include/trn/HashTable.h hash-internal.h

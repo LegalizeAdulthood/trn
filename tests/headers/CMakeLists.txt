@@ -25,6 +25,7 @@ add_executable(trn-headers-test
     test_enum-flags.cpp
     test_file_contents.cpp
     test_final.cpp
+    test_GroupArticleCache.cpp
     test_hash.cpp
     test_HashLookupCursor.cpp
     test_HashTable.cpp
