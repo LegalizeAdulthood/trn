@@ -26,10 +26,10 @@
 #include <trn/search.h>
 
 #include <config/common.h>
+#include <trn/RegexTranslation.h>
 
 #include <fmt/format.h>
 
-#include <cctype>
 #include <cstdio>
 #include <string>
 
@@ -69,28 +69,6 @@ enum
 
 };
 
-void RegexTranslation::case_fold(bool which)
-{
-    if (which != folding)
-    {
-        if (which)
-        {
-            for (int i = 'A'; i <= 'Z'; i++)
-            {
-                trans[i] = std::tolower(i);
-            }
-        }
-        else
-        {
-            for (int i = 'A'; i <= 'Z'; i++)
-            {
-                trans[i] = i;
-            }
-        }
-        folding = which;
-    }
-}
-
 static bool cclass(const char *set, int c, int af)
 {
     c &= 0177;
@@ -103,14 +81,6 @@ static bool cclass(const char *set, int c, int af)
 
 void search_init()
 {
-}
-
-void RegexTranslation::init()
-{
-    for (int i = 0; i < RegexTranslation::ASCSIZ; i++)
-    {
-        trans[i] = i;
-    }
 }
 
 void CompiledRegex::init_compex()

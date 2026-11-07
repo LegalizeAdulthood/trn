@@ -5,7 +5,7 @@
 #ifndef TRN_SEARCH_H
 #define TRN_SEARCH_H
 
-#include <config/typedef.h>
+#include <trn/RegexTranslation.h>
 
 #include <array>
 #include <cstddef>
@@ -18,23 +18,6 @@
                                 // RE -- \( \)
 #define NALTS   10              // the maximum number of \|'s
 #endif
-
-struct RegexTranslation
-{
-    enum
-    {
-        ASCSIZ = 256
-    };
-    using TranslationTable = Uchar[ASCSIZ];
-
-    TranslationTable trans{};
-    bool             folding{};
-
-    void init();
-
-    // TODO: private
-    void case_fold(bool which);
-};
 
 class CompiledRegex;
 
