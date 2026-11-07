@@ -1,0 +1,400 @@
+/* SourceFile.cpp
+ */
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+#include <trn/SourceFile.h>
+
+#include <config/common.h>
+#include <config/fdio.h>
+#include <nntp/nntpclient.h>
+#include <trn/hash.h>
+#include <trn/nntp.h>
+#include <trn/rt-util.h>
+#include <trn/terminal.h>
+#include <trn/utf.h>
+#include <trn/util.h>
+#include <util/env.h>
+
+#include <fmt/format.h>
+
+#ifdef I_UTIME
+#include <utime.h>
+#endif
+#ifdef I_SYS_UTIME
+#include <sys/utime.h>
+#endif
+#if !defined(I_UTIME) && !defined(I_SYS_UTIME)
+struct utimbuf
+{
+    std::time_t actime;
+    std::time_t modtime;
+};
+#endif
+
+#include <algorithm>
+#include <cctype>
+#include <utility>
+
+namespace fs = std::filesystem;
+
+static HashDatum source_file_hash_datum(SourceFile *source_file, std::size_t index)
+{
+    return {reinterpret_cast<char *>(source_file), static_cast<unsigned>(index)};
+}
+
+static SourceFile *source_file_from_hash(HashDatum data)
+{
+    return reinterpret_cast<SourceFile *>(data.dat_ptr);
+}
+
+static std::string *source_file_line(HashDatum data)
+{
+    SourceFile *source_file = source_file_from_hash(data);
+    return &source_file->m_lines[data.dat_len];
+}
+
+static long source_file_position(HashDatum data)
+{
+    SourceFile *source_file = source_file_from_hash(data);
+    return source_file->m_line_positions[data.dat_len];
+}
+
+static int source_file_cmp(std::string_view key, HashDatum data)
+{
+    const std::string *line = source_file_line(data);
+    if (line->size() < key.size())
+    {
+        return 1;
+    }
+    const std::string_view line_key{line->data(), key.size()};
+
+    return key.compare(line_key);
+}
+
+int SourceFile::open(const fs::path &filename, std::string_view fetch_cmd, std::string_view server,
+                     std::string_view first_line)
+{
+    long        pos = 0;
+    std::FILE  *fp;
+    std::time_t now = std::time(nullptr);
+    bool        use_first_line = false;
+    const bool  has_filename = !filename.empty();
+    bool        use_server = !server.empty();
+
+    if (!has_filename)
+    {
+        fp = nullptr;
+    }
+    else if (use_server)
+    {
+        if (!m_refetch_secs)
+        {
+            use_server = false;
+            fp = std::fopen(filename.string().c_str(), "r");
+            g_progress.todo = 0;
+        }
+        else if (now - m_last_fetch > m_refetch_secs && (m_refetch_secs != 2 || !m_last_fetch))
+        {
+            fp = std::fopen(filename.string().c_str(), "w+");
+            if (fp)
+            {
+                fmt::print("Getting {} file from {}.", fetch_cmd, server);
+                std::fflush(stdout);
+                // tell server we want the file
+                if (!(g_nntp.link.flags & NNTP_NEW_CMD_OK))
+                {
+                    use_first_line = !first_line.empty();
+                }
+                else if (nntp_list(fetch_cmd, "") < 0)
+                {
+                    fmt::print("\nCan't get {} file from server: \n{}\n", fetch_cmd, g_nntp.ser_line);
+                    term_down(2);
+                    std::fclose(fp);
+                    return 0;
+                }
+                m_last_fetch = now;
+                if (g_net_speed > 8)
+                {
+                    g_progress.todo = 0;
+                }
+            }
+        }
+        else
+        {
+            use_server = false;
+            fp = std::fopen(filename.string().c_str(), "r+");
+            if (!fp)
+            {
+                m_refetch_secs = 0;
+                fp = std::fopen(filename.string().c_str(), "r");
+            }
+            g_progress.todo = 0;
+        }
+        if (m_refetch_secs & 3)
+        {
+            m_refetch_secs += 365L * 24 * 60 * 60;
+        }
+    }
+    else
+    {
+        fp = std::fopen(filename.string().c_str(), "r");
+        g_progress.todo = 0;
+    }
+
+    if (has_filename && fp == nullptr)
+    {
+        fmt::print("Can't open {}\n", filename.string());
+        term_down(1);
+        return 0;
+    }
+    g_progress.set_spin(g_progress.todo > 0 ? SPIN_BAR_GRAPH : SPIN_FOREGROUND);
+
+    close();
+
+    m_hp = new HashTable(3001, source_file_cmp);
+    m_fp = fp;
+
+    if (!has_filename)
+    {
+        g_progress.set_spin(SPIN_OFF);
+        return 1;
+    }
+
+    std::string line;
+    line.reserve(LINE_BUF_LEN);
+    std::string remote_line{first_line};
+    remote_line.reserve(LINE_BUF_LEN);
+    for (;;)
+    {
+        line.clear();
+        if (use_server)
+        {
+            if (use_first_line)
+            {
+                use_first_line = false;
+            }
+            else if (g_nntp.gets(remote_line, LINE_BUF_LEN) == NGSR_ERROR)
+            {
+                fmt::print("\nError getting {} file.\n", fetch_cmd);
+                term_down(2);
+                close();
+                g_progress.set_spin(SPIN_OFF);
+                return 0;
+            }
+            if (g_nntp.at_list_end(remote_line))
+            {
+                break;
+            }
+            line = remote_line;
+            line += '\n';
+            fmt::print(fp, "{}", line);
+            g_progress.spin(200 * g_net_speed);
+        }
+        else
+        {
+            for (int ch = std::fgetc(fp); ch != EOF; ch = std::fgetc(fp))
+            {
+                line += static_cast<char>(ch);
+                if (ch == '\n')
+                {
+                    break;
+                }
+            }
+            if (line.empty())
+            {
+                break;
+            }
+        }
+
+        const std::string::iterator key_end = std::find_if(line.begin(), line.end(), [](char ch)
+                                                           { return std::isspace(static_cast<unsigned char>(ch)); });
+        if (key_end == line.end())
+        {
+            continue;
+        }
+        const std::size_t key_len = static_cast<std::size_t>(key_end - line.begin());
+        const std::size_t value_offset = key_len + 1;
+        if (value_offset < line.size() && line[value_offset] != '\n' &&
+            std::isspace(static_cast<unsigned char>(line[value_offset])))
+        {
+            const std::string::iterator value_start =
+                std::find_if(line.begin() + value_offset, line.end(),
+                             [](char ch) { return ch == '\n' || !std::isspace(static_cast<unsigned char>(ch)); });
+            line.erase(value_offset, static_cast<std::size_t>(value_start - line.begin()) - value_offset);
+        }
+        std::size_t line_end = line.find('\n', value_offset);
+        if (line_end == std::string::npos)
+        {
+            line_end = line.size();
+        }
+        for (std::size_t offset = std::min(value_offset + 1, line_end); offset < line_end;)
+        {
+            const std::string_view text = std::string_view{line}.substr(offset, line_end - offset);
+            const std::size_t      width = static_cast<std::size_t>(byte_length_at(text));
+            if (at_grey_space(text))
+            {
+                std::fill_n(line.begin() + offset, width, ' ');
+            }
+            offset += width;
+        }
+        const bool has_newline = line_end < line.size();
+        line.resize(line_end + (has_newline ? 1 : 0));
+        if (!has_newline)
+        {
+            line += '\n';
+        }
+        const std::size_t index = m_lines.size();
+        m_line_positions.push_back(pos);
+        m_lines.push_back(line);
+        m_hp->store(std::string_view{m_lines.back()}.substr(0, key_len), source_file_hash_datum(this, index));
+        pos += static_cast<long>(line.size());
+    }
+    g_progress.set_spin(SPIN_OFF);
+
+    if (use_server)
+    {
+        std::fflush(fp);
+        if (std::ferror(fp))
+        {
+            fmt::print("\nError writing the {} file {}.\n", fetch_cmd, filename.string());
+            term_down(2);
+            close();
+            return 0;
+        }
+        newline();
+    }
+    std::fseek(fp, 0L, 0);
+
+    return use_server ? 2 : 1;
+}
+
+std::string_view SourceFile::append(std::string_view line, int key_len)
+{
+    const long pos = m_lines.empty() ? 0 : m_line_positions.back() + static_cast<long>(m_lines.back().size());
+
+    std::string       stored_line{line};
+    const std::size_t content_pos = static_cast<std::size_t>(key_len + 1);
+    const char        content_start = content_pos < stored_line.size() ? stored_line[content_pos] : '\0';
+    if (m_fp && m_refetch_secs && content_start != '\n')
+    {
+        std::fseek(m_fp, 0, 2);
+        std::fwrite(line.data(), 1, line.size(), m_fp);
+    }
+
+    if (content_start != '\n' && std::isspace(static_cast<unsigned char>(content_start)))
+    {
+        std::size_t value_begin = content_pos + 1;
+        while (value_begin < stored_line.size() && stored_line[value_begin] != '\n' &&
+               std::isspace(static_cast<unsigned char>(stored_line[value_begin])))
+        {
+            ++value_begin;
+        }
+        stored_line.erase(content_pos, value_begin - content_pos);
+    }
+
+    std::size_t line_end = std::min(content_pos + 1, stored_line.size());
+    while (line_end < stored_line.size() && stored_line[line_end] != '\0' && stored_line[line_end] != '\n')
+    {
+        const std::string_view text = std::string_view{stored_line}.substr(line_end);
+        const std::size_t      width = static_cast<std::size_t>(byte_length_at(text));
+        if (at_grey_space(text))
+        {
+            std::fill_n(stored_line.begin() + line_end, width, ' ');
+        }
+        line_end += width;
+    }
+
+    const bool has_newline = line_end < stored_line.size() && stored_line[line_end] == '\n';
+    stored_line.resize(line_end + (has_newline ? 1 : 0));
+    if (!has_newline)
+    {
+        stored_line.push_back('\n');
+    }
+
+    const std::size_t index = m_lines.size();
+    m_line_positions.push_back(pos);
+    m_lines.push_back(std::move(stored_line));
+    const std::string &stored = m_lines.back();
+    m_hp->store(std::string_view{stored.data(), static_cast<std::size_t>(key_len)},
+                source_file_hash_datum(this, index));
+
+    return stored;
+}
+
+void SourceFile::end_append(const fs::path &filename)
+{
+    if (m_fp && m_refetch_secs)
+    {
+        std::fflush(m_fp);
+
+        if (m_last_fetch && !filename.empty())
+        {
+            struct utimbuf ut;
+            std::time(&ut.actime);
+            ut.modtime = m_last_fetch;
+            (void) utime(filename.string().c_str(), &ut);
+        }
+    }
+}
+
+SourceFile::Line SourceFile::lookup(std::string_view key)
+{
+    const HashDatum data = g_hash_cursor.fetch(m_hp, key);
+    if (!data.dat_ptr)
+    {
+        return {};
+    }
+    return {source_file_line(data), source_file_position(data)};
+}
+
+void SourceFile::visit_lines(const std::function<SourceLineVisitor> &visitor)
+{
+    g_hash_cursor.walk(m_hp,
+                       [&visitor](int, HashDatum *data)
+                       {
+                           visitor(*source_file_line(*data));
+                           return 0;
+                       });
+}
+
+bool SourceFile::visit_stored_lines(const std::function<SourceLineVisitor> &visitor) const
+{
+    if (!m_hp)
+    {
+        return false;
+    }
+    for (const std::string &line : m_lines)
+    {
+        visitor(line);
+    }
+    return true;
+}
+
+std::string SourceFile::refetch_description() const
+{
+    if (m_refetch_secs)
+    {
+        const std::string refetch_text = secs_to_text(m_refetch_secs);
+        if (refetch_text != "never")
+        {
+            return fmt::format(" (refetch{} {})", refetch_text == "missing" ? " if" : ":", refetch_text);
+        }
+    }
+    return {};
+}
+
+void SourceFile::close()
+{
+    if (m_fp)
+    {
+        std::fclose(m_fp);
+        m_fp = nullptr;
+    }
+    if (m_hp)
+    {
+        delete m_hp;
+        m_hp = nullptr;
+    }
+    m_lines.clear();
+    m_line_positions.clear();
+}
