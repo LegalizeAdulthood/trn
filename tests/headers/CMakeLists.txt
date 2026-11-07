@@ -9,6 +9,7 @@ add_executable(trn-headers-test
     test_artstate.cpp
     test_ArticleLocation.cpp
     test_autosub.cpp
+    test_BackPageCache.cpp
     test_backpage.cpp
     test_bits.cpp
     test_cache.cpp

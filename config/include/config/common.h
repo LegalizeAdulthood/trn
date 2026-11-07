@@ -196,15 +196,6 @@ enum
 #   define sigignore(sig) signal(sig,SIG_IGN)
 #endif
 
-// Space conservation section
-
-// To save D space, cut down size of MAXNGTODO and VARYSIZE.
-enum
-{
-    VARY_SIZE = 256 // this makes a block 1024 bytes long in DECville
-                    // (used by virtual array routines)
-};
-
 // some dependencies among options
 
 #ifdef NDEBUG
