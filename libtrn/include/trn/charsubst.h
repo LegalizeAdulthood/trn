@@ -17,6 +17,7 @@
 
 #include <config/config2.h>
 
+#include <trn/UnicodeSubstitutionProfile.h>
 #include <trn/utf.h>
 
 #include <optional>
@@ -24,21 +25,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-
-class IniSection;
-
-using ReplacementMapping = std::pair<CodePoint, std::string>;
-
-class UnicodeSubstitutionProfile
-{
-public:
-    // Overlay a section atomically. Later entries for a scalar take precedence.
-    bool                            configure(const IniSection &section);
-    std::optional<std::string_view> replacement(CodePoint scalar) const;
-
-private:
-    std::vector<ReplacementMapping> m_mappings;
-};
 
 struct SubstitutionSettings
 {

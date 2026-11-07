@@ -43,20 +43,6 @@ constexpr ReplacementText UNICODE_ASCII[]{
     {0x2026, "..."}, {0x2027, "-"}, {0x2028, "\n"}, {0x2029, "\n"}, {0x202F, " "},   {0x1F60A, ":)"},
 };
 
-bool valid_utf8(std::string_view text)
-{
-    while (!text.empty())
-    {
-        const Utf8Scalar scalar = decode_utf8_scalar(text);
-        if (scalar.code_point == INVALID_CODE_POINT)
-        {
-            return false;
-        }
-        text.remove_prefix(scalar.byte_count);
-    }
-    return true;
-}
-
 } // namespace
 
 void SubstitutionSettings::normalize_mode()
@@ -202,50 +188,6 @@ static constexpr const char *s_iso_to_ascii[ISO_TABLES][96] =
     }
 };
 // clang-format on
-
-bool UnicodeSubstitutionProfile::configure(const IniSection &section)
-{
-    std::vector<ReplacementMapping> mappings = m_mappings;
-    for (const IniSetting setting : section)
-    {
-        const std::string_view key = setting.name();
-        if (key.size() < 6 || key.size() > 8 || (key[0] != 'U' && key[0] != 'u') || key[1] != '+')
-        {
-            return false;
-        }
-        CodePoint                    scalar{};
-        const std::from_chars_result parsed = std::from_chars(key.data() + 2, key.data() + key.size(), scalar, 16);
-        if (parsed.ec != std::errc{} || parsed.ptr != key.data() + key.size() || encode_utf8_scalar(scalar).empty())
-        {
-            return false;
-        }
-        std::string text = setting.value();
-        if (!valid_utf8(text))
-        {
-            return false;
-        }
-        auto entry = std::lower_bound(mappings.begin(), mappings.end(), scalar,
-                                      [](const ReplacementMapping &m, CodePoint cp) { return m.first < cp; });
-        if (entry != mappings.end() && entry->first == scalar)
-        {
-            entry->second = std::move(text);
-        }
-        else
-        {
-            mappings.insert(entry, {scalar, std::move(text)});
-        }
-    }
-    m_mappings = std::move(mappings);
-    return true;
-}
-
-std::optional<std::string_view> UnicodeSubstitutionProfile::replacement(CodePoint scalar) const
-{
-    const auto entry = std::lower_bound(m_mappings.begin(), m_mappings.end(), scalar,
-                                        [](const ReplacementMapping &m, CodePoint cp) { return m.first < cp; });
-    return entry != m_mappings.end() && entry->first == scalar ? std::optional<std::string_view>{entry->second}
-                                                               : std::nullopt;
-}
 
 CharSubstitution::CharSubstitution(char_int mode) :
     CharSubstitution{mode, g_subst.unicode_substitutions}

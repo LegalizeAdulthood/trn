@@ -115,6 +115,7 @@ add_library(libtrn
     SelectorPolicy.cpp include/trn/SelectorPolicy.h
     SelectorPage.cpp include/trn/SelectorPage.h rt-page-internal.h
     SelectorSession.cpp include/trn/SelectorSession.h rt-select-private.h
+    UnicodeSubstitutionProfile.cpp include/trn/UnicodeSubstitutionProfile.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
