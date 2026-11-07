@@ -4,6 +4,11 @@
 // Copyright (c) 2026, Richard Thomson
 #include <trn/NewsgroupData.h>
 
+#include "rcln-internal.h"
+
+#include <cctype>
+#include <trn/string-algos.h>
+
 #include <algorithm>
 #include <charconv>
 #include <config/common.h>
@@ -253,4 +258,244 @@ ArticleNum NewsgroupData::get_newsgroup_size()
         return m_ng_max;
     }
     return m_ng_max = ArticleNum{last};
+}
+
+void NewsgroupData::catch_up(int leave_count, int output_level)
+{
+    if (leave_count)
+    {
+        if (output_level)
+        {
+            if (g_verbose)
+            {
+                fmt::print("\nMarking all but {} articles in {} as read.\n", leave_count, rc_line());
+            }
+            else
+            {
+                fmt::print("\nAll but {} marked as read.\n", leave_count);
+            }
+        }
+        check_expired(article_after(get_newsgroup_size() - ArticleNum{leave_count}));
+        set_to_read(ST_STRICT);
+    }
+    else
+    {
+        if (output_level)
+        {
+            if (g_verbose)
+            {
+                fmt::print("\nMarking {} as all read.\n", rc_line());
+            }
+            else
+            {
+                fmt::print("\nMarked read\n");
+            }
+        }
+        std::string line{rc_line()};
+        line += ": 1-";
+        line += std::to_string(get_newsgroup_size().value_of());
+        m_rc_line = line;
+        hide_subscribe_char();
+        if (g_newsgroup_min_to_read > TR_NONE && m_to_read > TR_NONE)
+        {
+            --g_newsgroup_to_read;
+        }
+        m_to_read = TR_NONE;
+    }
+    mark_changed();
+    if (!write_newsrcs(g_multirc))
+    {
+        get_anything();
+    }
+}
+
+// calculate the number of unread articles for a newsgroup
+//
+void NewsgroupData::set_to_read(bool lax_high_check)
+{
+    bool       virgin_ng = (!m_abs_first);
+    ArticleNum ngsize = get_newsgroup_size();
+    ArticleNum unread = ngsize;
+    ArticleNum newmax;
+
+    if (ngsize.value_of() == TR_BOGUS)
+    {
+        if (!g_to_read_quiet)
+        {
+            fmt::print("\nInvalid (bogus) newsgroup found: {}\n", rc_line());
+        }
+        g_paranoid = true;
+        if (virgin_ng || m_to_read >= g_newsgroup_min_to_read)
+        {
+            --g_newsgroup_to_read;
+            g_missing_count++;
+        }
+        m_to_read = TR_BOGUS;
+        return;
+    }
+    if (virgin_ng)
+    {
+        const std::string all_read = fmt::format(" 1-{}", ngsize.value_of());
+        if (std::string_view{all_read} != rc_numbers())
+        {
+            check_expired(m_abs_first); // this might realloc rcline
+        }
+    }
+    auto parse_article_num = [](std::string_view text)
+    {
+        const char *first = text.data();
+        const char *last = first + text.size();
+        while (first != last && std::isspace(static_cast<unsigned char>(*first)))
+        {
+            ++first;
+        }
+        long value{};
+        std::from_chars(first, last, value);
+        return ArticleNum{value};
+    };
+    const std::string_view nums = rc_numbers();
+    std::string            ranges;
+    ranges.reserve(std::max<std::size_t>(64, nums.size() + MAX_DIGITS + 1));
+    ranges.append(nums.data(), nums.size());
+    ranges += ',';
+    std::string_view s = skip_space(ranges);
+    for (std::size_t comma = s.find(','); comma != std::string_view::npos; comma = s.find(',')) // for each range
+    {
+        const std::string_view range = s.substr(0, comma);
+        const std::size_t      hyphen = range.find('-');
+        if (hyphen != std::string_view::npos) // find - in range, if any
+        {
+            newmax = parse_article_num(range.substr(hyphen + 1));
+            unread -= newmax - parse_article_num(range);
+        }
+        else
+        {
+            newmax = parse_article_num(range);
+        }
+        if (newmax != 0)
+        {
+            --unread; // recalculate length
+        }
+        if (newmax > ngsize) // paranoia check
+        {
+            if (!lax_high_check && newmax > ngsize)
+            {
+                unread = ArticleNum{-1};
+                break;
+            }
+            unread += newmax - ngsize;
+            m_ng_max = newmax;
+            ngsize = newmax;
+        }
+        s.remove_prefix(comma + 1);
+    }
+    if (unread < 0) // SOMEONE RESET THE NEWSGROUP!!!
+    {
+        unread = ngsize; // assume nothing carried over
+        if (!g_to_read_quiet)
+        {
+            fmt::print("\nSomebody reset {} -- assuming nothing read.\n", rc_line());
+        }
+        const std::size_t numbers_offset = std::min(static_cast<std::size_t>(m_num_offset), m_rc_line.size());
+        m_rc_line.erase(numbers_offset);
+        g_paranoid = true; // enough to make a guy paranoid
+        mark_changed();
+    }
+    if (m_subscribe_char == UNSUBSCRIBED_CHAR)
+    {
+        unread = ArticleNum{TR_UNSUB};
+    }
+
+    if (unread.value_of() >= g_newsgroup_min_to_read)
+    {
+        if (!virgin_ng && m_to_read < g_newsgroup_min_to_read)
+        {
+            ++g_newsgroup_to_read;
+        }
+    }
+    else if (unread <= 0)
+    {
+        if (virgin_ng || m_to_read >= g_newsgroup_min_to_read)
+        {
+            --g_newsgroup_to_read;
+            if (virgin_ng)
+            {
+                g_missing_count++;
+            }
+        }
+    }
+    m_to_read = (ArticleUnread) unread.value_of(); // remember how many are left
+}
+
+// make sure expired articles are marked as read
+//
+void NewsgroupData::check_expired(ArticleNum first)
+{
+    ArticleNum num;
+    ArticleNum lastnum{};
+
+    if (first <= 1)
+    {
+        return;
+    }
+#ifdef DEBUG
+    if (g_debug & DEB_XREF_MARKER)
+    {
+        fmt::print("1-{}->\n{}{}{}\n", first.value_of() - 1, rc_line(), m_subscribe_char, rc_numbers());
+    }
+#endif
+    std::string_view       line = m_rc_line;
+    const std::size_t      numbers_offset = static_cast<std::size_t>(m_num_offset);
+    const std::string_view numbers = line.substr(numbers_offset);
+    const auto first_non_space = std::find_if_not(numbers.begin(), numbers.end(),
+                                                  [](char ch) { return std::isspace(static_cast<unsigned char>(ch)); });
+    const auto digits_end = [line](std::size_t offset)
+    {
+        const std::size_t end = line.find_first_not_of("0123456789", offset);
+        return end == std::string_view::npos ? line.size() : end;
+    };
+    const auto next_digit = [line](std::size_t offset)
+    {
+        const std::size_t next = line.find_first_of("0123456789", offset);
+        return next == std::string_view::npos ? line.size() : next;
+    };
+    const auto parse_article_num = [line](std::size_t offset)
+    {
+        long                   value{};
+        const std::string_view text = line.substr(offset);
+        std::from_chars(text.data(), text.data() + text.size(), value);
+        return ArticleNum{value};
+    };
+
+    std::size_t s_offset = numbers_offset + static_cast<std::size_t>(first_non_space - numbers.begin());
+    while (s_offset < line.size() && (num = parse_article_num(s_offset)) <= first)
+    {
+        s_offset = next_digit(digits_end(s_offset));
+        lastnum = num;
+    }
+
+    const std::string_view prefix{line.data(), numbers_offset};
+    const std::string_view remainder = line.substr(s_offset);
+    if (!remainder.empty() && s_offset > 0 && line[s_offset - 1] == '-') // landed in a range?
+    {
+        if (lastnum != 1)
+        {
+            m_rc_line = fmt::format("{} 1-{}", prefix, remainder);
+            mark_changed();
+        }
+    }
+    else
+    {
+        // s now points to what should follow the first range
+        m_rc_line = fmt::format("{} 1-{}{}{}", prefix, first.value_of() - (lastnum != first),
+                                !remainder.empty() ? "," : "", remainder);
+        mark_changed();
+    }
+
+#ifdef DEBUG
+    if (g_debug & DEB_XREF_MARKER)
+    {
+        fmt::print("{}{}{}\n", rc_line(), m_subscribe_char, rc_numbers());
+    }
+#endif
 }

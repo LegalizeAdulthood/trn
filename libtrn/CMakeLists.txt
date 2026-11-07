@@ -57,7 +57,7 @@ add_library(libtrn
     PreserveArticleBuffer.cpp include/trn/PreserveArticleBuffer.h
     include/trn/patchlevel.h.in
     "${CMAKE_CURRENT_BINARY_DIR}/include/trn/patchlevel.h"
-    rcln.cpp include/trn/rcln.h
+    rcln.cpp include/trn/rcln.h rcln-internal.h
     RcGroupConfig.cpp include/trn/RcGroupConfig.h
     rcstuff.cpp include/trn/rcstuff.h
     ReadingNavigation.cpp include/trn/ReadingNavigation.h
