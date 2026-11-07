@@ -84,6 +84,7 @@ add_executable(trn-headers-test
     test_scoresave.cpp
     test_sdisp.cpp
     test_search.cpp
+    test_SearchPattern.cpp
     test_smisc.cpp
     test_sorder.cpp
     test_spage.cpp

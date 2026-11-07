@@ -7,19 +7,9 @@
 
 #include <config/typedef.h>
 
-#include "trn/CompiledRegex.h"
+#include <trn/SearchPattern.h>
 
 #include <string>
-#include <string_view>
-
-struct SearchPattern
-{
-    void compile_from_env_var(std::string_view var);
-    bool matches(std::string_view line);
-
-    std::string   text;
-    CompiledRegex compex{};
-};
 
 extern bool          g_reread;          // consider current art temporarily unread?
 extern bool          g_old_subject;     // not 1st art in subject thread

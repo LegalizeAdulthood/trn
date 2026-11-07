@@ -32,6 +32,7 @@
 #include <trn/rt-util.h>
 #include <trn/rt-wumpus.h>
 #include <trn/rthread.h>
+#include <trn/SearchPattern.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
@@ -66,20 +67,6 @@ std::string     g_first_line;             // g_pager.special first line?
 SearchPattern   g_hide_line;              // custom line hiding?
 SearchPattern   g_page_stop;              // custom page terminator?
 bool            g_dont_filter_control{};  // -j
-
-void SearchPattern::compile_from_env_var(std::string_view var)
-{
-    text = get_env_var(var);
-    if (!text.empty())
-    {
-        compex.compile(text, true, true);
-    }
-}
-
-bool SearchPattern::matches(std::string_view line)
-{
-    return !text.empty() && compex.execute(line);
-}
 
 inline std::string_view line_view(ArticlePosition pos)
 {

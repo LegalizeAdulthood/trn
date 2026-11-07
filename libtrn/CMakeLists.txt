@@ -77,6 +77,7 @@ add_library(libtrn
     scoresave.cpp include/trn/scoresave.h
     sdisp.cpp include/trn/sdisp.h
     search.cpp include/trn/search.h
+    SearchPattern.cpp include/trn/SearchPattern.h
     include/trn/size_cast.h
     smisc.cpp include/trn/smisc.h
     sorder.cpp include/trn/sorder.h
