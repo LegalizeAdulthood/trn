@@ -103,6 +103,7 @@ add_library(libtrn
     SourceFile.cpp include/trn/SourceFile.h
     DataSource.cpp include/trn/DataSource.h
     AddGroup.cpp include/trn/AddGroup.h
+    AddGroupTable.cpp include/trn/AddGroupTable.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
