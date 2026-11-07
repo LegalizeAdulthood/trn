@@ -96,6 +96,7 @@ add_library(libtrn
     SubjectIndex.cpp include/trn/SubjectIndex.h cache-internal.h
     ArticleOrder.cpp include/trn/ArticleOrder.h
     HeaderPrefetch.cpp include/trn/HeaderPrefetch.h
+    HeaderRules.cpp include/trn/HeaderRules.h include/trn/HeaderTypes.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

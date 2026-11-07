@@ -16,6 +16,8 @@ add_executable(trn-headers-test
     test_SubjectIndex.cpp
     test_ArticleOrder.cpp
     test_HeaderPrefetch.cpp
+    test_HeaderTypes.cpp
+    test_HeaderRules.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
