@@ -26,6 +26,7 @@ add_executable(trn-headers-test
     test_file_contents.cpp
     test_final.cpp
     test_hash.cpp
+    test_HashTable.cpp
     test_head.cpp
     test_help.cpp
     test_IniDocument.cpp

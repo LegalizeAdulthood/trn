@@ -8,6 +8,8 @@
 
 #include <trn/hash.h>
 
+#include "hash-internal.h"
+
 #include <config/common.h>
 #include <trn/final.h>
 
@@ -20,48 +22,6 @@
 #include <vector>
 
 #define BADTBL(tbl)     ((tbl) == nullptr || (tbl)->ht_magic != HASHMAG)
-
-#define HASHMAG  ((char)0257)
-
-// size - a crude guide to size
-HashTable::HashTable(unsigned size, HashCompareFunc *cmp_func) :
-    ht_addr(std::max(size, 1U)), // size < 1 is nonsense
-    ht_magic(HASHMAG),
-    ht_cmp(cmp_func == nullptr ? default_cmp : cmp_func)
-{
-}
-
-// Invalidate the table before its entry storage is released.
-HashTable::~HashTable()
-{
-    ht_magic = 0; // de-certify this table
-}
-
-void HashTable::store(std::string_view key, HashDatum data)
-{
-    const int               key_len = static_cast<int>(key.size());
-    const std::size_t       bucket_index = this->bucket_index(key);
-    const std::size_t       entry_index = find(bucket_index, key);
-    std::vector<HashEntry> &bucket = ht_addr[bucket_index];
-    if (entry_index == bucket.size()) // absent; allocate an entry
-    {
-        bucket.push_back({data, key_len});
-        return;
-    }
-    bucket[entry_index].he_data = data; // supersede any old data for this key
-}
-
-void HashTable::erase(std::string_view key)
-{
-    const std::size_t       bucket_index = this->bucket_index(key);
-    const std::size_t       entry_index = find(bucket_index, key);
-    std::vector<HashEntry> &bucket = ht_addr[bucket_index];
-    if (entry_index == bucket.size()) // absent
-    {
-        return;
-    }
-    bucket.erase(bucket.begin() + static_cast<std::ptrdiff_t>(entry_index));
-}
 
 HashLookupCursor g_hash_cursor{};
 
@@ -137,49 +97,6 @@ void HashLookupCursor::walk(HashTable *tbl, const std::function<HashVisitFunc> &
             }
         }
     }
-}
-
-std::size_t HashTable::bucket_index(std::string_view key)
-{
-    if (ht_magic != HASHMAG)
-    {
-        fmt::print(stderr, "Hash table is invalid.");
-        finalize(1);
-    }
-    return hash(key) % ht_addr.size();
-}
-
-std::size_t HashTable::find(std::size_t bucket_index, std::string_view key)
-{
-    const int               key_len = static_cast<int>(key.size());
-    std::vector<HashEntry> &bucket = ht_addr[bucket_index];
-    for (std::size_t entry_index = 0; entry_index < bucket.size(); ++entry_index)
-    {
-        HashEntry &entry = bucket[entry_index];
-        if (entry.he_key_len == key_len && !ht_cmp(key, entry.he_data))
-        {
-            return entry_index;
-        }
-    }
-    return bucket.size();
-}
-
-// not yet taken modulus table size
-unsigned HashTable::hash(std::string_view key)
-{
-    unsigned hash_value = 0;
-
-    for (char ch : key)
-    {
-        hash_value += ch;
-    }
-    return hash_value;
-}
-
-int HashTable::default_cmp(std::string_view key, HashDatum data)
-{
-    // We already know that the lengths are equal, just compare the strings
-    return key.compare(std::string_view{data.dat_ptr, key.size()});
 }
 
 /*
