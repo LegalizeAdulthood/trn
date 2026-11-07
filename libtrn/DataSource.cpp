@@ -567,3 +567,17 @@ try_group_description:
     }
     return {};
 }
+
+void DataSource::nntp_server_died()
+{
+    Multirc *mp = g_multirc;
+    close();
+    m_flags |= DF_UNAVAILABLE;
+    unuse_multirc(mp);
+    if (!mp->use_multirc())
+    {
+        g_multirc = nullptr;
+    }
+    fmt::print(stderr, "\n{}\n", g_nntp.ser_line);
+    get_anything();
+}
