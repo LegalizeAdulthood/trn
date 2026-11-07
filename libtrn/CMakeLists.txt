@@ -97,6 +97,7 @@ add_library(libtrn
     ArticleOrder.cpp include/trn/ArticleOrder.h
     HeaderPrefetch.cpp include/trn/HeaderPrefetch.h
     HeaderRules.cpp include/trn/HeaderRules.h include/trn/HeaderTypes.h
+    ParsedHeaderContext.cpp include/trn/ParsedHeaderContext.h head-internal.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
