@@ -4485,34 +4485,6 @@ static void switch_dmode(std::string &dmode, std::size_t &dmode_index)
     g_sel_session.disp_status_line = 1;
 }
 
-/// @brief Finds the selector item index corresponding to a given screen line.
-///
-/// This function searches through the current page's selector items to find
-/// the index of the item whose display line is just above or equal to the
-/// specified y-coordinate. If no item is above y, returns 0.
-///
-/// Reads only this page's item lines and item count; no external state.
-///
-/// @param y The screen line number to locate.
-/// @return The index of the selector item corresponding to the given line.
-///
-int SelectorPage::find_line(int y)
-{
-    int i;
-    for (i = 0; i < page_item_cnt; i++)
-    {
-        if (items[i].line > y)
-        {
-            break;
-        }
-    }
-    if (i > 0)
-    {
-        i--;
-    }
-    return i;
-}
-
 // On click:
 //    btn = 0 (left), 1 (middle), or 2 (right) + 4 if double-clicked;
 //    x = 0 to g_tc_COLS-1; y = 0 to g_tc_LINES-1;

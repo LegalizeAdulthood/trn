@@ -216,6 +216,34 @@ bool SelectorPage::first_page()
     return false;
 }
 
+/// @brief Finds the selector item index corresponding to a given screen line.
+///
+/// This function searches through the current page's selector items to find
+/// the index of the item whose display line is just above or equal to the
+/// specified y-coordinate. If no item is above y, returns 0.
+///
+/// Reads only this page's item lines and item count; no external state.
+///
+/// @param y The screen line number to locate.
+/// @return The index of the selector item corresponding to the given line.
+///
+int SelectorPage::find_line(int y)
+{
+    int i;
+    for (i = 0; i < page_item_cnt; i++)
+    {
+        if (items[i].line > y)
+        {
+            break;
+        }
+    }
+    if (i > 0)
+    {
+        i--;
+    }
+    return i;
+}
+
 /// @brief Sets the selection to the last included object for the current mode.
 ///
 /// This function attempts to set the current selection page pointer to the
