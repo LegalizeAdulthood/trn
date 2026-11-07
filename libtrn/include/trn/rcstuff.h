@@ -7,6 +7,7 @@
 
 #include <config/typedef.h>
 #include <trn/enum-flags.h>
+#include <trn/Multirc.h>
 #include <trn/Newsrc.h>
 
 #include <algorithm>
@@ -43,26 +44,6 @@ enum GetNewsgroupFlags : int
     GNG_FUZZY = 0x02
 };
 DECLARE_FLAGS_ENUM(GetNewsgroupFlags, int);
-
-enum MultircFlags : int
-{
-    MF_NONE = 0x0000,
-    MF_SEL = 0x0001,
-    MF_INCLUDED = 0x0010
-};
-DECLARE_FLAGS_ENUM(MultircFlags, int);
-
-struct Multirc
-{
-    bool        use_multirc();
-    bool        use_next_multirc();
-    bool        use_prev_multirc();
-    std::string multirc_name() const;
-
-    Newsrc      *m_first;
-    int          m_num;
-    MultircFlags m_flags;
-};
 
 extern HashTable           *g_newsrc_hash;
 extern std::vector<Multirc> g_multircs;           // all MULTIRCs

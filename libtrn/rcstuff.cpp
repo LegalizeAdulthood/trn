@@ -72,18 +72,11 @@ bool                 g_append_unsub{};                 // -I
 static bool s_found_any{};
 
 static constexpr std::ptrdiff_t NO_NEWSGROUP_INDEX = -1;
-static constexpr std::size_t    NEWSGROUP_DATA_RESERVE_SLACK = 4096;
 
 static void           clear_newsgroup_item(NewsgroupData *np);
-static void           ensure_newsgroup_data_capacity(std::size_t count);
 static NewsgroupData *append_newsgroup_data();
-static std::size_t    count_newsrc_lines(const fs::path &path);
 static Multirc       *ensure_multirc(int num);
 static Newsrc        *new_newsrc(const RcGroupConfig &config);
-static bool           lock_newsrc(Newsrc *rp);
-static void           unlock_newsrc(Newsrc *rp);
-static bool           open_newsrc(Newsrc *rp);
-static void           reserve_newsgroup_data(Multirc *mptr);
 static NewsgroupData *add_newsgroup(Newsrc *rp, std::string_view ngn, char_int c);
 static void           set_hash(NewsgroupData *np);
 static void           rebuild_newsgroup_hash();
@@ -98,7 +91,7 @@ static void print_cant_recreate(const fs::path &name)
                name.generic_string());
 }
 
-static void ensure_newsgroup_data_capacity(std::size_t count)
+void ensure_newsgroup_data_capacity(std::size_t count)
 {
     if (count <= g_newsgroup_data.capacity())
     {
@@ -168,50 +161,6 @@ static NewsgroupData *append_newsgroup_data()
     NewsgroupData *np = &g_newsgroup_data.back();
     np->m_num = NewsgroupNum{size_cast<long>(g_newsgroup_data) - 1};
     return np;
-}
-
-static std::size_t count_newsrc_lines(const fs::path &path)
-{
-    std::FILE *fp = std::fopen(path.string().c_str(), "r");
-    if (fp == nullptr)
-    {
-        return 200;
-    }
-
-    std::size_t count = 0;
-    int         ch;
-    bool        saw_any = false;
-    bool        last_was_newline = true;
-    while ((ch = std::fgetc(fp)) != EOF)
-    {
-        saw_any = true;
-        last_was_newline = ch == '\n';
-        if (last_was_newline)
-        {
-            ++count;
-        }
-    }
-    if (saw_any && !last_was_newline)
-    {
-        ++count;
-    }
-    std::fclose(fp);
-    return count;
-}
-
-static void reserve_newsgroup_data(Multirc *mptr)
-{
-    if (!g_newsgroup_data.empty())
-    {
-        return;
-    }
-
-    std::size_t count = NEWSGROUP_DATA_RESERVE_SLACK;
-    for (Newsrc *rp = mptr->m_first; rp; rp = rp->next)
-    {
-        count += count_newsrc_lines(rp->name);
-    }
-    ensure_newsgroup_data_capacity(count);
 }
 
 static std::ptrdiff_t newsgroup_pointer_index(NewsgroupData *base, std::size_t count, NewsgroupData *np)
@@ -410,43 +359,6 @@ static Newsrc *new_newsrc(const RcGroupConfig &config)
     return rp;
 }
 
-bool Multirc::use_multirc()
-{
-    bool had_trouble = false;
-    bool had_success = false;
-
-    reserve_newsgroup_data(this);
-    for (Newsrc *rp = m_first; rp; rp = rp->next)
-    {
-        if ((rp->data_source->m_flags & DF_UNAVAILABLE) || !lock_newsrc(rp) //
-            || !rp->data_source->open() || !open_newsrc(rp))
-        {
-            unlock_newsrc(rp);
-            had_trouble = true;
-        }
-        else
-        {
-            rp->data_source->m_flags |= DF_ACTIVE;
-            rp->flags |= RF_ACTIVE;
-            had_success = true;
-        }
-    }
-    if (had_trouble)
-    {
-        get_anything();
-    }
-    if (!had_success)
-    {
-        return false;
-    }
-    g_multirc = this;
-    if (!write_newsrcs(g_multirc))
-    {
-        get_anything();
-    }
-    return true;
-}
-
 // TODO: why does this check mptr for nullptr?
 //
 void unuse_multirc(Multirc *mptr)
@@ -488,67 +400,6 @@ void unuse_multirc(Multirc *mptr)
     g_multirc = nullptr;
 }
 
-bool Multirc::use_next_multirc()
-{
-    Multirc *mp = multirc_ptr(m_num);
-
-    unuse_multirc(this);
-
-    while (true)
-    {
-        mp = multirc_next(mp);
-        if (!mp)
-        {
-            mp = multirc_low();
-        }
-        if (mp == this)
-        {
-            use_multirc();
-            return false;
-        }
-        if (mp->use_multirc())
-        {
-            break;
-        }
-    }
-    return true;
-}
-
-bool Multirc::use_prev_multirc()
-{
-    Multirc *mp = multirc_ptr(m_num);
-
-    unuse_multirc(this);
-
-    while (true)
-    {
-        mp = multirc_prev(mp);
-        if (!mp)
-        {
-            mp = multirc_high();
-        }
-        if (mp == this)
-        {
-            use_multirc();
-            return false;
-        }
-        if (mp->use_multirc())
-        {
-            break;
-        }
-    }
-    return true;
-}
-
-std::string Multirc::multirc_name() const
-{
-    if (m_first->next)
-    {
-        return "<each-newsrc>";
-    }
-    return m_first->name.filename().generic_string();
-}
-
 static void clear_newsgroup_item(NewsgroupData *np)
 {
     np->m_rc_line.clear();
@@ -556,160 +407,7 @@ static void clear_newsgroup_item(NewsgroupData *np)
 
 // make sure there is no trn out there reading this newsrc
 
-static bool lock_newsrc(Newsrc *rp)
-{
-    long processnum = 0;
-
-    if (g_check_flag)
-    {
-        return true;
-    }
-
-    const std::string rcname = file_exp(RCNAME);
-    if (rp->name == rcname)
-    {
-        rp->lock_name = file_exp(LOCKNAME);
-    }
-    else
-    {
-        rp->info_name = rp->name;
-        rp->info_name += ".info";
-        rp->lock_name = rp->name;
-        rp->lock_name += ".LOCK";
-    }
-
-    std::string runninghost;
-    if (std::FILE *fp = std::fopen(rp->lock_name.string().c_str(), "r"))
-    {
-        const std::string pid_line = get_a_line(fp);
-        if (!pid_line.empty())
-        {
-            std::string_view                       pid_text{pid_line};
-            const std::string_view::const_iterator pid_text_start = std::find_if_not(
-                pid_text.begin(), pid_text.end(), [](char ch) { return std::isspace(static_cast<unsigned char>(ch)); });
-            pid_text.remove_prefix(static_cast<std::size_t>(pid_text_start - pid_text.begin()));
-            (void) std::from_chars(pid_text.data(), pid_text.data() + pid_text.size(), processnum);
-            runninghost = get_a_line(fp);
-            if (!runninghost.empty() && runninghost.back() == '\n')
-            {
-                runninghost.pop_back();
-            }
-        }
-        std::fclose(fp);
-    }
-    if (processnum)
-    {
-#ifdef CHECK_NEWSRC_LOCK_PROCESS
-        if (g_verbose)
-        {
-            fmt::print("\nThe requested newsrc is locked by process {} on host {}.\n", processnum, runninghost);
-        }
-        else
-        {
-            fmt::print("\nNewsrc locked by {} on host {}.\n", processnum, runninghost);
-        }
-        term_down(2);
-        if (g_local_host != runninghost)
-        {
-            if (g_verbose)
-            {
-                fmt::print("\n"
-                           "Since that's not the same host as this one ({}), we must\n"
-                           "assume that process still exists.  To override this check, remove\n"
-                           "the lock file: {}\n",
-                           g_local_host, rp->lock_name.generic_string());
-            }
-            else
-            {
-                fmt::print("\nThis host ({}) doesn't match.\nCan't unlock {}.\n", g_local_host,
-                           rp->lock_name.generic_string());
-            }
-            term_down(2);
-            if (g_bizarre)
-            {
-                reset_tty();
-            }
-            finalize(0);
-        }
-        if (processnum == g_our_pid)
-        {
-            if (g_verbose)
-            {
-                fmt::print("\n"
-                           "Hey, that *my* pid!  Your access file is trying to use the same newsrc\n"
-                           "more than once.\n");
-            }
-            else
-            {
-                fmt::print("\nAccess file error (our pid detected).\n");
-            }
-            term_down(2);
-            return false;
-        }
-        if (kill(processnum, 0) != 0)
-        {
-            // Process is apparently gone
-            sleep(2);
-            if (g_verbose)
-            {
-                fmt::print("\n"
-                           "That process does not seem to exist anymore.  The count of read articles\n"
-                           "may be incorrect in the last newsgroup accessed by that other (defunct)\n"
-                           "process.\n\n");
-            }
-            else
-            {
-                fmt::print("\nProcess crashed.\n");
-            }
-            if (!g_last_run.newsgroup_name.empty())
-            {
-                if (g_verbose)
-                {
-                    fmt::print("(The last newsgroup accessed was {}.)\n\n", g_last_run.newsgroup_name);
-                }
-                else
-                {
-                    fmt::print("(In {}.)\n\n", g_last_run.newsgroup_name);
-                }
-            }
-            term_down(2);
-            get_anything();
-            newline();
-        }
-        else
-        {
-            if (g_verbose)
-            {
-                fmt::print("\n"
-                           "It looks like that process still exists.  To override this, remove\n"
-                           "the lock file: {}\n",
-                           rp->lock_name.generic_string());
-            }
-            else
-            {
-                fmt::print("\nCan't unlock {}.\n", rp->lock_name.generic_string());
-            }
-            term_down(2);
-            if (g_bizarre)
-            {
-                reset_tty();
-            }
-            finalize(0);
-        }
-#endif
-    }
-    std::FILE *fp = std::fopen(rp->lock_name.string().c_str(), "w");
-    if (fp == nullptr)
-    {
-        fmt::print("Can't create {}\n", rp->lock_name.generic_string());
-        sig_catcher(0);
-    }
-    fmt::print(fp, "{}\n{}\n", g_our_pid, g_local_host);
-    std::fclose(fp);
-    return true;
-}
-
-static void unlock_newsrc(Newsrc *rp)
+void unlock_newsrc(Newsrc *rp)
 {
     rp->info_name.clear();
     if (!rp->lock_name.empty())
@@ -720,7 +418,7 @@ static void unlock_newsrc(Newsrc *rp)
     }
 }
 
-static bool open_newsrc(Newsrc *rp)
+bool open_newsrc(Newsrc *rp)
 {
     // make sure the .newsrc file exists
 

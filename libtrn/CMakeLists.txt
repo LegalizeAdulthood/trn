@@ -109,6 +109,7 @@ add_library(libtrn
     NewsgroupOrder.cpp include/trn/NewsgroupOrder.h
     NewsgroupSearchContext.cpp include/trn/NewsgroupSearchContext.h
     NewsgroupRestrictions.cpp include/trn/NewsgroupRestrictions.h
+    Multirc.cpp include/trn/Multirc.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

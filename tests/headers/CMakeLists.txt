@@ -30,6 +30,7 @@ add_executable(trn-headers-test
     test_NewsgroupOrder.cpp
     test_NewsgroupSearchContext.cpp
     test_NewsgroupRestrictions.cpp
+    test_Multirc.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
