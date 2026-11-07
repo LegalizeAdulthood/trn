@@ -21,19 +21,6 @@ constexpr int PASSWORD_REQUIRED = 381;
 
 } // namespace
 
-NNTPLink::AuthMethod NNTPLink::authentication_method()
-{
-    if (capabilities.has("AUTHINFO", "USER"))
-    {
-        return AuthMethod::USER_PASS;
-    }
-    if (capabilities.has("AUTHINFO", "SASL"))
-    {
-        return AuthMethod::SASL;
-    }
-    return !capabilities.has("AUTHINFO") && allow_legacy_auth ? AuthMethod::USER_PASS : AuthMethod::UNAVAILABLE;
-}
-
 namespace
 {
 

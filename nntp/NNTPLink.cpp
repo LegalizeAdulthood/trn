@@ -14,3 +14,16 @@ bool NNTPLink::at_list_end(std::string_view s)
     flags &= ~NNTP_NEW_CMD_OK;
     return false;
 }
+
+NNTPLink::AuthMethod NNTPLink::authentication_method()
+{
+    if (capabilities.has("AUTHINFO", "USER"))
+    {
+        return AuthMethod::USER_PASS;
+    }
+    if (capabilities.has("AUTHINFO", "SASL"))
+    {
+        return AuthMethod::SASL;
+    }
+    return !capabilities.has("AUTHINFO") && allow_legacy_auth ? AuthMethod::USER_PASS : AuthMethod::UNAVAILABLE;
+}
