@@ -48,7 +48,6 @@ MimeCapRegistry g_mimecap{};
 static std::string mime_parse_entry_arg(std::string_view &text);
 static std::string mime_parse_entry_value(std::string_view text);
 static int         mime_getc(std::FILE *fp);
-static std::size_t mime_skip_whitespace(std::string_view text, std::size_t pos);
 
 void MimeCapRegistry::set_executor(MimeExecutor executor)
 {
@@ -274,7 +273,7 @@ bool mime_types_match(std::string_view ct, std::string_view pat)
            (iswild && ct.size() > len && string_case_equal(ct.substr(0, len), pat.substr(0, len)) && ct[len] == '/');
 }
 
-static std::size_t mime_skip_whitespace(std::string_view text, std::size_t pos)
+std::size_t mime_skip_whitespace(std::string_view text, std::size_t pos)
 {
     while (pos < text.size())
     {
@@ -313,57 +312,6 @@ static std::size_t mime_skip_whitespace(std::string_view text, std::size_t pos)
         }
     }
     return pos;
-}
-
-template <typename Params>
-static std::string mime_find_param(const Params &params, std::string_view param)
-{
-    for (const typename Params::value_type &raw_param : params)
-    {
-        const std::string_view text{raw_param};
-        std::size_t            pos = mime_skip_whitespace(text, 0);
-        const std::size_t      name_begin = pos;
-        while (pos < text.size() && text[pos] != ';' && text[pos] != '(' && text[pos] != '=' &&
-               !std::isspace(static_cast<unsigned char>(text[pos])))
-        {
-            pos++;
-        }
-        const std::string_view name = text.substr(name_begin, pos - name_begin);
-        pos = mime_skip_whitespace(text, pos);
-        if (name.size() != param.size() || pos == text.size() || text[pos] != '=' ||
-            !string_case_equal(name, param))
-        {
-            continue;
-        }
-
-        pos = mime_skip_whitespace(text, pos + 1);
-        std::string value;
-        if (pos < text.size() && text[pos] == '"')
-        {
-            pos++;
-            value.reserve(text.size() - pos);
-            while (pos < text.size() && text[pos] != '"')
-            {
-                if (text[pos] == '\\' && pos + 1 < text.size() && text[pos + 1] == '"')
-                {
-                    pos++;
-                }
-                value.push_back(text[pos++]);
-            }
-        }
-        else
-        {
-            const std::size_t value_begin = pos;
-            while (pos < text.size() && text[pos] != ';' && text[pos] != '(' &&
-                   !std::isspace(static_cast<unsigned char>(text[pos])))
-            {
-                pos++;
-            }
-            value.assign(text.substr(value_begin, pos - value_begin));
-        }
-        return value;
-    }
-    return {};
 }
 
 int MimeCapRegistry::exec(std::string_view cmd)
@@ -468,43 +416,6 @@ bool MimeContext::pop_section()
     return false;
 }
 
-// Free up this mime structure's resources
-void MimeSection::mime_clear_struct()
-{
-    m_filename.reset();
-    m_type_name.reset();
-    m_type_params.clear();
-    m_boundary.reset();
-    m_decoder = CharsetDecoder{};
-    m_decoder_pending.clear();
-    html.blocks.clear();
-    html.tag_word.clear();
-    m_type = NOT_MIME;
-    m_encoding = MENCODE_NONE;
-    m_total = 0;
-    m_part = 0;
-    m_boundary_len = 0;
-    m_flags = MFS_NONE;
-    html.flags = HF_NONE;
-    html.line_start = 0;
-}
-
-void MimeSection::set_attachment(MimeState type, std::string_view filename, MimeEncoding encoding, int part, int total)
-{
-    m_type = type;
-    if (!filename.empty())
-    {
-        m_filename = filename;
-    }
-    else
-    {
-        m_filename.reset();
-    }
-    m_encoding = encoding;
-    m_part = part;
-    m_total = total;
-}
-
 // Setup g_mime.article structure based on article's headers
 void mime_set_article()
 {
@@ -536,236 +447,6 @@ void mime_set_article()
         {
             g_mime.section->m_type_name = "text/plain";
         }
-    }
-}
-
-// Use the Content-Type to set values in the mime structure
-void MimeSection::mime_parse_type(std::string_view text)
-{
-    m_type_name.reset();
-    m_type_params.clear();
-    m_decoder = CharsetDecoder{};
-    m_decoder_pending.clear();
-
-    const MimeParamViews parsed = mime_parse_params(text);
-    m_type_params.reserve(parsed.params.size());
-    for (const std::string_view param : parsed.params)
-    {
-        m_type_params.emplace_back(param);
-    }
-    if (parsed.value.empty())
-    {
-        m_type = NOT_MIME;
-        return;
-    }
-    m_type_name = parsed.value;
-    const std::string_view type_name{*m_type_name};
-    std::string            t = mime_find_param(m_type_params, "name");
-    if (!t.empty())
-    {
-        m_filename = t;
-    }
-
-    if (string_case_equal(type_name.substr(0, 4), "text"))
-    {
-        m_type = TEXT_MIME;
-        std::string_view sub_type = type_name.substr(4);
-        if (sub_type.empty() || sub_type.front() != '/')
-        {
-            return;
-        }
-        sub_type.remove_prefix(1);
-        t = mime_find_param(m_type_params, "charset");
-        m_decoder = CharsetDecoder{t.empty() ? CHARSET_NAME_UTF8 : std::string_view{t}};
-        if (string_case_equal(sub_type.substr(0, 4), "html"))
-        {
-            m_type = HTML_TEXT_MIME;
-        }
-        else if (string_case_equal(sub_type.substr(0, 7), "x-vcard"))
-        {
-            m_type = UNHANDLED_MIME;
-        }
-        return;
-    }
-
-    if (string_case_equal(type_name.substr(0, 8), "message/"))
-    {
-        const std::string_view sub_type = type_name.substr(8);
-        m_type = MESSAGE_MIME;
-        if (string_case_equal(sub_type, "partial"))
-        {
-            const auto parse_part_number = [](std::string_view value)
-            {
-                int                          number{};
-                const std::from_chars_result result =
-                    std::from_chars(value.data(), value.data() + value.size(), number);
-                if (result.ec != std::errc{})
-                {
-                    return short{};
-                }
-                return static_cast<short>(number);
-            };
-            t = mime_find_param(m_type_params, "id");
-            if (t.empty())
-            {
-                return;
-            }
-            m_filename = t;
-            t = mime_find_param(m_type_params, "number");
-            if (!t.empty())
-            {
-                m_part = parse_part_number(t);
-            }
-            t = mime_find_param(m_type_params, "total");
-            if (!t.empty())
-            {
-                m_total = parse_part_number(t);
-            }
-            if (!m_total)
-            {
-                m_part = 0;
-                return;
-            }
-            return;
-        }
-        return;
-    }
-
-    if (string_case_equal(type_name.substr(0, 10), "multipart/"))
-    {
-        const std::string_view sub_type = type_name.substr(10);
-        t = mime_find_param(m_type_params, "boundary");
-        if (t.empty())
-        {
-            m_type = UNHANDLED_MIME;
-            return;
-        }
-        if (string_case_equal(sub_type.substr(0, 11), "alternative"))
-        {
-            m_flags |= MSF_ALTERNATIVE;
-        }
-        m_boundary = t;
-        m_boundary_len = static_cast<short>(t.size());
-        m_type = MULTIPART_MIME;
-        return;
-    }
-
-    if (string_case_equal(type_name.substr(0, 6), "image/"))
-    {
-        m_type = IMAGE_MIME;
-        return;
-    }
-
-    if (string_case_equal(type_name.substr(0, 6), "audio/"))
-    {
-        m_type = AUDIO_MIME;
-        return;
-    }
-
-    m_type = UNHANDLED_MIME;
-}
-
-std::string MimeSection::decode_text_chunk(std::string_view bytes, bool final)
-{
-    std::string text = std::move(m_decoder_pending);
-    m_decoder_pending.clear();
-    text += bytes;
-    if (!final && (m_decoder.charset() == CHARSET_UTF8 || m_decoder.charset() == CHARSET_UNKNOWN))
-    {
-        for (std::size_t pos = 0; pos < text.size();)
-        {
-            const std::string_view remaining{std::string_view{text}.substr(pos)};
-            const Utf8Scalar       scalar = decode_utf8_scalar(remaining);
-            if (scalar.code_point == INVALID_CODE_POINT)
-            {
-                const unsigned char lead = static_cast<unsigned char>(remaining.front());
-                const std::size_t   width = lead >= 0xC2 && lead <= 0xDF   ? 2
-                                            : lead >= 0xE0 && lead <= 0xEF ? 3
-                                            : lead >= 0xF0 && lead <= 0xF4 ? 4
-                                                                           : 1;
-                if (remaining.size() < width && std::all_of(remaining.begin() + 1, remaining.end(),
-                                                            [](unsigned char c) { return (c & 0xC0) == 0x80; }))
-                {
-                    m_decoder_pending = remaining;
-                    text.resize(pos);
-                    break;
-                }
-            }
-            pos += scalar.byte_count;
-        }
-    }
-    return m_decoder.decode(text);
-}
-
-// Use the Content-Disposition to set values in the mime structure
-void MimeSection::mime_parse_disposition(std::string_view text)
-{
-    const MimeParamViews parsed = mime_parse_params(text);
-    if (string_case_equal(parsed.value, "inline"))
-    {
-        m_flags |= MSF_INLINE;
-    }
-
-    const std::string filename = mime_find_param(parsed.params, "filename");
-    if (!filename.empty())
-    {
-        m_filename = filename;
-    }
-}
-
-// Use the Content-Transfer-Encoding to set values in the mime structure
-void MimeSection::mime_parse_encoding(std::string_view text)
-{
-    const std::size_t token_begin = mime_skip_whitespace(text, 0);
-    std::string_view  token = text.substr(token_begin);
-    const auto        consume_token = [&token](std::string_view prefix)
-    {
-        if (token.size() < prefix.size() || !string_case_equal(token.substr(0, prefix.size()), prefix))
-        {
-            return false;
-        }
-        token.remove_prefix(prefix.size());
-        return true;
-    };
-    if (token.empty())
-    {
-        m_encoding = MENCODE_NONE;
-        return;
-    }
-    if (token.front() == '7' || token.front() == '8')
-    {
-        if (token.size() >= 4 && string_case_equal(token.substr(1, 3), "bit"))
-        {
-            token.remove_prefix(4);
-            m_encoding = MENCODE_NONE;
-        }
-    }
-    else if (consume_token("quoted-printable"))
-    {
-        m_encoding = MENCODE_QPRINT;
-    }
-    else if (consume_token("binary"))
-    {
-        m_encoding = MENCODE_NONE;
-    }
-    else if (consume_token("base64"))
-    {
-        m_encoding = MENCODE_BASE64;
-    }
-    else if (consume_token("x-uue"))
-    {
-        m_encoding = MENCODE_UUE;
-        consume_token("ncode");
-    }
-    else
-    {
-        m_encoding = MENCODE_UNHANDLED;
-        return;
-    }
-    if (!token.empty() && !std::isspace(static_cast<unsigned char>(token.front())) && token.front() != ';' &&
-        token.front() != '(')
-    {
-        m_encoding = MENCODE_UNHANDLED;
     }
 }
 
@@ -920,50 +601,6 @@ bool mime_set_state(std::string_view bp)
     return suppress_line;
 }
 
-int MimeSection::end_of_section(std::string_view bp, MimeSection **boundary_section)
-{
-    if (boundary_section)
-    {
-        *boundary_section = nullptr;
-    }
-    if (bp.size() >= 2 && bp.substr(bp.size() - 2) == "\r\n")
-    {
-        bp.remove_suffix(2);
-    }
-    for (MimeSection *mp = m_prev; mp; mp = mp->m_prev)
-    {
-        if (!mp->m_boundary_len)
-        {
-            continue;
-        }
-        // have we read all the data in this part?
-        const std::string_view boundary{*mp->m_boundary};
-        const std::size_t      marker_len = 2 + boundary.size();
-        if (bp.size() >= marker_len && bp[0] == '-' && bp[1] == '-' && bp.substr(2, boundary.size()) == boundary)
-        {
-            const std::string_view rest = bp.substr(marker_len);
-            int                    result = 0;
-            if (rest.size() >= 2 && rest[0] == '-' && rest[1] == '-' && (rest.size() == 2 || rest[2] == '\n'))
-            {
-                result = 2;
-            }
-            else if (rest.empty() || rest[0] == '\n')
-            {
-                result = 1;
-            }
-            if (result)
-            {
-                if (boundary_section)
-                {
-                    *boundary_section = mp;
-                }
-                return result;
-            }
-        }
-    }
-    return 0;
-}
-
 MimeParamViews mime_parse_params(std::string_view text)
 {
     MimeParamViews    result;
@@ -1113,12 +750,6 @@ void mime_decode_article(bool view)
             break;
         }
     }
-}
-
-std::string MimeSection::mime_description() const
-{
-    return fmt::format("[Attachment type={}, name={}]\n", *m_type_name,
-                       decode_fix_filename(m_filename ? *m_filename : "unknown"));
 }
 
 Uchar s_index_hex[256] = {
