@@ -99,6 +99,7 @@ add_library(libtrn
     HeaderRules.cpp include/trn/HeaderRules.h include/trn/HeaderTypes.h
     ParsedHeaderContext.cpp include/trn/ParsedHeaderContext.h head-internal.h
     ArticleSearchContext.cpp include/trn/ArticleSearchContext.h
+    ArticlePager.cpp include/trn/ArticlePager.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
