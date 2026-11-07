@@ -9,6 +9,7 @@
 #include <config/config.h>
 #include <trn/enum-flags.h>
 #include <trn/init.h>
+#include <trn/MouseInteraction.h>
 
 #include <functional>
 #include <string>
@@ -34,40 +35,6 @@ extern char          g_erase_char; // rubout character
 extern char          g_kill_char;  // line delete character
 extern unsigned char g_last_char;
 extern bool          g_bizarre; // do we need to restore terminal?
-
-struct MouseButton
-{
-    std::string label;
-    std::string command;
-    bool        has_label{};
-};
-
-using MouseButtonList = std::vector<MouseButton>;
-
-struct MouseInteraction
-{
-    void off();
-    void check();
-    void draw_bar(int limit, bool restore_cursor);
-    bool check_bar(int btn, int x, int y, int btn_clk, int x_clk, int y_clk);
-
-    // TODO: private
-    void on();
-    void input(const char *cp);
-
-    bool                   use_mouse{};
-    std::string            modes{"acjlptwvK"};
-    int                    bar_cnt{};
-    int                    bar_width{};
-    bool                   is_down{};
-    const MouseButtonList *bar_btns{};
-    int                    bar_start{};
-    bool                   is_on{};
-    int                    last_btn{};
-    int                    last_x{};
-    int                    last_y{};
-    double                 last_time{};
-};
 
 extern MouseInteraction g_mouse;
 

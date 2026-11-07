@@ -45,6 +45,7 @@ add_executable(trn-headers-test
     test_MimeContext.cpp
     test_MimeCapRegistry.cpp
     test_ColorOutputContext.cpp
+    test_MouseInteraction.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp

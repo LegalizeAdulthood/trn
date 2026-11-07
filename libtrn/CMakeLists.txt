@@ -124,6 +124,7 @@ add_library(libtrn
     MimeContext.cpp include/trn/MimeContext.h
     MimeCapRegistry.cpp include/trn/MimeCapRegistry.h
     ColorOutputContext.cpp include/trn/ColorOutputContext.h
+    MouseInteraction.cpp include/trn/MouseInteraction.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
