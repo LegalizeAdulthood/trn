@@ -5,6 +5,8 @@
 
 #include <trn/rt-wumpus.h>
 
+#include "thread-letters.h"
+
 #include <config/common.h>
 #include <trn/artio.h>
 #include <trn/artstate.h>
@@ -37,7 +39,6 @@
 
 int g_max_tree_lines{6};
 
-static constexpr std::string_view s_letters{"123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+"};
 static constexpr int              LAST_ALPHANUM{9 + 26 + 26};
 static_assert(LAST_ALPHANUM == static_cast<int>(s_letters.size() - 1));
 
@@ -721,25 +722,4 @@ void entire_tree(Article* ap)
         newline();
     }
     newline();
-}
-
-// Calculate the subject letter representation.  "Place-holder" nodes
-// are marked with a ' ', others get a letter in the sequence:
-//      ' ', '1'-'9', 'A'-'Z', 'a'-'z', '+'
-//
-// TODO: decouple from s_letters
-char Article::thread_letter()
-{
-    int subj = m_subj->m_misc;
-
-    if (!(m_flags & AF_CACHED) &&
-        (g_abs_first < g_cache.first_cached || g_cache.last_cached < g_last_art || !g_cache.cached_all_in_range))
-    {
-        return '?';
-    }
-    if (!(m_flags & AF_EXISTS))
-    {
-        return ' ';
-    }
-    return s_letters[subj > 9+26+26 ? 9+26+26 : subj];
 }

@@ -69,7 +69,7 @@ add_library(libtrn
     rt-process.cpp include/trn/rt-process.h
     rt-select.cpp include/trn/rt-select.h include/trn/rt-select-internal.h
     rt-util.cpp include/trn/rt-util.h
-    rt-wumpus.cpp include/trn/rt-wumpus.h
+    rt-wumpus.cpp include/trn/rt-wumpus.h thread-letters.h
     rthread.cpp include/trn/rthread.h rthread-internal.h
     sacmd.cpp include/trn/sacmd.h
     sadesc.cpp include/trn/sadesc.h

@@ -4,6 +4,7 @@
 #include <trn/Article.h>
 
 #include "bits-internal.h"
+#include "thread-letters.h"
 
 #include <config/common.h>
 #include <trn/bits.h>
@@ -1368,4 +1369,25 @@ void Article::mark_as_read()
         s_chase_count++;
     }
     g_check_count++; // get more worried about crashes
+}
+
+// Calculate the subject letter representation.  "Place-holder" nodes
+// are marked with a ' ', others get a letter in the sequence:
+//      ' ', '1'-'9', 'A'-'Z', 'a'-'z', '+'
+//
+// TODO: decouple from s_letters
+char Article::thread_letter()
+{
+    int subj = m_subj->m_misc;
+
+    if (!(m_flags & AF_CACHED) &&
+        (g_abs_first < g_cache.first_cached || g_cache.last_cached < g_last_art || !g_cache.cached_all_in_range))
+    {
+        return '?';
+    }
+    if (!(m_flags & AF_EXISTS))
+    {
+        return ' ';
+    }
+    return s_letters[subj > 9 + 26 + 26 ? 9 + 26 + 26 : subj];
 }
