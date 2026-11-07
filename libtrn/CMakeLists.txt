@@ -117,6 +117,7 @@ add_library(libtrn
     SelectorSession.cpp include/trn/SelectorSession.h rt-select-private.h
     UnicodeSubstitutionProfile.cpp include/trn/UnicodeSubstitutionProfile.h
     CharSubstitution.cpp include/trn/CharSubstitution.h
+    SubstitutionSettings.cpp include/trn/SubstitutionSettings.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

@@ -18,6 +18,7 @@
 #include <config/config2.h>
 
 #include <trn/CharSubstitution.h>
+#include <trn/SubstitutionSettings.h>
 #include <trn/UnicodeSubstitutionProfile.h>
 #include <trn/utf.h>
 
@@ -26,25 +27,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-
-struct SubstitutionSettings
-{
-    char current_mode();
-    void reset_mode();
-    void set_mode(char mode);
-    void        next_mode();
-    std::string current_char_subst();
-    // Substitute one line, including its first newline, with fresh instance state.
-    std::string subst(std::string_view input, char_int subst);
-
-    // TODO: private
-    void normalize_mode();
-
-    // Conversions are: plain, ISO->USascii, TeX->ISO, ISO->USascii monospaced
-    std::string                charsets{"patm"};
-    std::string::size_type     index{std::string::npos};
-    UnicodeSubstitutionProfile unicode_substitutions;
-};
 
 extern SubstitutionSettings g_subst;
 
