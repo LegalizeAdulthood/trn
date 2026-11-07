@@ -5,6 +5,8 @@
 
 #include <trn/bits.h>
 
+#include "bits-internal.h"
+
 #include <config/common.h>
 #include <nntp/nntpclient.h>
 #include <trn/cache.h>
@@ -45,7 +47,7 @@
 
 int g_dm_count{};
 
-static long s_chase_count{};
+long s_chase_count{};
 #ifdef VALIDATE_XREF_SITE
 static std::optional<std::string> s_inews_site;
 #endif
@@ -456,37 +458,6 @@ void one_less_art_num(ArticleNum art_num)
     {
         ap->one_less();
     }
-}
-
-// Mark an article as read in this newsgroup and possibly chase xrefs.
-// Don't call this on missing articles.
-//
-// TODO: decouple from s_chase_count
-//
-void Article::set_read()
-{
-    one_less();
-    if (!g_olden_days && has_xrefs() && !(m_flags & AF_K_CHASE))
-    {
-        m_flags |= AF_K_CHASE;
-        s_chase_count++;
-    }
-}
-
-// mark article as read.  If article is cross-referenced to other
-// newsgroups, mark them read there also.
-//
-// TODO: decouple from s_chase_count
-//
-void Article::mark_as_read()
-{
-    one_less();
-    if (has_xrefs() && !(m_flags & AF_K_CHASE))
-    {
-        m_flags |= AF_K_CHASE;
-        s_chase_count++;
-    }
-    g_check_count++;             // get more worried about crashes
 }
 
 #ifdef MCHASE

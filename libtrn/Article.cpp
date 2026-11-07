@@ -3,6 +3,8 @@
 
 #include <trn/Article.h>
 
+#include "bits-internal.h"
+
 #include <config/common.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
@@ -1335,4 +1337,35 @@ void Article::set_cached_line(int which_line, std::string_view line)
         m_bytes = parse_count(line);
         break;
     }
+}
+
+// Mark an article as read in this newsgroup and possibly chase xrefs.
+// Don't call this on missing articles.
+//
+// TODO: decouple from s_chase_count
+//
+void Article::set_read()
+{
+    one_less();
+    if (!g_olden_days && has_xrefs() && !(m_flags & AF_K_CHASE))
+    {
+        m_flags |= AF_K_CHASE;
+        s_chase_count++;
+    }
+}
+
+// mark article as read.  If article is cross-referenced to other
+// newsgroups, mark them read there also.
+//
+// TODO: decouple from s_chase_count
+//
+void Article::mark_as_read()
+{
+    one_less();
+    if (has_xrefs() && !(m_flags & AF_K_CHASE))
+    {
+        m_flags |= AF_K_CHASE;
+        s_chase_count++;
+    }
+    g_check_count++; // get more worried about crashes
 }

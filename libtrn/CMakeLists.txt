@@ -11,7 +11,7 @@ add_library(libtrn
     autosub.cpp include/trn/autosub.h
     BackPageCache.cpp include/trn/BackPageCache.h
     backpage.cpp include/trn/backpage.h
-    bits.cpp include/trn/bits.h
+    bits.cpp include/trn/bits.h bits-internal.h
     cache.cpp include/trn/cache.h
     include/trn/change_dir.h
     charsubst.cpp include/trn/charsubst.h
