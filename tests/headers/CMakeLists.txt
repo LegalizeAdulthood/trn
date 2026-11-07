@@ -27,6 +27,7 @@ add_executable(trn-headers-test
     test_AddGroupTable.cpp
     test_Newsrc.cpp
     test_NewsgroupData.cpp
+    test_NewsgroupOrder.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp

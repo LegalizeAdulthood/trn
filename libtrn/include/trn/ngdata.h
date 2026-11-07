@@ -8,30 +8,12 @@
 #include <config/typedef.h>
 #include <trn/enum-flags.h>
 #include <trn/NewsgroupData.h>
+#include <trn/NewsgroupOrder.h>
 
 #include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
-
-struct NewsgroupOrder
-{
-    NewsgroupData *first();
-    NewsgroupData *last();
-    void           clear();
-    void           sync_links();
-    void           append(NewsgroupData *np);
-    void           pop();
-    bool           move(NewsgroupData *np, NewsgroupNum newnum);
-    void           sort();
-
-    // TODO: private
-    void renumber();
-
-    std::vector<NewsgroupData *> order; // current newsgroup order
-    NewsgroupData               *first_newsgroup{};
-    NewsgroupData               *last_newsgroup{};
-};
 
 extern NewsgroupOrder g_ng_order;
 
