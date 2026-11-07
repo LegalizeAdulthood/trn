@@ -12,6 +12,7 @@
 #include <trn/head.h>
 #include <trn/kfile.h>
 #include <trn/ngdata.h>
+#include <trn/SubjectIndex.h>
 
 #include <cstdint>
 #include <ctime>
@@ -29,24 +30,6 @@ enum : bool
 };
 
 extern GroupArticleCache g_cache;
-
-struct SubjectIndex
-{
-    void     clear();
-    void     clear_short_hash();
-    void     check_for_near_subj(Subject *current_subj);
-    void     rekey(Subject *subj, std::string &new_subj);
-    Subject *find_or_create(std::string new_subj, std::string_view new_key);
-    void     remove_empty(const Subject *subj);
-    void     splice_after(Subject *after, Subject *range_first, Subject *range_last);
-    void     set_order(const std::vector<Subject *> &order);
-
-    HashTable *hash{};
-    HashTable *short_hash{};
-    Subject   *first{};
-    Subject   *last{};
-    int        count{};
-};
 
 extern SubjectIndex g_subj;
 

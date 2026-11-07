@@ -13,6 +13,7 @@ add_executable(trn-headers-test
     test_BackPageCache.cpp
     test_backpage.cpp
     test_bits.cpp
+    test_SubjectIndex.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
