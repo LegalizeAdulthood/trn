@@ -11,53 +11,10 @@
 #include <trn/help.h>
 #include <trn/rcstuff.h>
 #include <trn/SelectorPolicy.h>
+#include <trn/SelectorSession.h>
 
 #include <string>
 #include <string_view>
-
-enum DisplayState
-{
-    DS_ASK = 1,
-    DS_UPDATE,
-    DS_DISPLAY,
-    DS_RESTART,
-    DS_STATUS,
-    DS_QUIT,
-    DS_DO_COMMAND,
-    DS_ERROR
-};
-
-enum RemovedPrompt
-{
-    RP_NONE = 0,
-    RP_MOUSE_BAR = 1,
-    RP_NEWLINE = 2,
-    RP_ALL = 3,
-};
-DECLARE_FLAGS_ENUM(RemovedPrompt, int);
-
-using SelectorCommand = DisplayState(char_int ch);
-
-struct SelectorSession
-{
-    char             ret{};
-    char             page_char{};
-    char             end_char{};
-    int              disp_status_line{};
-    bool             clean_screen{};
-    RemovedPrompt    removed_prompt{};
-    int              force_pos{};
-    SelectorCommand *extra_commands{};
-
-    DisplayState command(char_int ch);
-    char         input();
-
-    // TODO: private
-    char another_command(char_int ch);
-    void status_msg(std::string_view cp);
-    void prompt();
-    void display();
-};
 
 extern SelectorSession   g_sel_session;
 extern SelectorPolicy    g_sel;

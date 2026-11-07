@@ -114,6 +114,7 @@ add_library(libtrn
     OptionEditSession.cpp include/trn/OptionEditSession.h
     SelectorPolicy.cpp include/trn/SelectorPolicy.h
     SelectorPage.cpp include/trn/SelectorPage.h rt-page-internal.h
+    SelectorSession.cpp include/trn/SelectorSession.h rt-select-private.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
