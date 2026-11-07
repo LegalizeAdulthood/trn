@@ -2,6 +2,7 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/art.h>
+#include <trn/ArticleLocation.h>
 #include <trn/artio.h>
 #include <trn/artsrch.h>
 #include <trn/artstate.h>

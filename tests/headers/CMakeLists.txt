@@ -7,6 +7,7 @@ add_executable(trn-headers-test
     test_artio.cpp
     test_artsrch.cpp
     test_artstate.cpp
+    test_ArticleLocation.cpp
     test_autosub.cpp
     test_backpage.cpp
     test_bits.cpp

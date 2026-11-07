@@ -3,6 +3,7 @@ add_library(libtrn
     addng.cpp include/trn/addng.h include/trn/addng-internal.h
     art.cpp include/trn/art.h include/trn/art-internal.h
     Article.cpp include/trn/Article.h
+    ArticleLocation.cpp include/trn/ArticleLocation.h
     artio.cpp include/trn/artio.h
     artsrch.cpp include/trn/artsrch.h
     include/trn/artstate.h
@@ -61,7 +62,7 @@ add_library(libtrn
     rt-select.cpp include/trn/rt-select.h include/trn/rt-select-internal.h
     rt-util.cpp include/trn/rt-util.h
     rt-wumpus.cpp include/trn/rt-wumpus.h
-    rthread.cpp include/trn/rthread.h
+    rthread.cpp include/trn/rthread.h rthread-internal.h
     sacmd.cpp include/trn/sacmd.h
     sadesc.cpp include/trn/sadesc.h
     sadisp.cpp include/trn/sadisp.h include/trn/sadisp-internal.h
