@@ -59,6 +59,7 @@ add_executable(trn-headers-test
     test_ngstuff-internal.cpp
     test_ngstuff.cpp
     test_NewsrcCheckpoint.cpp
+    test_INNTPConnection.cpp
     test_nntp.cpp
     test_only.cpp
     test_opt.cpp
