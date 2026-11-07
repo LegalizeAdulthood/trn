@@ -94,6 +94,7 @@ add_library(libtrn
     include/trn/string-algos.h
     SourceCheckpoint.cpp include/trn/SourceCheckpoint.h
     SubjectIndex.cpp include/trn/SubjectIndex.h cache-internal.h
+    ArticleOrder.cpp include/trn/ArticleOrder.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

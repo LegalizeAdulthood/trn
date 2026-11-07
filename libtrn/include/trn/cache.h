@@ -7,6 +7,7 @@
 
 #include <config/common.h>
 #include <trn/Article.h>
+#include <trn/ArticleOrder.h>
 #include <trn/GroupArticleCache.h>
 #include <trn/hash.h>
 #include <trn/head.h>
@@ -32,27 +33,6 @@ enum : bool
 extern GroupArticleCache g_cache;
 
 extern SubjectIndex g_subj;
-
-struct ArticleOrder
-{
-    void sort(Article *anchor = nullptr);
-
-    Article **begin()
-    {
-        return ptr_list.data();
-    }
-
-    Article **end()
-    {
-        return ptr_list.data() + ptr_list.size();
-    }
-
-    // TODO: private
-    void build_ptrs();
-
-    std::vector<Article *> ptr_list; // the article-selector creates this
-    Article              **ptr{};    // ditto -- used for article order
-};
 
 extern ArticleOrder g_art_order;
 
