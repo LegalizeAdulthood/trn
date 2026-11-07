@@ -581,3 +581,52 @@ void DataSource::nntp_server_died()
     fmt::print(stderr, "\n{}\n", g_nntp.ser_line);
     get_anything();
 }
+
+void DataSource::close()
+{
+    if (m_flags & DF_REMOTE)
+    {
+        if (m_flags & DF_TMP_ACTIVE_FILE)
+        {
+            std::error_code error;
+            fs::remove(m_extra_name, error);
+        }
+        else
+        {
+            m_act_sf.end_append(m_extra_name);
+        }
+        if (!m_group_desc.empty())
+        {
+            if (m_flags & DF_TMP_GROUP_DESC)
+            {
+                std::error_code error;
+                fs::remove(m_group_desc, error);
+            }
+            else
+            {
+                m_desc_sf.end_append(m_group_desc);
+            }
+        }
+    }
+
+    if (!(m_flags & DF_OPEN))
+    {
+        return;
+    }
+
+    if (m_flags & DF_REMOTE)
+    {
+        DataSource *save_datasrc = g_data_source;
+        set_data_source(this);
+        g_nntp.close(true);
+        m_nntp_link = g_nntp.link;
+        set_data_source(save_datasrc);
+    }
+    m_act_sf.close();
+    m_desc_sf.close();
+    m_flags &= ~DF_OPEN;
+    if (g_data_source == this)
+    {
+        g_data_source = nullptr;
+    }
+}
