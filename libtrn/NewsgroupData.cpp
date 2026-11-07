@@ -4,6 +4,12 @@
 // Copyright (c) 2026, Richard Thomson
 #include <trn/NewsgroupData.h>
 
+#include <trn/addng.h>
+#include <trn/CompiledRegex.h>
+#include <trn/ngsrch.h>
+#include <trn/ngstuff.h>
+#include <trn/rt-util.h>
+
 #include "rcln-internal.h"
 
 #include <cctype>
@@ -498,4 +504,9 @@ void NewsgroupData::check_expired(ArticleNum first)
         fmt::print("{}{}{}\n", rc_line(), m_subscribe_char, rc_numbers());
     }
 #endif
+}
+
+bool NewsgroupData::newsgroup_wanted()
+{
+    return g_ng_search.matches(m_rc_line);
 }

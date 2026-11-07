@@ -252,11 +252,6 @@ NewsgroupSearchResult NewsgroupSearchContext::search(std::string_view command, b
     return ret;
 }
 
-bool NewsgroupData::newsgroup_wanted()
-{
-    return g_ng_search.matches(m_rc_line);
-}
-
 bool NewsgroupSearchContext::matches(std::string_view line)
 {
     return compex.execute(line);
