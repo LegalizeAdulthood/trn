@@ -50,6 +50,7 @@ add_library(libtrn
     OptionApplier.cpp include/trn/OptionApplier.h
     OptionCatalog.cpp include/trn/OptionCatalog.h
     OptionDraft.cpp include/trn/OptionDraft.h
+    PresentationBuffer.cpp include/trn/PresentationBuffer.h artio-buffer.h
     include/trn/patchlevel.h.in
     "${CMAKE_CURRENT_BINARY_DIR}/include/trn/patchlevel.h"
     rcln.cpp include/trn/rcln.h

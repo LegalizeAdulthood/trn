@@ -4,6 +4,9 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/artio.h>
+#include <trn/PresentationBuffer.h>
+
+#include "artio-buffer.h"
 
 #include <config/common.h>
 #include <trn/art.h>
@@ -37,9 +40,6 @@ ArticleInput    g_art_input;
 char            g_wrapped_nl{WRAPPED_NL}; //
 int             g_word_wrap_offset{8};    // right-hand column size (0 is off)
 
-static constexpr std::size_t INITIAL_ART_BUF_SIZE{8 * 1024};
-static constexpr std::size_t ART_BUF_GROWTH{LINE_BUF_LEN * 4};
-
 PresentationBuffer g_art_buf;
 
 PreserveArticleBuffer::PreserveArticleBuffer() :
@@ -57,21 +57,6 @@ PreserveArticleBuffer::~PreserveArticleBuffer()
     g_art_buf.position = m_position;
     g_art_buf.set_seek(m_seek);
     g_art_buf.length = m_length;
-}
-
-void PresentationBuffer::init()
-{
-    bytes.assign(INITIAL_ART_BUF_SIZE, '\0');
-    clear_art_buf();
-}
-
-void PresentationBuffer::final()
-{
-    bytes.clear();
-    bytes.shrink_to_fit();
-    position = ArticlePosition{};
-    seek_pos = ArticlePosition{};
-    length = ArticlePosition{};
 }
 
 // open an article, unless it's already open
@@ -207,61 +192,6 @@ bool read_art(std::string &line)
     }
 }
 
-void PresentationBuffer::clear_art_buf()
-{
-    if (!bytes.empty())
-    {
-        bytes.front() = '\0';
-    }
-    length = ArticlePosition{};
-    seek_pos = ArticlePosition{};
-    position = ArticlePosition{};
-}
-
-bool PresentationBuffer::empty()
-{
-    return bytes.empty() || bytes.front() == '\0';
-}
-
-bool PresentationBuffer::at_end()
-{
-    return position == length;
-}
-
-ArticlePosition PresentationBuffer::pos()
-{
-    return position;
-}
-
-ArticlePosition PresentationBuffer::len()
-{
-    return length;
-}
-
-ArticlePosition PresentationBuffer::seek()
-{
-    return seek_pos;
-}
-
-void PresentationBuffer::set_seek(ArticlePosition pos)
-{
-    seek_pos = pos;
-}
-
-ArticlePosition PresentationBuffer::article_pos()
-{
-    return position + g_parsed_header.positions[PAST_HEADER].min_pos;
-}
-
-ArticlePosition PresentationBuffer::size_from_raw(ArticlePosition raw_art_size)
-{
-    if (!g_do_hiding)
-    {
-        return raw_art_size;
-    }
-    return raw_art_size - seek_pos + length + g_parsed_header.positions[PAST_HEADER].min_pos;
-}
-
 std::string_view art_buf_view(ArticlePosition pos)
 {
     if (pos < 0)
@@ -281,16 +211,6 @@ std::string_view art_buf_view(ArticlePosition pos)
     }
     return std::string_view{g_art_buf.bytes}.substr(static_cast<std::size_t>(offset.value_of()),
                                                     static_cast<std::size_t>((g_art_buf.len() - offset).value_of()));
-}
-
-char *PresentationBuffer::data()
-{
-    return bytes.data();
-}
-
-std::size_t PresentationBuffer::offset(const char *ptr)
-{
-    return static_cast<std::size_t>(ptr - data());
 }
 
 int seek_art_buf(ArticlePosition pos)
@@ -314,19 +234,6 @@ int seek_art_buf(ArticlePosition pos)
     g_art_buf.position = pos;
 
     return 0;
-}
-
-void PresentationBuffer::store_text(char *&buffer, std::size_t buff_offset, std::string_view text)
-{
-    const std::size_t base = offset(buffer);
-    const std::size_t required = base + buff_offset + text.size() + 2;
-    if (bytes.size() < required)
-    {
-        bytes.resize(required + ART_BUF_GROWTH);
-        buffer = data() + base;
-    }
-    text.copy(buffer + buff_offset, text.size());
-    buffer[buff_offset + text.size()] = '\0';
 }
 
 static std::string substitute_art_text(std::string_view text)

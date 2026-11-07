@@ -7,6 +7,7 @@
 
 #include <config/typedef.h>
 #include <trn/ArticleInput.h>
+#include <trn/PresentationBuffer.h>
 
 #include <cstddef>
 #include <cstdio>
@@ -26,37 +27,6 @@ inline bool at_nl(char c)
 extern ArticleInput    g_art_input;
 extern char            g_wrapped_nl;
 extern int             g_word_wrap_offset; // right-hand column size (0 is off)
-
-struct PresentationBuffer
-{
-    void init();
-    void final();
-    void clear_art_buf();
-    bool empty();
-    bool at_end();
-    ArticlePosition pos();
-    ArticlePosition len();
-    ArticlePosition seek();
-    void            set_seek(ArticlePosition pos);
-    ArticlePosition article_pos();
-    ArticlePosition size_from_raw(ArticlePosition raw_art_size);
-
-    // TODO: private
-    char *data();
-    std::size_t offset(const char *ptr);
-    void        store_text(char *&buffer, std::size_t buff_offset, std::string_view text);
-
-private:
-    friend class PreserveArticleBuffer;
-    friend int              seek_art_buf(ArticlePosition pos);
-    friend char            *read_art_buf_raw(bool view_inline);
-    friend std::string_view art_buf_view(ArticlePosition pos);
-
-    std::string     bytes;
-    ArticlePosition position{};
-    ArticlePosition seek_pos{};
-    ArticlePosition length{};
-};
 
 extern PresentationBuffer g_art_buf;
 
