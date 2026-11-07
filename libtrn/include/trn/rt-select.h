@@ -10,37 +10,10 @@
 #include <trn/enum-flags.h>
 #include <trn/help.h>
 #include <trn/rcstuff.h>
+#include <trn/SelectorPolicy.h>
 
 #include <string>
 #include <string_view>
-
-enum SelectionMode
-{
-    SM_MAGIC_NUMBER = 0, // Not sure what this mode value means?
-    SM_THREAD,
-    SM_SUBJECT,
-    SM_ARTICLE,
-    SM_NEWSGROUP,
-    SM_ADD_GROUP,
-    SM_MULTIRC,
-    SM_OPTIONS,
-    SM_UNIVERSAL
-};
-
-enum SelectionSortMode
-{
-    SS_MAGIC_NUMBER = 0, // Not sure what this mode value means?
-    SS_DATE,
-    SS_STRING,
-    SS_AUTHOR,
-    SS_COUNT,
-    SS_NATURAL,
-    SS_GROUPS,
-    SS_LINES,
-    // NOTE: The score order is still valid even without scoring enabled.
-    // (The real order is then something like natural or date.)
-    SS_SCORE
-};
 
 enum DisplayState
 {
@@ -62,32 +35,6 @@ enum RemovedPrompt
     RP_ALL = 3,
 };
 DECLARE_FLAGS_ENUM(RemovedPrompt, int);
-
-struct SelectorPolicy
-{
-    bool              rereading{};
-    SelectionMode     mode{};
-    SelectionMode     default_mode{SM_THREAD};
-    SelectionMode     thread_mode{SM_THREAD};
-    std::string_view  mode_string{};
-    SelectionSortMode sort{};
-    SelectionSortMode art_sort{SS_GROUPS};
-    SelectionSortMode thread_sort{SS_DATE};
-    SelectionSortMode newsgroup_sort{SS_NATURAL};
-    std::string_view  sort_string{};
-    int               direction{1};
-    bool              exclusive{};
-    AddGroupFlags     mask{AGF_SEL};
-    bool              group_listing{};
-    bool              selected_only{};
-    SelectionSortMode add_group_sort{SS_NATURAL};
-    SelectionSortMode universal_sort{SS_NATURAL};
-
-    void set_selector(SelectionMode smode, SelectionSortMode ssort);
-    bool set_sort(SelectionMode smode, char_int ch);
-    bool set_order(SelectionMode smode, std::string_view str);
-    std::string get_order(SelectionMode smode);
-};
 
 using SelectorCommand = DisplayState(char_int ch);
 

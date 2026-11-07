@@ -112,6 +112,7 @@ add_library(libtrn
     Multirc.cpp include/trn/Multirc.h
     LastRunState.cpp include/trn/LastRunState.h
     OptionEditSession.cpp include/trn/OptionEditSession.h
+    SelectorPolicy.cpp include/trn/SelectorPolicy.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
