@@ -6,6 +6,7 @@
 
 #include <trn/decode.h>
 #include <trn/enum-flags.h>
+#include <trn/HtmlRenderer.h>
 #include <trn/utf.h>
 
 #include <cstdint>
@@ -15,13 +16,6 @@
 #include <string>
 #include <string_view>
 #include <vector>
-
-struct HtmlBlock
-{
-    int tag_num;
-    int count;
-    int indent;
-};
 
 enum MimeState
 {
@@ -51,51 +45,10 @@ enum MimeSectionFlags : std::uint16_t
 };
 DECLARE_FLAGS_ENUM(MimeSectionFlags, std::uint16_t);
 
-// Only used with HTMLTEXT_MIME
-enum HtmlFlags : std::uint16_t
-{
-    HF_NONE = 0x0000,
-    HF_IN_TAG = 0x0001,
-    HF_IN_COMMENT = 0x0002,
-    HF_IN_HIDING = 0x0004,
-    HF_IN_PRE = 0x0008,
-    HF_IN_DQUOTE = 0x0010,
-    HF_IN_SQUOTE = 0x0020,
-    HF_QUEUED_P = 0x0040,
-    HF_P_OK = 0x0080,
-    HF_QUEUED_NL = 0x0100,
-    HF_NL_OK = 0x0200,
-    HF_NEED_INDENT = 0x0400,
-    HF_SPACE_OK = 0x0800,
-    HF_COMPACT = 0x1000
-};
-DECLARE_FLAGS_ENUM(HtmlFlags, std::uint16_t);
-
 struct MimeParamViews
 {
     std::string_view              value;
     std::vector<std::string_view> params;
-};
-
-struct HtmlRenderer
-{
-    std::string filter(std::string_view f, std::string_view prefix = {}, int base_offset = 0);
-
-    // TODO: private
-    int append_indent(std::string &output);
-    void do_newline(std::string &output, HtmlFlags flag);
-    void output_prep(std::string &output);
-    void wrap_output(std::string &output);
-    void tag_action(std::string &output, std::string_view word, bool opening_tag);
-    void filter_into(std::string &output, std::string_view input);
-
-    HtmlFlags              flags;
-    int                    line_start;
-    std::vector<HtmlBlock> blocks;
-    std::string            tag_word;
-    int                    word_wrap_in_pre{};
-    int                    normal_word_wrap{};
-    int                    word_wrap{};
 };
 
 struct MimeSection
@@ -168,50 +121,6 @@ struct MimeContext
     std::string_view getc_line;
     bool             is_mime{};         // process mime in an article?
     bool             multimedia_mime{}; // images/audio to see/hear?
-};
-
-enum TagFlags : std::uint16_t
-{
-    TF_NONE = 0x0000,
-    TF_BLOCK = 0x0001, // This implies TF_HAS_CLOSE
-    TF_HAS_CLOSE = 0x0002,
-    TF_NL = 0x0004,
-    TF_P = 0x0008,
-    TF_BR = 0x0010,
-    TF_LIST = 0x0020,
-    TF_HIDE = 0x0040,
-    TF_SPACE = 0x0080,
-    TF_TAB = 0x0100
-};
-DECLARE_FLAGS_ENUM(TagFlags, std::uint16_t);
-
-// NOTE: This must match tagattr in mime.cpp
-enum
-{
-    TAG_BLOCKQUOTE = 0,
-    TAG_BR,
-    TAG_DIV,
-    TAG_HR,
-    TAG_IMG,
-    TAG_LI,
-    TAG_OL,
-    TAG_P,
-    TAG_PRE,
-    TAG_SCRIPT,
-    TAG_STYLE,
-    TAG_TD,
-    TAG_TH,
-    TAG_TR,
-    TAG_TITLE,
-    TAG_UL,
-    TAG_XML,
-    LAST_TAG,
-};
-
-struct HtmlTag
-{
-    std::string_view name;
-    TagFlags         flags;
 };
 
 extern MimeContext  g_mime;

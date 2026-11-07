@@ -119,6 +119,7 @@ add_library(libtrn
     CharSubstitution.cpp include/trn/CharSubstitution.h
     SubstitutionSettings.cpp include/trn/SubstitutionSettings.h
     CharsetDecoder.cpp include/trn/CharsetDecoder.h utf-internal.h
+    HtmlRenderer.cpp include/trn/HtmlRenderer.h mime-private.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
