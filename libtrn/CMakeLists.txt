@@ -104,6 +104,7 @@ add_library(libtrn
     DataSource.cpp include/trn/DataSource.h
     AddGroup.cpp include/trn/AddGroup.h
     AddGroupTable.cpp include/trn/AddGroupTable.h
+    Newsrc.cpp include/trn/Newsrc.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

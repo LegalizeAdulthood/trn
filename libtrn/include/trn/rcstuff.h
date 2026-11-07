@@ -7,6 +7,7 @@
 
 #include <config/typedef.h>
 #include <trn/enum-flags.h>
+#include <trn/Newsrc.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -42,34 +43,6 @@ enum GetNewsgroupFlags : int
     GNG_FUZZY = 0x02
 };
 DECLARE_FLAGS_ENUM(GetNewsgroupFlags, int);
-
-enum NewsrcFlags : int
-{
-    RF_NONE = 0x0000,
-    RF_ADD_NEW_GROUPS = 0x0001,
-    RF_ADD_GROUPS = 0x0002,
-    RF_OPEN = 0x0100,
-    RF_ACTIVE = 0x0200,
-    RF_RC_CHANGED = 0x0400
-};
-DECLARE_FLAGS_ENUM(NewsrcFlags, int);
-
-struct Newsrc
-{
-    void mark_changed()
-    {
-        flags |= RF_RC_CHANGED;
-    }
-
-    Newsrc     *next;
-    DataSource *data_source;
-    std::filesystem::path name;      // the associated newsrc
-    std::filesystem::path old_name;  // the backup of the newsrc
-    std::filesystem::path new_name;  // our working newsrc file
-    std::filesystem::path info_name; // the time/size info file
-    std::filesystem::path lock_name; // the lock file we created
-    NewsrcFlags flags;
-};
 
 enum MultircFlags : int
 {
