@@ -15,6 +15,7 @@
 #include <trn/UniversalItems.h>
 #include <trn/UniversalMenuContext.h>
 #include <trn/UniversalMenuLoader.h>
+#include <trn/VirtualGroupBuilder.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -26,8 +27,6 @@
 #include <variant>
 #include <vector>
 
-using UniversalGroupVisitor = int (*)(std::string_view);
-using UniversalInputPending = bool (*)();
 
 
 extern bool g_univ_ng_virt_flag;   // if true, we are in the "virtual group" second pass
@@ -39,23 +38,6 @@ extern bool g_univ_follow_temp;
 extern UniversalMenuContext g_univ;
 
 extern UniversalMenuLoader g_univ_loader;
-
-struct VirtualGroupBuilder
-{
-    void virt_pass(UniversalGroupVisitor visit_group, UniversalInputPending input_is_pending);
-    void virt_pass(UniversalGroupVisitor visit_group);
-    void virt_pass();
-
-    // TODO: private
-    void add_virtual_group(std::string_view grpname);
-    void vg_add_article(ArticleNum a);
-    void vg_add_group();
-
-    bool               virt_pass_needed{};
-    UniversalItemIndex current_vg_ui_index{};
-    int                min_score{}; // this score is part of the line format, so it is not ifdefed
-    bool               use_min_score{};
-};
 
 extern VirtualGroupBuilder g_vg_builder;
 

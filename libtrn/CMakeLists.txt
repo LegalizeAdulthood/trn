@@ -146,6 +146,7 @@ add_library(libtrn
     UniversalItems.cpp include/trn/UniversalItems.h
     UniversalMenuContext.cpp include/trn/UniversalMenuContext.h
     UniversalMenuLoader.cpp include/trn/UniversalMenuLoader.h univ-private.h
+    VirtualGroupBuilder.cpp include/trn/VirtualGroupBuilder.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
