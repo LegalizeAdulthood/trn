@@ -49,6 +49,7 @@ add_executable(trn-headers-test
     test_InputPushback.cpp
     test_TermCapColors.cpp
     test_ThreadTreeView.cpp
+    test_ProgressDisplay.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp

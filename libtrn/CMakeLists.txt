@@ -128,6 +128,7 @@ add_library(libtrn
     InputPushback.cpp include/trn/InputPushback.h
     TermCapColors.cpp include/trn/TermCapColors.h
     ThreadTreeView.cpp include/trn/ThreadTreeView.h rt-wumpus-private.h
+    ProgressDisplay.cpp include/trn/ProgressDisplay.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
