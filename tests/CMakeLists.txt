@@ -11,6 +11,9 @@ configure_trn_test_data()
 add_executable(trn-test
     MockNNTPConnection.h
     mock_env.h
+    support/MockEnvironment.cpp
+    support/MockEnvironment.h
+    headers/test_MockEnvironment.cpp
     support/MockNntpServer.cpp
     support/MockNntpServer.h
     support/NntpTestCertificate.h
