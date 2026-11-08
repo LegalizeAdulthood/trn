@@ -7,6 +7,7 @@
 #define TRN_SCOREFILE_H
 
 #include <trn/head.h>
+#include <trn/ScoreFileCache.h>
 #include <trn/ScoreRules.h>
 
 #include <array>
@@ -23,26 +24,6 @@ class CompiledRegex;
 extern ScoreRules g_score_rules;
 
 // for cached score rules
-struct ScoreFile
-{
-    std::string              fname;
-    std::vector<std::string> lines;
-    bool                     exists{};
-};
-
-using ScoreFileUrlGetter = bool(std::string_view url, const std::filesystem::path &outfile);
-
-struct ScoreFileCache
-{
-    void file_clear();
-
-    // TODO: private
-    int open_file(std::string_view name);
-
-    std::vector<ScoreFile> files;
-    ScoreFileUrlGetter    *url_getter{};
-};
-
 extern ScoreFileCache g_score_cache;
 
 struct ScoreRuleCompiler

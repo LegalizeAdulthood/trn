@@ -46,7 +46,6 @@
 namespace fs = std::filesystem;
 
 static std::string_view sf_get_extra_header(ArticleNum art, int hnum);
-static bool             sf_default_url_get(std::string_view url, const fs::path &outfile);
 
 int  g_sf_score_verbose{}; // when true, the scoring routine prints lots of info...
 bool g_sf_verbose{true};   // if true print more stuff while loading
@@ -63,16 +62,6 @@ static std::string sf_missing_score(std::string_view line);
 static std::string sf_get_line(ArticleNum a, HeaderLineType h);
 static void  sf_print_match(int indx);
 static void  sf_exclude_file(std::string_view fname);
-
-static bool sf_is_url(std::string_view name)
-{
-    return string_case_equal(name.substr(0, 4), "URL:");
-}
-
-static bool sf_default_url_get(std::string_view url, const fs::path &outfile)
-{
-    return url_get(url, outfile);
-}
 
 void sf_set_url_getter_for_test(ScoreFileUrlGetter *getter)
 {
@@ -1144,71 +1133,4 @@ void sf_edit_file(std::string_view filespec)
     {
         fmt::print("Can't make {}\n", expanded_file.generic_string());
     }
-}
-
-// returns file number
-// if file number is negative, the file does not exist or cannot be opened
-int ScoreFileCache::open_file(std::string_view name)
-{
-    std::size_t i;
-
-    if (name.empty())
-    {
-        return 0;       // unable to open
-    }
-    const std::string name_text{name};
-    for (i = 0; i < files.size(); i++)
-    {
-        if (files[i].fname == name_text)
-        {
-            if (!files[i].exists) // nonexistent
-            {
-                return -1;      // no such file
-            }
-            return static_cast<int>(i);
-        }
-    }
-    files.push_back(ScoreFile{});
-    i = files.size() - 1;
-    ScoreFile &file = files[i];
-    file.fname = name_text;
-
-    std::string temp_name;
-    std::ifstream input;
-    if (sf_is_url(name_text))
-    {
-        temp_name = temp_filename();
-        if (!url_getter(std::string_view{name_text}.substr(4), temp_name))
-        {
-            return -1;
-        }
-        input.open(temp_name);
-    }
-    else
-    {
-        input.open(fs::path{name_text});
-    }
-    if (!input)
-    {
-        return -1;
-    }
-    file.exists = true;
-    std::string line;
-    line.reserve(LINE_BUF_LEN);
-    while (std::getline(input, line))
-    {
-        file.lines.push_back(line);
-    }
-    input.close();
-    if (!temp_name.empty())
-    {
-        std::error_code error;
-        fs::remove(temp_name, error);
-    }
-    return static_cast<int>(i);
-}
-
-void ScoreFileCache::file_clear()
-{
-    files.clear();
 }

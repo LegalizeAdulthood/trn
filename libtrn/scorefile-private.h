@@ -17,4 +17,9 @@ enum
     SF_REPLY = -5
 };
 
+#include <filesystem>
+#include <string_view>
+
+bool sf_default_url_get(std::string_view url, const std::filesystem::path &outfile);
+
 #endif
