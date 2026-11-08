@@ -56,6 +56,7 @@ add_executable(trn-headers-test
     test_ScoreRules.cpp
     test_ScoreFileCache.cpp
     test_ScoreRuleCompiler.cpp
+    test_SavedScoreStore.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
