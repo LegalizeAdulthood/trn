@@ -132,6 +132,7 @@ add_library(libtrn
     BulkCommandStatus.cpp include/trn/BulkCommandStatus.h
     KillFileProcessor.cpp include/trn/KillFileProcessor.h kfile-private.h
     KillFilePersistence.cpp include/trn/KillFilePersistence.h
+    ScoreRules.cpp include/trn/ScoreRules.h scorefile-private.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
