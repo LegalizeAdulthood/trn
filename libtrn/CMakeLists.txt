@@ -127,6 +127,7 @@ add_library(libtrn
     MouseInteraction.cpp include/trn/MouseInteraction.h
     InputPushback.cpp include/trn/InputPushback.h
     TermCapColors.cpp include/trn/TermCapColors.h
+    ThreadTreeView.cpp include/trn/ThreadTreeView.h rt-wumpus-private.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

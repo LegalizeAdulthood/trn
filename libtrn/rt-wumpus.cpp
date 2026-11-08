@@ -5,6 +5,7 @@
 
 #include <trn/rt-wumpus.h>
 
+#include "rt-wumpus-private.h"
 #include "thread-letters.h"
 
 #include <config/common.h>
@@ -45,133 +46,8 @@ static_assert(LAST_ALPHANUM == static_cast<int>(s_letters.size() - 1));
 static constexpr int TREE_INDENT_STEP{5};
 ThreadTreeView       g_tree_view;
 
-struct TreeRenderState
-{
-    int                      first_depth{};
-    int                      max_depth{};
-    int                      first_line{};
-    int                      max_line{};
-    int                      line_num{};
-    int                      node_line_count{};
-    bool                     node_on_line{};
-    bool                     stop_at_max_depth{};
-    std::string              line;
-    std::string              prefix;
-    TreeLines                lines;
-};
-
 static void     cache_tree(Article *ap, int depth, TreeRenderState &render);
-static TreeLines render_tree_lines(Article *article, TreeRenderState &render);
 static void     print_tree_line(std::string_view tree_line);
-
-// Prepare tree display for inclusion in the article header.
-void ThreadTreeView::init()
-{
-    Article*thread;
-
-    lines.clear();
-    max_line = -1;
-
-    if (!(article = g_nav.current.art) || !article->m_subj)
-    {
-        return;
-    }
-    if (!(thread = article->m_subj->m_thread))
-    {
-        return;
-    }
-    // Enumerate our subjects for display
-    Subject *sp = thread->m_subj;
-    int      num = 0;
-    do
-    {
-        sp->m_misc = num++;
-        sp = sp->m_thread_link;
-    } while (sp != thread->m_subj);
-
-    max_depth = 0;
-    max_line = 0;
-    my_depth = 0;
-    my_line = 0;
-    find_depth(thread, 0);
-
-    if (max_depth <= 5)
-    {
-        first_depth = 0;
-    }
-    else
-    {
-        if (my_depth + 2 > max_depth)
-        {
-            first_depth = max_depth - 5;
-        }
-        else
-        {
-            first_depth = my_depth - 3;
-            first_depth = std::max(first_depth, 0);
-        }
-        max_depth = first_depth + 5;
-    }
-    if (--max_line < g_max_tree_lines)
-    {
-        first_line = 0;
-    }
-    else
-    {
-        if (my_line + g_max_tree_lines / 2 > max_line)
-        {
-            first_line = max_line - (g_max_tree_lines - 1);
-        }
-        else
-        {
-            first_line = my_line - (g_max_tree_lines - 1) / 2;
-            first_line = std::max(first_line, 0);
-        }
-        max_line = first_line + g_max_tree_lines - 1;
-    }
-
-    TreeRenderState render;
-    render.first_depth = first_depth;
-    render.max_depth = max_depth;
-    render.first_line = first_line;
-    render.max_line = max_line;
-    lines = render_tree_lines(thread, render);
-    first_line = render.first_line;
-
-    max_depth = (max_depth - first_depth + 1) * 5; // turn depth into char width
-    max_line -= first_line;                        // turn max_line into count
-    // shorten tree if lower lines aren't visible
-    if (render.node_line_count < max_line)
-    {
-        max_line = render.node_line_count + 1;
-    }
-}
-
-// A recursive routine to find the maximum tree extents and where we are.
-void ThreadTreeView::find_depth(Article *article, int depth)
-{
-    max_depth = std::max(depth, max_depth);
-    while (true)
-    {
-        if (article == article)
-        {
-            my_depth = depth;
-            my_line = max_line;
-        }
-        if (article->m_child1)
-        {
-            find_depth(article->m_child1, depth + 1);
-        }
-        else
-        {
-            max_line++;
-        }
-        if (!(article = article->m_sibling))
-        {
-            break;
-        }
-    }
-}
 
 static void set_tree_prefix(std::string &prefix, int visible_depth, char ch)
 {
@@ -228,7 +104,7 @@ static void append_tree_node(std::string &line, Article *article)
     }
 }
 
-static TreeLines render_tree_lines(Article *article, TreeRenderState &render)
+TreeLines render_tree_lines(Article *article, TreeRenderState &render)
 {
     render.line.clear();
     render.line.reserve(128);
@@ -329,53 +205,6 @@ static void cache_tree(Article *ap, int depth, TreeRenderState &render)
         }
         render.line = render.prefix;
     }
-}
-
-Article *ThreadTreeView::get_artp(int x, int y)
-{
-    if (!article || !article->m_subj)
-    {
-        return nullptr;
-    }
-    Article *ap = article->m_subj->m_thread;
-    x -= g_tc_COLS - 1 - max_depth;
-    if (x < 0 || y > max_line || !ap)
-    {
-        return nullptr;
-    }
-    x = (x - (x == max_depth)) / 5 + first_depth;
-    find_artp_y = y + first_line;
-    ap = find_artp(ap, x);
-    return ap;
-}
-
-// A recursive routine to find the maximum tree extents and where we are.
-Article *ThreadTreeView::find_artp(Article *article, int x)
-{
-    while (true)
-    {
-        if (!x && !find_artp_y)
-        {
-            return article;
-        }
-        if (article->m_child1)
-        {
-            Article* ap = find_artp(article->m_child1, x-1);
-            if (ap)
-            {
-                return ap;
-            }
-        }
-        else if (!find_artp_y--)
-        {
-            return nullptr;
-        }
-        if (!(article = article->m_sibling))
-        {
-            break;
-        }
-    }
-    return nullptr;
 }
 
 static std::size_t utf8_prefix_size(std::string_view text, int columns)
