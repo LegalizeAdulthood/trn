@@ -66,6 +66,7 @@ add_executable(trn-headers-test
     test_UniversalItemIterator.cpp
     test_UniversalItems.cpp
     test_UniversalMenuContext.cpp
+    test_UniversalMenuLoader.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
