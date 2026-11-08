@@ -137,6 +137,7 @@ add_library(libtrn
     ScoreRuleCompiler.cpp include/trn/ScoreRuleCompiler.h
     SavedScoreStore.cpp include/trn/SavedScoreStore.h
     ScoringSession.cpp include/trn/ScoringSession.h
+    ArticleScanThreads.cpp include/trn/ArticleScanThreads.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

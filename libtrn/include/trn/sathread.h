@@ -6,22 +6,11 @@
 #ifndef TRN_SATHREAD_H
 #define TRN_SATHREAD_H
 
+#include <trn/ArticleScanThreads.h>
 #include <trn/scanart.h>
 
 #include <string>
 #include <unordered_map>
-
-struct ArticleScanThreads
-{
-    void init_threads();
-    long subj_thread(long e);
-
-    // TODO: private
-    long get_subj_thread(long e);
-
-    long                                  num_threads{};
-    std::unordered_map<std::string, long> thread_nums;
-};
 
 extern ArticleScanThreads g_sa_threads;
 
