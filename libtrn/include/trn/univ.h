@@ -10,6 +10,7 @@
 #include <config/typedef.h>
 #include <trn/enum-flags.h>
 #include <trn/help.h>
+#include <trn/UniversalConfiguration.h>
 #include <trn/UniversalItem.h>
 #include <trn/UniversalItemIterator.h>
 #include <trn/UniversalItems.h>
@@ -40,19 +41,6 @@ extern UniversalMenuContext g_univ;
 extern UniversalMenuLoader g_univ_loader;
 
 extern VirtualGroupBuilder g_vg_builder;
-
-struct UniversalConfiguration
-{
-    void startup();
-    void redo_file();
-    void edit();
-
-    // TODO: private
-    std::string edit_new_user_file();
-
-    bool done_startup{};
-    bool user_top{}; // if true, the user has loaded their own top univ. config file
-};
 
 extern UniversalConfiguration g_univ_config;
 
