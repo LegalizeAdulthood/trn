@@ -51,6 +51,7 @@ add_executable(trn-headers-test
     test_ThreadTreeView.cpp
     test_ProgressDisplay.cpp
     test_BulkCommandStatus.cpp
+    test_KillFileProcessor.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
