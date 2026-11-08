@@ -59,6 +59,7 @@ add_executable(trn-headers-test
     test_SavedScoreStore.cpp
     test_ScoringSession.cpp
     test_ArticleScanThreads.cpp
+    test_ArticleScanSession.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
