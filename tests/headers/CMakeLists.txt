@@ -47,6 +47,7 @@ add_executable(trn-headers-test
     test_ColorOutputContext.cpp
     test_MouseInteraction.cpp
     test_InputPushback.cpp
+    test_TermCapColors.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp

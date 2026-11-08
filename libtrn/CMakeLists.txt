@@ -126,6 +126,7 @@ add_library(libtrn
     ColorOutputContext.cpp include/trn/ColorOutputContext.h
     MouseInteraction.cpp include/trn/MouseInteraction.h
     InputPushback.cpp include/trn/InputPushback.h
+    TermCapColors.cpp include/trn/TermCapColors.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
