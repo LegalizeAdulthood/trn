@@ -143,6 +143,7 @@ add_library(libtrn
     InterpolationContext.cpp include/trn/InterpolationContext.h intrp-private.h
     UniversalItem.cpp include/trn/UniversalItem.h
     UniversalItemIterator.cpp include/trn/UniversalItemIterator.h
+    UniversalItems.cpp include/trn/UniversalItems.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

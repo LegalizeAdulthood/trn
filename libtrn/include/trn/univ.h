@@ -12,6 +12,7 @@
 #include <trn/help.h>
 #include <trn/UniversalItem.h>
 #include <trn/UniversalItemIterator.h>
+#include <trn/UniversalItems.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -25,17 +26,6 @@
 
 using UniversalGroupVisitor = int (*)(std::string_view);
 using UniversalInputPending = bool (*)();
-
-class UniversalItems
-{
-public:
-    explicit UniversalItems(UniversalItem *first);
-    UniversalItemIterator begin() const;
-    UniversalItemIterator end() const;
-
-private:
-    std::size_t m_first;
-};
 
 using UniversalNameSet = std::unordered_set<std::string>;
 

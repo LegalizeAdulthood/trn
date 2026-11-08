@@ -80,21 +80,6 @@ void univ_init()
     g_univ.level = 0;
 }
 
-UniversalItems::UniversalItems(UniversalItem *first) :
-    m_first{g_univ.position(first)}
-{
-}
-
-UniversalItemIterator UniversalItems::begin() const
-{
-    return UniversalItemIterator{m_first < g_univ.items.size() ? &g_univ.items[m_first] : nullptr};
-}
-
-UniversalItemIterator UniversalItems::end() const
-{
-    return UniversalItemIterator{nullptr};
-}
-
 UniversalItems univ_items()
 {
     return UniversalItems{g_univ.first_item()};
