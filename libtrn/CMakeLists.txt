@@ -139,6 +139,7 @@ add_library(libtrn
     ScoringSession.cpp include/trn/ScoringSession.h
     ArticleScanThreads.cpp include/trn/ArticleScanThreads.h
     ArticleScanSession.cpp include/trn/ArticleScanSession.h
+    NntpArticleCache.cpp include/trn/NntpArticleCache.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

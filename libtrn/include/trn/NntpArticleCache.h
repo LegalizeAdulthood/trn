@@ -1,0 +1,45 @@
+/* trn/NntpArticleCache.h
+ */
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+#ifndef TRN_NNTP_ARTICLE_CACHE_H
+#define TRN_NNTP_ARTICLE_CACHE_H
+
+#include <config/typedef.h>
+
+#include <ctime>
+#include <string>
+
+enum FinishBodyMode
+{
+    FB_BACKGROUND = 0,
+    FB_OUTPUT = 1,
+    FB_SILENT = 2,
+    FB_DISCARD = 3
+};
+
+enum
+{
+    MAX_NNTP_ARTICLES = 10
+};
+
+struct NntpArticleCache
+{
+    std::string     art_name(ArticleNum art_num, bool allocate);
+    void            body(ArticleNum art_num);
+    ArticlePosition art_size();
+    int             finish_body(FinishBodyMode bmode);
+    int             seek_art(ArticlePosition pos);
+    ArticlePosition tell_art();
+    std::string     read_art(int limit);
+
+    // TODO: private
+    int copy_body(std::string &line, int limit, ArticlePosition pos);
+
+    ArticlePosition body_pos{-1};
+    ArticlePosition body_end{};
+    ArticleNum      art_nums[MAX_NNTP_ARTICLES]{};
+    std::time_t     art_ages[MAX_NNTP_ARTICLES]{};
+};
+
+#endif
