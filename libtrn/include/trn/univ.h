@@ -11,6 +11,7 @@
 #include <trn/enum-flags.h>
 #include <trn/help.h>
 #include <trn/UniversalItem.h>
+#include <trn/UniversalItemIterator.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -24,20 +25,6 @@
 
 using UniversalGroupVisitor = int (*)(std::string_view);
 using UniversalInputPending = bool (*)();
-
-class UniversalItemIterator
-{
-public:
-    explicit UniversalItemIterator(UniversalItem *item);
-    UniversalItem         &operator*() const;
-    UniversalItem         *operator->() const;
-    UniversalItemIterator &operator++();
-    bool                   operator==(const UniversalItemIterator &other) const;
-    bool                   operator!=(const UniversalItemIterator &other) const;
-
-private:
-    std::size_t m_index;
-};
 
 class UniversalItems
 {

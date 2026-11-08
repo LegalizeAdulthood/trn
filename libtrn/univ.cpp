@@ -80,46 +80,6 @@ void univ_init()
     g_univ.level = 0;
 }
 
-UniversalItemIterator::UniversalItemIterator(UniversalItem *item) :
-    m_index{g_univ.position(item)}
-{
-}
-
-UniversalItem &UniversalItemIterator::operator*() const
-{
-    assert(m_index < g_univ.items.size());
-    return g_univ.items[m_index];
-}
-
-UniversalItem *UniversalItemIterator::operator->() const
-{
-    assert(m_index < g_univ.items.size());
-    return &g_univ.items[m_index];
-}
-
-UniversalItemIterator &UniversalItemIterator::operator++()
-{
-    assert(m_index < g_univ.items.size());
-    ++m_index;
-    return *this;
-}
-
-bool UniversalItemIterator::operator==(const UniversalItemIterator &other) const
-{
-    const bool at_end = m_index >= g_univ.items.size();
-    const bool other_at_end = other.m_index >= g_univ.items.size();
-    if (at_end || other_at_end)
-    {
-        return at_end == other_at_end;
-    }
-    return m_index == other.m_index;
-}
-
-bool UniversalItemIterator::operator!=(const UniversalItemIterator &other) const
-{
-    return !(*this == other);
-}
-
 UniversalItems::UniversalItems(UniversalItem *first) :
     m_first{g_univ.position(first)}
 {

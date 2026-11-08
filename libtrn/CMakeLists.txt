@@ -142,6 +142,7 @@ add_library(libtrn
     NntpArticleCache.cpp include/trn/NntpArticleCache.h
     InterpolationContext.cpp include/trn/InterpolationContext.h intrp-private.h
     UniversalItem.cpp include/trn/UniversalItem.h
+    UniversalItemIterator.cpp include/trn/UniversalItemIterator.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h

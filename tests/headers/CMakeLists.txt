@@ -63,6 +63,7 @@ add_executable(trn-headers-test
     test_NntpArticleCache.cpp
     test_InterpolationContext.cpp
     test_UniversalItem.cpp
+    test_UniversalItemIterator.cpp
     test_cache.cpp
     test_change_dir.cpp
     test_charsubst.cpp
