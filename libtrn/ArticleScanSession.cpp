@@ -7,6 +7,16 @@
 
 #include <trn/ArticleScanSession.h>
 
+#include <trn/artio.h> // g_openart
+#include <trn/bits.h>
+#include <trn/cache.h>
+#include <trn/ng.h>     // for "m_target.m_number"
+#include <trn/ngdata.h> // several
+#include <trn/rthread.h>
+#include <trn/sathread.h>
+#include <trn/score.h>
+#include <trn/Subject.h>
+
 #include <algorithm>
 #include <trn/ngdata.h>
 #include <trn/rt-util.h> // spinner
@@ -843,4 +853,20 @@ void ArticleScanSession::go_prev_page()
     ref_status = 0;
     ref_desc = 0;      // refresh from top
     ptr_page_line = 0; // top of page
+}
+
+bool ArticleScanSession::page_has_unavailable_entries() const
+{
+    if (cur_type != S_ART)
+    {
+        return false;
+    }
+    for (int i = 0; i <= bot_ent; i++)
+    {
+        if (g_cache.is_unavailable(g_sa_ents[page_ents[i].ent_num].artnum))
+        {
+            return true;
+        }
+    }
+    return false;
 }
