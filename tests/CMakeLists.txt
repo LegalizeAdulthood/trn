@@ -19,6 +19,9 @@ add_executable(trn-test
     support/NntpTestCertificate.h
     support/NewsgroupPageState.cpp
     support/NewsgroupPageState.h
+    support/NewsgroupPageDisplayState.cpp
+    support/NewsgroupPageDisplayState.h
+    headers/test_NewsgroupPageDisplayState.cpp
     support/NewsgroupPageStateTest.cpp
     support/NewsgroupPageStateTest.h
     headers/test_NewsgroupPageStateTest.cpp
