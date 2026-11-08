@@ -13,6 +13,7 @@
 #include <trn/UniversalItem.h>
 #include <trn/UniversalItemIterator.h>
 #include <trn/UniversalItems.h>
+#include <trn/UniversalMenuContext.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -27,45 +28,12 @@
 using UniversalGroupVisitor = int (*)(std::string_view);
 using UniversalInputPending = bool (*)();
 
-using UniversalNameSet = std::unordered_set<std::string>;
 
 extern bool g_univ_ng_virt_flag;   // if true, we are in the "virtual group" second pass
 extern bool g_univ_read_virt_flag; // if true, we are reading an article from a "virtual group"
 extern bool g_univ_default_cmd;    // "follow"-related stuff (virtual groups)
 extern bool g_univ_follow;
 extern bool g_univ_follow_temp;
-
-struct UniversalMenuContext
-{
-    UniversalItem *first_item();
-    UniversalItem *last_item();
-    UniversalItem *next_item(const UniversalItem *item);
-    UniversalItem *prev_item(const UniversalItem *item);
-    UniversalItem *item(UniversalItemIndex item_index);
-    void           sort();
-    void           close();
-
-    void add_virtual_group(UniversalVirtualGroup group);
-    // Returns the continuation position if erased; retains remembered names.
-    std::optional<std::size_t> erase(UniversalItemIndex item_index);
-
-    // TODO: private
-    void           open();
-    std::size_t position(const UniversalItem *item);
-    std::size_t position(UniversalItemIndex item_index);
-    UniversalItem *add(UniversalData data, std::string_view desc);
-    void           add_group(std::string_view desc, std::string_view grpname);
-
-    UniversalItemList items;
-    UniversalNameSet  ng_names;
-    UniversalNameSet  vg_names;
-    std::string       fname;    // current filename (may be empty)
-    std::string       label;    // current label (may be empty)
-    std::string       title;    // title of current level
-    std::string       tmp_file; // temp. file (may be empty)
-    int               level{};  // How deep are we in the tree?
-    int               item_counter{1};
-};
 
 extern UniversalMenuContext g_univ;
 

@@ -144,6 +144,7 @@ add_library(libtrn
     UniversalItem.cpp include/trn/UniversalItem.h
     UniversalItemIterator.cpp include/trn/UniversalItemIterator.h
     UniversalItems.cpp include/trn/UniversalItems.h
+    UniversalMenuContext.cpp include/trn/UniversalMenuContext.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
