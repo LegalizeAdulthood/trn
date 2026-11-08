@@ -6,6 +6,7 @@
 #define TRN_RT_UTIL_H
 
 #include <config/typedef.h>
+#include <trn/BulkCommandStatus.h>
 #include <trn/ProgressDisplay.h>
 
 #include <ctime>
@@ -18,21 +19,6 @@ extern bool g_bkgnd_spinner;          // -B
 extern bool g_unbroken_subjects;      // -u
 
 extern ProgressDisplay g_progress;
-
-struct BulkCommandStatus
-{
-    void init(int cnt);
-    void status(int cnt, int spin);
-    int  end(long cnt, std::string_view obj_type);
-
-    int         prior_count{};
-    std::time_t prior_now{};
-    long        sel{};
-    long        start_count{};
-    long        missing{};
-    int         perform_count{};
-    bool        performed_article_loop{};
-};
 
 extern BulkCommandStatus g_status;
 

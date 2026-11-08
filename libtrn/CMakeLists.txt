@@ -129,6 +129,7 @@ add_library(libtrn
     TermCapColors.cpp include/trn/TermCapColors.h
     ThreadTreeView.cpp include/trn/ThreadTreeView.h rt-wumpus-private.h
     ProgressDisplay.cpp include/trn/ProgressDisplay.h
+    BulkCommandStatus.cpp include/trn/BulkCommandStatus.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
