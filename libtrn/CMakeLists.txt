@@ -131,6 +131,7 @@ add_library(libtrn
     ProgressDisplay.cpp include/trn/ProgressDisplay.h
     BulkCommandStatus.cpp include/trn/BulkCommandStatus.h
     KillFileProcessor.cpp include/trn/KillFileProcessor.h kfile-private.h
+    KillFilePersistence.cpp include/trn/KillFilePersistence.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
