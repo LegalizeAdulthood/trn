@@ -140,6 +140,7 @@ add_library(libtrn
     ArticleScanThreads.cpp include/trn/ArticleScanThreads.h
     ArticleScanSession.cpp include/trn/ArticleScanSession.h
     NntpArticleCache.cpp include/trn/NntpArticleCache.h
+    InterpolationContext.cpp include/trn/InterpolationContext.h intrp-private.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
