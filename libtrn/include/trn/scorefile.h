@@ -8,6 +8,7 @@
 
 #include <trn/head.h>
 #include <trn/ScoreFileCache.h>
+#include <trn/ScoreRuleCompiler.h>
 #include <trn/ScoreRules.h>
 
 #include <array>
@@ -25,20 +26,6 @@ extern ScoreRules g_score_rules;
 
 // for cached score rules
 extern ScoreFileCache g_score_cache;
-
-struct ScoreRuleCompiler
-{
-    // TODO: private
-    std::string_view free_form(std::string_view keyword, std::string_view remaining);
-    bool             do_command(std::string_view cmd, bool check);
-    bool             do_line(std::string_view line, bool check);
-    void             do_file(std::string_view fname);
-
-    std::array<std::string, 256> abbr;             // abbreviations
-    int                          file_level{};     // how deep are we?
-    bool                         pattern_status{}; // should we match by pattern?
-    CompiledRegex               *compex{};
-};
 
 extern ScoreRuleCompiler g_score_compiler;
 

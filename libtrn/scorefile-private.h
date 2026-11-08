@@ -18,8 +18,11 @@ enum
 };
 
 #include <filesystem>
+#include <string>
 #include <string_view>
 
 bool sf_default_url_get(std::string_view url, const std::filesystem::path &outfile);
+
+std::string sf_cmd_fname(std::string_view s);
 
 #endif

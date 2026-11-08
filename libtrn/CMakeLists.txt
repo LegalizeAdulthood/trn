@@ -134,6 +134,7 @@ add_library(libtrn
     KillFilePersistence.cpp include/trn/KillFilePersistence.h
     ScoreRules.cpp include/trn/ScoreRules.h scorefile-private.h
     ScoreFileCache.cpp include/trn/ScoreFileCache.h
+    ScoreRuleCompiler.cpp include/trn/ScoreRuleCompiler.h
     Subject.cpp include/trn/Subject.h
     sw.cpp include/trn/sw.h
     terminal.cpp include/trn/terminal.h
