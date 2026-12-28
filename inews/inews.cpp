@@ -224,7 +224,7 @@ int main(int argc, char *argv[])
     if (!env_init(false))
     {
         fmt::print(stderr, "Can't get {} information. Please contact your system adminstrator.\n",
-                   (!g_login_name.empty() || g_real_name.empty()) ? "user" : "host");
+                   (g_login_name.empty() || g_real_name.empty()) ? "user" : "host");
         exit(1);
     }
 #endif

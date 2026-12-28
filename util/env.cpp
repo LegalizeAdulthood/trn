@@ -6,13 +6,9 @@
 #include <util/env-internal.h>
 
 #include <config/common.h>
+#include <config/get_local_hostname.h>
 #include <config/get_user_info.h>
-#include <config/pipe_io.h>
-#include <trn/init.h>
-#include <trn/util.h>
 #include <util/util2.h>
-
-#include <fmt/format.h>
 
 #ifdef HAS_RES_INIT
 #include <arpa/nameser.h>
@@ -20,16 +16,8 @@
 #include <resolv.h>
 #endif
 
-#ifdef WIN32
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <Windows.h>
-#include <winsock2.h>
-#endif
-
 #include <algorithm>
 #include <charconv>
-#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <functional>
@@ -191,48 +179,8 @@ static bool set_user_name()
 
 static bool set_p_host_name()
 {
-    bool        hostname_ok = true;
-    std::string local_host_name;
-
-    // Find the local hostname
-
-#ifdef HAS_GETHOSTNAME
-#ifdef WIN32
-    const WORD version = MAKEWORD(2, 2);
-    WSADATA    data;
-    WSAStartup(version, &data);
-#endif
-    std::string host_buffer(TCBUF_SIZE + 1, '\0');
-    gethostname(host_buffer.data(), TCBUF_SIZE);
-    host_buffer.resize(host_buffer.find('\0'));
-    local_host_name = host_buffer;
-#else
-# ifdef HAS_UNAME
-    // get sysname
-    uname(&utsn);
-    local_host_name = utsn.nodename;
-# else
-#  ifdef PIPE_HOST_CMD
-    {
-        std::FILE *pipefp = popen(PIPE_HOST_CMD, "r");
-
-        if (pipefp == nullptr)
-        {
-            fmt::print("Can't find hostname\n");
-            finalize(1);
-        }
-        for (int ch = std::fgetc(pipefp); ch != EOF && ch != '\n'; ch = std::fgetc(pipefp))
-        {
-            local_host_name += static_cast<char>(ch);
-        }
-        pclose(pipefp);
-    }
-#  else
-    local_host_name = "!INVALID!";
-#  endif // PIPE_HOST_CMD
-# endif // HAS_UNAME
-#endif // HAS_GETHOSTNAME
-    g_local_host = local_host_name;
+    g_local_host = get_local_hostname();
+    bool hostname_ok = !g_local_host.empty();
 
     // Build the host name that goes in postings
 
@@ -249,7 +197,7 @@ static bool set_p_host_name()
         {
             posting_host_name = g_local_host;
             std::string posting_host_buffer;
-            posting_host_buffer.reserve(TCBUF_SIZE);
+            posting_host_buffer.reserve(LINE_BUF_LEN);
             if (std::getline(input, posting_host_buffer))
             {
                 posting_host_name = posting_host_buffer;

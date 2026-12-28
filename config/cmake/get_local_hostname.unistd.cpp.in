@@ -1,0 +1,17 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/get_local_hostname.h>
+
+#include <array>
+#include <unistd.h>
+
+std::string get_local_hostname()
+{
+    std::array<char, 1025> buffer{};
+    if (gethostname(buffer.data(), buffer.size() - 1) != 0)
+    {
+        return {};
+    }
+    return buffer.data();
+}

@@ -35,11 +35,6 @@
 #include <fmt/format.h>
 #include <fmt/printf.h>
 
-#ifdef HAS_UNAME
-#include <sys/utsname.h>
-struct utsname utsn;
-#endif
-
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>

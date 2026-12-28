@@ -1,0 +1,32 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/get_local_hostname.h>
+
+#include <winsock2.h>
+
+#include <array>
+
+std::string get_local_hostname()
+{
+    constexpr WORD version = MAKEWORD(2, 2);
+    WSADATA        data{};
+    if (WSAStartup(version, &data) != 0)
+    {
+        return {};
+    }
+    if (data.wVersion != version)
+    {
+        WSACleanup();
+        return {};
+    }
+
+    std::array<char, 256> buffer{};
+    const int             status = gethostname(buffer.data(), static_cast<int>(buffer.size()));
+    WSACleanup();
+    if (status != 0)
+    {
+        return {};
+    }
+    return buffer.data();
+}

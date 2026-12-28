@@ -7,6 +7,7 @@ configure_trn()
 add_library(config
     common.cpp include/config/common.h
     include/config/config2.h
+    include/config/get_local_hostname.h
     include/config/get_user_info.h
     include/config/msdos.h
     include/config/path_list.h
@@ -17,6 +18,8 @@ add_library(config
     cmake/env.setenv.h.in
     cmake/fdio.fcntl.h.in
     cmake/fdio.io.h.in
+    cmake/get_local_hostname.unistd.cpp.in
+    cmake/get_local_hostname.winsock2.cpp.in
     cmake/get_user_info.lm.cpp.in
     cmake/get_user_info.pwd.cpp.in
     cmake/resolve_startup_account.cpp.in
@@ -27,6 +30,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/env.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/fdio.h"
+    "${CMAKE_CURRENT_BINARY_DIR}/get_local_hostname.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/get_user_info.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/resolve_startup_account.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
@@ -38,7 +42,7 @@ if(DEBUG)
 endif()
 target_include_directories(config PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/include" include)
 target_compile_definitions(config PUBLIC STRONG_HAS_FMT_FORMAT=0)
-target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE fmt::fmt)
+target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE fmt::fmt ${LOCAL_HOSTNAME_LIBRARY})
 if(GET_USER_INFO_LIBRARIES)
     target_link_libraries(config PRIVATE ${GET_USER_INFO_LIBRARIES})
 endif()

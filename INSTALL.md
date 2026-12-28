@@ -133,7 +133,6 @@ Untested: `EXTRA_INEWS`.
 - `LOCAL_DIST`, `ORGANIZATION_DIST`, `CITY_DIST`, `STATE_DIST`,
   `MULTISTATE_DIST`, `COUNTRY_DIST`, and `CONTINENT_DIST`: Pnews
   distribution codes.
-- `PIPE_HOST_CMD`: optional command used to derive the host name.
 
 Coverage: `EnvInitTest.readsRealNameFromFullnameFile`,
 `ConfigCMakeTest.postingHostMatchSegmentsAcceptsZero`,
@@ -143,8 +142,7 @@ Coverage: `EnvInitTest.readsRealNameFromFullnameFile`,
 `ConfigCMakeTest.pnewsDistributionCodeAcceptsNone`,
 `ConfigCMakeTest.pnewsDistributionCodeRejectsEmpty`, and
 `HostMatchNameTest.*`.
-Untested: `ORG_NAME`, `IGNORE_ORG`, `POSTING_HOSTNAME`, and
-`PIPE_HOST_CMD`.
+Untested: `ORG_NAME`, `IGNORE_ORG`, and `POSTING_HOSTNAME`.
 
 ### User State And Data Files
 
