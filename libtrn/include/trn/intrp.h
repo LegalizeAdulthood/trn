@@ -5,6 +5,7 @@
 #ifndef TRN_INTRP_H
 #define TRN_INTRP_H
 
+#include <config/config.h>
 #include <trn/CompiledRegex.h>
 #include <trn/InterpolationContext.h>
 
