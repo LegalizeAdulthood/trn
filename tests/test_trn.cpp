@@ -55,7 +55,7 @@
 #include <util/env.h>
 
 #include <config/fdio.h>
-#include <config/user_id.h>
+#include <config/get_user_info.h>
 
 #ifdef _WIN32
 #include <share.h>
@@ -11552,9 +11552,6 @@ protected:
 private:
     std::string m_old_login_name{g_login_name};
     std::string m_old_host_name{g_host_name};
-#ifdef HAS_NEWS_ADMIN
-    int m_old_news_uid{g_news_uid};
-#endif
 };
 
 void ArticleRevisionTest::SetUp()
@@ -11562,9 +11559,6 @@ void ArticleRevisionTest::SetUp()
     FollowupArticleTest::SetUp();
     g_login_name = "root";
     g_host_name = "example.test";
-#ifdef HAS_NEWS_ADMIN
-    g_news_uid = -1;
-#endif
     m_env.expect_no_envars({"CANCELHEADER", "SUPERSEDEHEADER"});
     m_env.expect_env_repeatedly("CANCEL",
 #ifdef USE_SPAWN_SHELL
@@ -11577,9 +11571,6 @@ void ArticleRevisionTest::TearDown()
 {
     g_login_name = m_old_login_name;
     g_host_name = m_old_host_name;
-#ifdef HAS_NEWS_ADMIN
-    g_news_uid = m_old_news_uid;
-#endif
     FollowupArticleTest::TearDown();
 }
 
@@ -13046,10 +13037,6 @@ TEST_P(ArticleRevisionCommandTest, acceptsTheLocalAuthorsMatchingReplyTo)
 
 TEST_P(ArticleRevisionCommandTest, rejectsTheSameLoginNameOnAnotherHost)
 {
-    if (current_user_id() == ROOT_UID)
-    {
-        GTEST_SKIP() << "root is permitted to revise other authors' articles";
-    }
     g_host_name = "elsewhere.test";
 
     const std::string output = revise(GetParam());
@@ -13117,11 +13104,15 @@ TEST_F(ArticleRevisionTest, theDefaultCancelCommandInvokesInewsWithTheControlDra
 
 TEST_P(ArticleRevisionDisplayTest, rejectsAnotherAuthorsArticleWithoutCreatingADraft)
 {
-    if (current_user_id() == ROOT_UID)
+    if (is_administrator() || is_news_administrator())
     {
-        GTEST_SKIP() << "root is permitted to revise other authors' articles";
+        GTEST_SKIP() << "The process has administrator privileges";
     }
     g_login_name = "reader";
+    const bool old_check_flag = g_check_flag;
+    g_check_flag = true;
+    interp_init();
+    g_check_flag = old_check_flag;
 
     const std::string output = revise(std::get<0>(GetParam()));
 

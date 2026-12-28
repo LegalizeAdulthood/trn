@@ -10,7 +10,6 @@
 #include <config/common.h>
 #include <config/env.h>
 #include <config/pipe_io.h>
-#include <config/user_id.h>
 #include <trn/artio.h>
 #include <trn/artsrch.h>
 #include <trn/bits.h>
@@ -59,7 +58,6 @@ std::string g_head_name;
 
 #ifdef HAS_NEWS_ADMIN
 const std::string g_news_admin{NEWS_ADMIN}; // news administrator
-int               g_news_uid{};
 #endif
 
 
@@ -94,32 +92,6 @@ std::string host_match_name(std::string_view host_name, int segments)
 void interp_init()
 {
     g_interp.init();
-
-    // get environmental stuff
-
-#ifdef HAS_NEWS_ADMIN
-    {
-#ifdef HAS_GETPWENT
-        struct passwd* pwd = getpwnam(NEWS_ADMIN);
-
-        if (pwd != nullptr)
-        {
-            g_news_uid = pwd->pw_uid;
-        }
-#else
-#ifdef TILDENAME
-        (void) file_exp(std::string{"~"} + NEWS_ADMIN);
-#else
-        ... "Define either HAS_GETPWENT or TILDENAME to get NEWS_ADMIN"
-#endif  // TILDENAME
-#endif  // HAS_GETPWENT
-    }
-
-    // if this is the news admin then load his UID into g_news_uid
-
-    if (!g_login_name.empty())
-        g_news_uid = getuid();
-#endif
 
     if (g_check_flag)             // that getwd below takes ~1/3 sec.
     {

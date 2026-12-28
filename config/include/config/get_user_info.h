@@ -30,3 +30,9 @@ void resolve_startup_account(bool lax, std::string &login, std::string &home,
 
 /// @brief Reads native account details for startup. An empty login signals failure.
 UserInfo get_startup_user_info(std::string_view login);
+
+/// @brief Checks whether the process runs with native administrator privileges.
+bool is_administrator();
+
+/// @brief Checks whether the process runs as the configured news administrator.
+bool is_news_administrator();

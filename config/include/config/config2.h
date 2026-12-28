@@ -6,10 +6,6 @@
 
 #include <config/config.h>
 
-#ifdef HAS_GETPWENT
-#   include <pwd.h>
-#endif
-
 #ifdef I_UNISTD
 #   include <unistd.h>
 #endif

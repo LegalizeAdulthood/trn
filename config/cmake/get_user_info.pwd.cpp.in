@@ -3,13 +3,25 @@
 
 #include <config/get_user_info.h>
 
+#include <config/config.h>
+
 #include <cerrno>
 #include <pwd.h>
 #include <string>
 #include <unistd.h>
 #include <vector>
 
-static UserInfo lookup_user(const char *name)
+namespace
+{
+
+/// @brief Account details and native UID from one passwd lookup.
+struct PasswdAccount
+{
+    UserInfo info;
+    uid_t    uid{};
+};
+
+PasswdAccount lookup_user(const char *name)
 {
     std::vector<char> buffer(1024);
     for (;;)
@@ -24,7 +36,9 @@ static UserInfo lookup_user(const char *name)
             {
                 return {};
             }
-            UserInfo info;
+            PasswdAccount account;
+            account.uid = result->pw_uid;
+            UserInfo &info = account.info;
             if (result->pw_name != nullptr)
             {
                 info.login = result->pw_name;
@@ -38,7 +52,7 @@ static UserInfo lookup_user(const char *name)
                 const std::string_view gecos{result->pw_gecos};
                 info.real_name = gecos.substr(0, gecos.find(','));
             }
-            return info;
+            return account;
         }
         if (status != ERANGE || buffer.size() > buffer.max_size() / 2)
         {
@@ -48,9 +62,11 @@ static UserInfo lookup_user(const char *name)
     }
 }
 
+} // namespace
+
 std::string get_login_name()
 {
-    return lookup_user(nullptr).login;
+    return lookup_user(nullptr).info.login;
 }
 
 UserInfo get_user_info(std::string_view user)
@@ -61,7 +77,7 @@ UserInfo get_user_info(std::string_view user)
     }
 
     const std::string name{user};
-    return lookup_user(name.c_str());
+    return lookup_user(name.c_str()).info;
 }
 
 UserInfo get_startup_user_info(std::string_view login)
@@ -72,4 +88,19 @@ UserInfo get_startup_user_info(std::string_view login)
         info.real_name = "PUT_YOUR_NAME_HERE";
     }
     return info;
+}
+
+bool is_administrator()
+{
+    return getuid() == 0;
+}
+
+bool is_news_administrator()
+{
+#ifdef HAS_NEWS_ADMIN
+    const PasswdAccount account = lookup_user(NEWS_ADMIN);
+    return !account.info.login.empty() && account.uid == getuid();
+#else
+    return false;
+#endif
 }

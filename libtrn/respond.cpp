@@ -7,8 +7,8 @@
 
 #include <config/common.h>
 #include <config/env.h>
+#include <config/get_user_info.h>
 #include <config/string_case_compare.h>
-#include <config/user_id.h>
 #include <nntp/nntpclient.h>
 #include <trn/art.h>
 #include <trn/artio.h>
@@ -782,10 +782,20 @@ SaveResult view_article()
     return SAVE_DONE;
 }
 
+static bool can_revise_article(std::string_view from, std::string_view reply_to)
+{
+    if (string_case_equal(get_env_var("FROM"), from))
+    {
+        return true;
+    }
+    return in_string(from, g_host_name, false) &&
+           (in_string(from, g_login_name, true) || in_string(reply_to, g_login_name, true) || is_administrator() ||
+            is_news_administrator());
+}
+
 int cancel_article()
 {
-    int  myuid = current_user_id();
-    int  r = -1;
+    int r = -1;
 
     if (art_open(g_nav.target.num, (ArticlePosition) 0) == nullptr)
     {
@@ -802,14 +812,7 @@ int cancel_article()
     }
     std::string reply_buf = fetch_lines(g_nav.target.num, REPLY_LINE);
     std::string from_buf = fetch_lines(g_nav.target.num, FROM_LINE);
-    if (!string_case_equal(get_env_var("FROM"), from_buf)                    //
-        && (!in_string(from_buf, g_host_name, false)                         //
-            || (!in_string(from_buf, g_login_name, true)                     //
-                && !in_string(reply_buf, g_login_name, true)                 //
-#ifdef HAS_NEWS_ADMIN
-                && myuid != g_news_uid //
-#endif
-                && myuid != ROOT_UID)))
+    if (!can_revise_article(from_buf, reply_buf))
     {
 #ifdef DEBUG
         if (g_debug)
@@ -850,7 +853,6 @@ done:
 
 int supersede_article(std::string_view command) // Supersedes:
 {
-    int  myuid = current_user_id();
     int  r = -1;
     bool incl_body = (response_command_char(command) == 'Z');
 
@@ -869,14 +871,7 @@ int supersede_article(std::string_view command) // Supersedes:
     }
     std::string reply_buf = fetch_lines(g_nav.target.num, REPLY_LINE);
     std::string from_buf = fetch_lines(g_nav.target.num, FROM_LINE);
-    if (!string_case_equal(get_env_var("FROM"), from_buf)    //
-        && (!in_string(from_buf, g_host_name, false)         //
-            || (!in_string(from_buf, g_login_name, true)     //
-                && !in_string(reply_buf, g_login_name, true) //
-#ifdef HAS_NEWS_ADMIN                                        //
-                && myuid != g_news_uid                       //
-#endif
-                && myuid != ROOT_UID)))
+    if (!can_revise_article(from_buf, reply_buf))
     {
 #ifdef DEBUG
         if (g_debug)

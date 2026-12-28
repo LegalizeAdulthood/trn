@@ -187,10 +187,6 @@ enum
 #   define MBOX_CHAR 'F'     // how to recognize a mailbox by 1st char
 #endif
 
-#ifndef ROOT_UID
-#   define ROOT_UID 0         // uid of superuser
-#endif
-
 #ifdef NORM_SIG
 #   define sigset signal
 #   define sigignore(sig) signal(sig,SIG_IGN)

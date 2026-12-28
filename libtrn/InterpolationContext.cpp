@@ -10,7 +10,6 @@
 #include <config/common.h>
 #include <config/env.h>
 #include <config/pipe_io.h>
-#include <config/user_id.h>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>

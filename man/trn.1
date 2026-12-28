@@ -919,9 +919,12 @@ used to modify the posting behavior of
 .I trn
 (see environment section).
 .Ip C 8
-Cancel the current article, but only if you are the contributor or superuser.
+Cancel the current article if its From address matches FROM. For an
+article from the local host, the contributor, a system administrator,
+or the configured news administrator may also cancel it.
 .Ip z 8
-Supersede the current article, but only if you are the contributor.
+Supersede the current article using the same permission check as
+\*(L'C\*(R'.
 .Ip Z 8
 Same as the \*(L'z\*(R' command, but you start with a copy of the
 original article to work with.

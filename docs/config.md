@@ -77,7 +77,7 @@ These generated or fallback macros configure trn behavior, paths, scripts,
 or message templates. They are runtime policy, not platform discovery:
 
 - Identity and account policy: `HAS_NEWS_ADMIN`, `NEWS_ADMIN`,
-  `ORG_NAME`, `POSTING_HOSTNAME`, `IGNORE_ORG`, and `ROOT_UID`.
+  `ORG_NAME`, `POSTING_HOSTNAME`, and `IGNORE_ORG`.
 - Install and tool defaults: `INSTALL_PREFIX`, `DEFAULT_EDITOR`,
   `PREF_SHELL`, `SH`, `BIN_DIR`, and `PAGER`.
 - News-source defaults derived from probes or overrides: `SERVER_NAME`,

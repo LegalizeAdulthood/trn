@@ -127,7 +127,6 @@ Untested: `EXTRA_INEWS`.
 
 - `FULLNAMEFILE`: full-name override, defaulting to `.fullname` in the
   dot directory. A nonempty first line overrides the account's full name.
-- `ROOT_UID`: uid treated as root by POSIX permission checks.
 - `ORG_NAME`, `IGNORE_ORG`, and `POSTING_HOSTNAME`: organization and
   posting-host defaults.
 - `POSTING_HOST_MATCH_SEGMENTS`: posting-host suffix segment count.
@@ -144,7 +143,7 @@ Coverage: `EnvInitTest.readsRealNameFromFullnameFile`,
 `ConfigCMakeTest.pnewsDistributionCodeAcceptsNone`,
 `ConfigCMakeTest.pnewsDistributionCodeRejectsEmpty`, and
 `HostMatchNameTest.*`.
-Untested: `ROOT_UID`, `ORG_NAME`, `IGNORE_ORG`, `POSTING_HOSTNAME`, and
+Untested: `ORG_NAME`, `IGNORE_ORG`, `POSTING_HOSTNAME`, and
 `PIPE_HOST_CMD`.
 
 ### User State And Data Files

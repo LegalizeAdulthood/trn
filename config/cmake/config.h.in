@@ -1,13 +1,6 @@
 #ifndef TRN_CONFIG_H
 #define TRN_CONFIG_H
 
-/* HAS_GETPWENT:
- *      This symbol, if defined, indicates that the getpwent routine is
- *      available for sequential access of the passwd database.
- *      If this is not available, the older getpw() function may be available.
- */
-#cmakedefine HAS_GETPWENT
-
 /* HAS_NEWS_ADMIN:
  *      This symbol, if defined, indicates that NEWS_ADMIN contains the login
  *      name of the news administrator.
@@ -203,11 +196,6 @@
 //      path to fastest starting shell
 //
 #define SH "@SH@"
-
-/* ROOT_UID:
- *      This symbol contains the uid of root, normally 0.
- */
-#define ROOT_UID @ROOT_UID@
 
 // UNSUBSCRIBED_CHAR:
 //      This character indicates an unsubscribed newsgroup.

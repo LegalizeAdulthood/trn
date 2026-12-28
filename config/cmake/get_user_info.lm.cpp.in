@@ -120,3 +120,36 @@ UserInfo get_startup_user_info(std::string_view login)
     }
     return info;
 }
+
+bool is_administrator()
+{
+    // Use the process token even when the calling thread is impersonating.
+    HANDLE process_handle{};
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_DUPLICATE, &process_handle))
+    {
+        return false;
+    }
+    const std::unique_ptr<void, decltype(&CloseHandle)> process_token{process_handle, CloseHandle};
+
+    HANDLE duplicate_handle{};
+    if (!DuplicateToken(process_token.get(), SecurityIdentification, &duplicate_handle))
+    {
+        return false;
+    }
+    const std::unique_ptr<void, decltype(&CloseHandle)> duplicate_token{duplicate_handle, CloseHandle};
+
+    alignas(SID) BYTE admin_sid[SECURITY_MAX_SID_SIZE]{};
+    DWORD             sid_size = sizeof(admin_sid);
+    if (!CreateWellKnownSid(WinBuiltinAdministratorsSid, nullptr, admin_sid, &sid_size))
+    {
+        return false;
+    }
+
+    BOOL member{};
+    return CheckTokenMembership(duplicate_token.get(), admin_sid, &member) && member;
+}
+
+bool is_news_administrator()
+{
+    return false;
+}

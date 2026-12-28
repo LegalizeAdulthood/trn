@@ -246,37 +246,12 @@ int do_shell(std::string_view shell, std::string_view cmd)
     return ret;
 }
 
-// effective access
-
 int eaccess(const fs::path &filename, int mod)
 {
-#ifdef SETUIDGID
-    int protection, euid;
-
-    mod &= 7;                           // remove extraneous garbage
-    if (stat(filename.string().c_str(), &g_filestat) < 0)
-    {
-        return -1;
-    }
-    euid = geteuid();
-    if (euid == ROOT_UID)
-    {
-        return 0;
-    }
-    protection = 7 & ( g_filestat.st_mode >> (g_filestat.st_uid == euid ?
-                        6 : (g_filestat.st_gid == getegid() ? 3 : 0)) );
-    if ((mod & protection) == mod)
-    {
-        return 0;
-    }
-    errno = EACCES;
-    return -1;
-#else
 #ifdef _WIN32
     mod &= 6; // The CRT supports read/write checks, without an execute bit.
 #endif
     return access(filename.string().c_str(), mod);
-#endif
 }
 
 //

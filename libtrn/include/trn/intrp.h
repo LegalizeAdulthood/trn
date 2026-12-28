@@ -20,7 +20,6 @@ extern std::string g_head_name;
 
 #ifdef HAS_NEWS_ADMIN
 extern const std::string g_news_admin; // news administrator
-extern int g_news_uid;
 #endif
 
 void  interp_init();

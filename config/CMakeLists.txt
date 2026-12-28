@@ -11,7 +11,6 @@ add_library(config
     include/config/msdos.h
     include/config/path_list.h
     include/config/typedef.h
-    include/config/user_id.h
     cmake/config.h.in
     cmake/configure_trn.cmake
     cmake/env.putenv_s.h.in
