@@ -7,6 +7,7 @@ configure_trn()
 add_library(config
     common.cpp include/config/common.h
     include/config/config2.h
+    include/config/get_domain_name.h
     include/config/get_local_hostname.h
     include/config/get_user_info.h
     include/config/msdos.h
@@ -18,6 +19,8 @@ add_library(config
     cmake/env.setenv.h.in
     cmake/fdio.fcntl.h.in
     cmake/fdio.io.h.in
+    cmake/get_domain_name.unistd.cpp.in
+    cmake/get_domain_name.windows.cpp.in
     cmake/get_local_hostname.unistd.cpp.in
     cmake/get_local_hostname.winsock2.cpp.in
     cmake/get_user_info.lm.cpp.in
@@ -30,6 +33,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/env.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/fdio.h"
+    "${CMAKE_CURRENT_BINARY_DIR}/get_domain_name.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/get_local_hostname.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/get_user_info.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/resolve_startup_account.cpp"

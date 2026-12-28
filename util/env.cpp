@@ -6,15 +6,10 @@
 #include <util/env-internal.h>
 
 #include <config/common.h>
+#include <config/get_domain_name.h>
 #include <config/get_local_hostname.h>
 #include <config/get_user_info.h>
 #include <util/util2.h>
-
-#ifdef HAS_RES_INIT
-#include <arpa/nameser.h>
-#include <netinet/in.h>
-#include <resolv.h>
-#endif
 
 #include <algorithm>
 #include <charconv>
@@ -218,41 +213,15 @@ static bool set_p_host_name()
     {
         if (!posting_host_name.empty())
         {
-            posting_host_name += ".";
+            posting_host_name += '.';
         }
-#ifdef HAS_RES_INIT
-        if (!(_res.options & RES_INIT))
+        std::string domain = get_domain_name();
+        if (domain.empty())
         {
-            res_init();
+            domain = "UNKNOWN.HOST";
+            hostname_ok = false;
         }
-        if (_res.defdname != nullptr)
-        {
-            posting_host_name += _res.defdname;
-        }
-        else
-#endif
-#ifdef HAS_GETDOMAINNAME
-        {
-            std::string      domain_name(LINE_BUF_LEN + 1, '\0');
-            std::string_view domain_name_text;
-            if (getdomainname(domain_name.data(), LINE_BUF_LEN) == 0)
-            {
-                domain_name.resize(domain_name.find('\0'));
-                domain_name_text = domain_name;
-            }
-            if (!domain_name_text.empty() && domain_name_text != "(none)")
-            {
-                posting_host_name += domain_name_text;
-            }
-            else
-#endif
-            {
-                posting_host_name += "UNKNOWN.HOST";
-                hostname_ok = false;
-            }
-#ifdef HAS_GETDOMAINNAME
-        }
-#endif
+        posting_host_name += domain;
     }
     g_p_host_name = posting_host_name;
     return hostname_ok;

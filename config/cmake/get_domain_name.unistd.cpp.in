@@ -1,0 +1,25 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/get_domain_name.h>
+
+#include <config/common.h>
+
+#include <array>
+#include <string>
+#include <unistd.h>
+
+std::string get_domain_name()
+{
+    std::array<char, LINE_BUF_LEN + 1> buffer{};
+    if (getdomainname(buffer.data(), LINE_BUF_LEN) != 0)
+    {
+        return {};
+    }
+    std::string domain{buffer.data()};
+    if (domain == "(none)")
+    {
+        return {};
+    }
+    return domain;
+}

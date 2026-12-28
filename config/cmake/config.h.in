@@ -213,17 +213,6 @@
 //
 #define ACTIVE_TIMES "@ACTIVE_TIMES@"
 
-/* HAS_RES_INIT:
- *      This symbol, if defined, indicates that the C program may use the
- *      res_init() routine to derive the domain.
- */
-/* HAS_GETDOMAINNAME:
- *      This symbol, if defined, indicates that the C program may use the
- *      getdomainname() routine to derive the domain.
- */
-#cmakedefine HAS_RES_INIT
-#cmakedefine HAS_GETDOMAINNAME
-
 /* HAS_TERMLIB:
  *      This symbol, when defined, indicates that termlib-style routines
  *      are available.  There is nothing to include.
