@@ -20,6 +20,7 @@ add_library(config
     cmake/fdio.io.h.in
     cmake/get_user_info.lm.cpp.in
     cmake/get_user_info.pwd.cpp.in
+    cmake/resolve_startup_account.cpp.in
     cmake/pipe_io.standard.h.in
     cmake/pipe_io.underscore.h.in
     cmake/string_case_compare.strings.h.in
@@ -28,6 +29,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/env.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/fdio.h"
     "${CMAKE_CURRENT_BINARY_DIR}/get_user_info.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/resolve_startup_account.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/pipe_io.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/string_case_compare.h" ${STRING_CASE_COMPARE_SOURCES}

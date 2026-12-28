@@ -56,6 +56,17 @@ static std::string current_user_name(EXTENDED_NAME_FORMAT format)
     return name;
 }
 
+std::string get_login_name()
+{
+    std::string       login = current_user_name(NameSamCompatible);
+    const std::size_t domain_end = login.find_last_of('\\');
+    if (domain_end != std::string::npos)
+    {
+        login.erase(0, domain_end + 1);
+    }
+    return login;
+}
+
 UserInfo get_user_info(std::string_view user)
 {
     if (user.empty() || user.find('\0') != std::string_view::npos)
@@ -72,6 +83,7 @@ UserInfo get_user_info(std::string_view user)
         const std::unique_ptr<BYTE, decltype(&NetApiBufferFree)> buffer{raw, NetApiBufferFree};
         if (status == NERR_Success && buffer)
         {
+            result.login = user;
             const auto *info = reinterpret_cast<const USER_INFO_2 *>(buffer.get());
             if (info->usri2_home_dir != nullptr)
             {
@@ -85,16 +97,26 @@ UserInfo get_user_info(std::string_view user)
         return {};
     }
 
-    if (result.real_name.empty())
+    if (result.real_name.empty() && string_case_equal(get_login_name(), user))
     {
-        const std::string      login = current_user_name(NameSamCompatible);
-        const std::size_t      domain_end = login.find_last_of('\\');
-        const std::string_view account =
-            std::string_view{login}.substr(domain_end == std::string::npos ? 0 : domain_end + 1);
-        if (string_case_equal(account, user))
-        {
-            result.real_name = current_user_name(NameDisplay);
-        }
+        result.login = user;
+        result.real_name = current_user_name(NameDisplay);
     }
     return result;
+}
+
+UserInfo get_startup_user_info(std::string_view login)
+{
+    if (login.empty())
+    {
+        return {};
+    }
+
+    UserInfo info = get_user_info(login);
+    info.login = login;
+    if (info.real_name.empty())
+    {
+        info.real_name = "?Unknown";
+    }
+    return info;
 }

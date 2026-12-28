@@ -311,10 +311,10 @@ The variables:
       Explanation: you must have either $HOME or $LOGDIR.
 
  LOGNAME
-      Your login name, if USER is undefined.  May be interpolated
-      using "%L".
+      Your login name in lax mode, if USER is unset or empty.  May be
+      interpolated using "%L".
 
-      Default: value of getlogin().
+      Default: the OS account name (after USERNAME in lax mode on Windows).
 
  LOCALTIMEFMT
       The format used by strftime() to print the local time.  The Date

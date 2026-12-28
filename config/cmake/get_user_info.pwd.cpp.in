@@ -6,22 +6,18 @@
 #include <cerrno>
 #include <pwd.h>
 #include <string>
+#include <unistd.h>
 #include <vector>
 
-UserInfo get_user_info(std::string_view user)
+static UserInfo lookup_user(const char *name)
 {
-    if (user.empty() || user.find('\0') != std::string_view::npos)
-    {
-        return {};
-    }
-
-    const std::string name{user};
     std::vector<char> buffer(1024);
     for (;;)
     {
         passwd    entry{};
         passwd   *result{};
-        const int status = getpwnam_r(name.c_str(), &entry, buffer.data(), buffer.size(), &result);
+        const int status = name == nullptr ? getpwuid_r(getuid(), &entry, buffer.data(), buffer.size(), &result)
+                                           : getpwnam_r(name, &entry, buffer.data(), buffer.size(), &result);
         if (status == 0)
         {
             if (result == nullptr)
@@ -29,6 +25,10 @@ UserInfo get_user_info(std::string_view user)
                 return {};
             }
             UserInfo info;
+            if (result->pw_name != nullptr)
+            {
+                info.login = result->pw_name;
+            }
             if (result->pw_dir != nullptr)
             {
                 info.home = result->pw_dir;
@@ -46,4 +46,30 @@ UserInfo get_user_info(std::string_view user)
         }
         buffer.resize(buffer.size() * 2);
     }
+}
+
+std::string get_login_name()
+{
+    return lookup_user(nullptr).login;
+}
+
+UserInfo get_user_info(std::string_view user)
+{
+    if (user.empty() || user.find('\0') != std::string_view::npos)
+    {
+        return {};
+    }
+
+    const std::string name{user};
+    return lookup_user(name.c_str());
+}
+
+UserInfo get_startup_user_info(std::string_view login)
+{
+    UserInfo info = get_user_info(login);
+    if (!info.login.empty() && info.real_name.empty())
+    {
+        info.real_name = "PUT_YOUR_NAME_HERE";
+    }
+    return info;
 }

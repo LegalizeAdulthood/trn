@@ -227,7 +227,7 @@ protected:
         m_env.expect_no_envar("USER");
         m_env.expect_no_envar("LOGNAME");
 
-#ifdef USE_WINDOWS_ENVIRONMENT_NAMES
+#ifdef _WIN32
         m_env.expect_env("USERNAME", "casey");
 #endif
     }

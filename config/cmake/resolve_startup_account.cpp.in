@@ -1,0 +1,51 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/get_user_info.h>
+
+#include <initializer_list>
+
+void resolve_startup_account(bool lax, std::string &login, std::string &home,
+                             const std::function<EnvironmentLookup> &lookup)
+{
+    const char *home_value = lookup("HOME");
+    if (home_value == nullptr)
+    {
+        home_value = lookup("LOGDIR");
+    }
+    if (home_value != nullptr)
+    {
+        home = home_value;
+    }
+
+    if (lax && login.empty())
+    {
+        for (const char *name : {"USER", "LOGNAME", "@STARTUP_LOGIN_ENV@"})
+        {
+            const char *value = *name == '\0' ? nullptr : lookup(name);
+            if (value != nullptr && *value != '\0')
+            {
+                login = value;
+                break;
+            }
+        }
+    }
+    if (!lax || login.empty())
+    {
+        login = get_login_name();
+    }
+
+    constexpr char drive_env[] = "@STARTUP_HOME_DRIVE_ENV@";
+    if constexpr (drive_env[0] != '\0')
+    {
+        if (home.empty())
+        {
+            const char *drive = lookup(drive_env);
+            const char *path = lookup("@STARTUP_HOME_PATH_ENV@");
+            if (drive != nullptr && path != nullptr)
+            {
+                home = std::string{drive} + path;
+            }
+        }
+    }
+}

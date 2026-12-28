@@ -2245,10 +2245,10 @@ Default: none.
 .Sp
 Explanation: you must have either $HOME or $LOGDIR.
 .Ip LOGNAME 8
-Your login name, if USER is undefined.
+Your login name in lax mode, if USER is unset or empty.
 May be interpolated using \*(L"%L\*(R".
 .Sp
-Default: value of getlogin().
+Default: the OS account name (after USERNAME in lax mode on Windows).
 .Ip LOCALTIMEFMT 8
 The format used by strftime() to print the local time.
 The Date line is only displayed in local time if the group is threaded

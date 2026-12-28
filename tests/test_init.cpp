@@ -1,6 +1,7 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 #include <config/common.h>
+#include <config/get_user_info.h>
 #include <trn/init.h>
 #include <trn/util.h>
 #include <util/env-internal.h>
@@ -136,7 +137,32 @@ TEST_F(InitTest, loginNameFromLOGNAME)
     ASSERT_EQ(login_name, g_login_name);
 }
 
-#ifdef USE_WINDOWS_ENVIRONMENT_NAMES
+TEST_F(InitTest, emptyUserFallsBackToLogname)
+{
+    expect_env("USER", "");
+    expect_env("LOGNAME", TRN_TEST_LOGIN_NAME);
+    expect_no_envars(
+        {"DOTDIR", "HOME", HOMEDRIVE, HOMEPATH, "LOGDIR", "NETSPEED", "TMP", "TMPDIR", "TRNDIR", USERNAME});
+
+    env_init(true, m_succeeded_fn, m_failed_fn);
+
+    EXPECT_EQ(TRN_TEST_LOGIN_NAME, g_login_name);
+}
+
+TEST_F(InitTest, strictStartupReplacesLaxLoginWithOsAccount)
+{
+    const std::string prior_login = "trn-test-lax-login";
+    g_login_name = prior_login;
+    expect_no_envars(
+        {"DOTDIR", "HOME", HOMEDRIVE, HOMEPATH, "LOGDIR", "NETSPEED", "TMP", "TMPDIR", "TRNDIR", USERNAME});
+
+    env_init(false, m_succeeded_fn, m_failed_fn);
+
+    EXPECT_NE(prior_login, g_login_name);
+    EXPECT_FALSE(g_login_name.empty());
+}
+
+#ifdef _WIN32
 TEST_F(InitTest, loginNameFromUSERNAME)
 {
     const char *login_name{TRN_TEST_LOGIN_NAME};
@@ -160,6 +186,21 @@ TEST_F(InitTest, homeDirFromHOMEDRIVEandHOMEPATH)
     env_init(true);
 
     ASSERT_EQ(std::string{home_drive} + home_path, g_home_dir);
+}
+#else
+TEST_F(InitTest, homeDirFromOsAccount)
+{
+    const UserInfo account = get_user_info(get_login_name());
+    if (account.home.empty())
+    {
+        GTEST_SKIP() << "The OS account has no home directory";
+    }
+    expect_env("DOTDIR", TRN_TEST_TMP_DIR);
+    expect_no_envars({"HOME", "LOGDIR", "LOGNAME", "NETSPEED", "TMP", "TMPDIR", "TRNDIR", "USER"});
+
+    env_init(true);
+
+    EXPECT_EQ(account.home.string(), g_home_dir);
 }
 #endif
 

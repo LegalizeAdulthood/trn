@@ -16,7 +16,7 @@
 #include <optional>
 #include <string>
 
-#ifdef USE_WINDOWS_ENVIRONMENT_NAMES
+#ifdef _WIN32
 #define HOMEDRIVE "HOMEDRIVE"
 #define HOMEPATH "HOMEPATH"
 #define USERNAME "USERNAME"

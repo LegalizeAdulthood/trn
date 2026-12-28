@@ -24,9 +24,6 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
-#define SECURITY_WIN32
-#include <security.h>
-#pragma comment(lib, "Secur32")
 #include <winsock2.h>
 #endif
 
@@ -38,6 +35,8 @@
 #include <functional>
 #include <string>
 #include <string_view>
+#include <system_error>
+#include <utility>
 
 std::string g_home_dir;      // login directory
 std::string g_dot_dir;       // where . files go
@@ -51,7 +50,7 @@ std::string g_p_host_name;   // host name in a posting
 std::string g_local_host;    // local host name
 int         g_net_speed{20}; // how fast our net-connection is
 
-static std::function<char *(const char *name)> s_getenv_fn = std::getenv;
+static std::function<EnvironmentLookup> s_getenv_fn = std::getenv;
 
 static std::string get_environment_value(const char *name, std::string_view default_value = {})
 {
@@ -63,7 +62,7 @@ static void env_init2();
 static bool set_user_name();
 static bool set_p_host_name();
 
-void set_environment(std::function<char *(const char *)> getenv_fn)
+void set_environment(std::function<EnvironmentLookup> getenv_fn)
 {
     if (getenv_fn)
     {
@@ -79,16 +78,6 @@ bool env_init(bool lax, const std::function<bool()> &set_user_name_fn, const std
 {
     bool fully_successful = true;
 
-    const char *home_dir = s_getenv_fn("HOME");
-    if (home_dir == nullptr)
-    {
-        home_dir = s_getenv_fn("LOGDIR");
-    }
-    if (home_dir)
-    {
-        g_home_dir = home_dir;
-    }
-
     const char *val = s_getenv_fn("TMPDIR");
     if (val == nullptr)
     {
@@ -99,48 +88,8 @@ bool env_init(bool lax, const std::function<bool()> &set_user_name_fn, const std
         g_tmp_dir = val;
     }
 
-    // try to set g_login_name
-    if (lax)
-    {
-        const char *login_name = s_getenv_fn("USER");
-        if (!login_name)
-        {
-            login_name = s_getenv_fn("LOGNAME");
-        }
-        if (login_name && g_login_name.empty())
-        {
-            g_login_name  = login_name;
-        }
-    }
-#ifndef USE_WINDOWS_ENVIRONMENT_NAMES
-    if (!lax || g_login_name.empty())
-    {
-        if (const char *login = getlogin())
-        {
-            g_login_name = login;
-        }
-    }
-#endif
-#ifdef USE_WINDOWS_ENVIRONMENT_NAMES
-    if (g_login_name.empty())
-    {
-        if (const char *user_name = s_getenv_fn("USERNAME"))
-        {
-            g_login_name = user_name;
-        }
-    }
-    if (g_home_dir.empty())
-    {
-        const char *home_drive = s_getenv_fn("HOMEDRIVE");
-        const char *home_path = s_getenv_fn("HOMEPATH");
-        if (home_drive != nullptr && home_path != nullptr)
-        {
-            g_home_dir = std::string{home_drive} + home_path;
-        }
-    }
-#endif
+    resolve_startup_account(lax, g_login_name, g_home_dir, s_getenv_fn);
 
-    // Set g_real_name, and maybe set g_login_name and g_home_dir.
     if (!set_user_name_fn())
     {
         g_login_name.clear();
@@ -213,72 +162,29 @@ static void env_init2()
     g_rn_lib = file_exp(PRIVATE_LIB);
 }
 
-// Set g_login_name to the user's login name and g_real_name to the user's
-// real name.
-//
 static bool set_user_name()
 {
-#ifdef HAS_GETPWENT
-    passwd *pwd;
-
-    if (g_login_name.empty())
+    UserInfo info = get_startup_user_info(g_login_name);
+    if (info.login.empty())
     {
-        pwd = getpwuid(getuid());
-    }
-    else
-    {
-        pwd = getpwnam(g_login_name.c_str());
-    }
-    if (!pwd)
-    {
-        return 0;
-    }
-    if (g_login_name.empty())
-    {
-        g_login_name = pwd->pw_name;
+        return false;
     }
     if (g_home_dir.empty())
     {
-        g_home_dir = pwd->pw_dir;
-    }
-    endpwent();
-#endif
-
-#ifdef WIN32
-    if (g_login_name.empty())
-    {
-        DWORD size = 0;
-        if (!GetUserNameExA(NameSamCompatible, nullptr, &size) && GetLastError() == ERROR_MORE_DATA)
+        try
         {
-            std::string value(size, '\0');
-            if (GetUserNameExA(NameSamCompatible, value.data(), &size))
-            {
-                const std::string::size_type backslash = value.find_last_of('\\');
-                if (backslash != std::string::npos)
-                {
-                    value = value.substr(backslash + 1);
-                }
-                g_login_name = value.c_str();
-            }
+            g_home_dir = info.home.string();
+        }
+        catch (const std::system_error &)
+        {
+            // Leave the home directory unset so env_init2 can supply its default.
         }
     }
-#endif
 
-    env_init2(); // Make sure g_home_dir/g_dot_dir/etc. are set.
+    env_init2(); // Resolve the startup directories before opening the name file.
     if (std::ifstream input{file_exp(FULLNAMEFILE)}; !std::getline(input, g_real_name) || g_real_name.empty())
     {
-        g_real_name = get_user_info(g_login_name).real_name;
-    }
-
-#ifdef WIN32
-    if (g_real_name.empty())
-    {
-        g_real_name = "?Unknown";
-    }
-#endif
-    if (g_real_name.empty())
-    {
-        g_real_name = "PUT_YOUR_NAME_HERE";
+        g_real_name = std::move(info.real_name);
     }
     return true;
 }
