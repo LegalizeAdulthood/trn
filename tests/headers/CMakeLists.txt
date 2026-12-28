@@ -169,5 +169,6 @@ add_executable(trn-headers-test
     test_uudecode.cpp
 )
 target_link_libraries(trn-headers-test PUBLIC libtrn GTest::gtest_main)
+target_parallel_build(trn-headers-test)
 target_folder(trn-headers-test "Tests")
 gtest_discover_tests(trn-headers-test PROPERTIES LABELS trn-headers)

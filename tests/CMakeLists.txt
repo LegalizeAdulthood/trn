@@ -154,6 +154,7 @@ target_include_directories(trn-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/$<CONFI
 target_link_libraries(trn-test PUBLIC libtrn GTest::gmock_main GTest::gtest)
 target_link_libraries(trn-test PRIVATE OpenSSL::SSL)
 add_dependencies(trn-test pnews-test-tool)
+target_parallel_build(trn-test)
 target_folder(trn-test "Tests")
 gtest_discover_tests(trn-test PROPERTIES LABELS trn)
 

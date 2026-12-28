@@ -13,4 +13,5 @@ add_library(nntp
 target_include_directories(nntp PUBLIC include)
 target_include_directories(nntp PRIVATE ../libtrn/include)
 target_link_libraries(nntp PUBLIC boost::asio util PRIVATE fmt::fmt OpenSSL::SSL)
+target_parallel_build(nntp)
 target_folder(nntp "Libraries")

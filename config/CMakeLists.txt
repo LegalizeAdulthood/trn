@@ -46,6 +46,7 @@ target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE fmt::fmt ${
 if(GET_USER_INFO_LIBRARIES)
     target_link_libraries(config PRIVATE ${GET_USER_INFO_LIBRARIES})
 endif()
+target_parallel_build(config)
 target_folder(config "Libraries")
 source_group("CMake Templates" REGULAR_EXPRESSION "^.*\\.in$")
 source_group("CMake Scripts" REGULAR_EXPRESSION "^.*\\.cmake$")
