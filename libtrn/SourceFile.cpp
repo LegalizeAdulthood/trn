@@ -17,22 +17,11 @@
 
 #include <fmt/format.h>
 
-#ifdef I_UTIME
-#include <utime.h>
-#endif
-#ifdef I_SYS_UTIME
-#include <sys/utime.h>
-#endif
-#if !defined(I_UTIME) && !defined(I_SYS_UTIME)
-struct utimbuf
-{
-    std::time_t actime;
-    std::time_t modtime;
-};
-#endif
-
 #include <algorithm>
 #include <cctype>
+#include <chrono>
+#include <filesystem>
+#include <system_error>
 #include <utility>
 
 namespace fs = std::filesystem;
@@ -321,6 +310,25 @@ std::string_view SourceFile::append(std::string_view line, int key_len)
     return stored;
 }
 
+static fs::file_time_type time_t_to_file_time(std::time_t time)
+{
+    using namespace std::chrono;
+    const seconds system_seconds{time - system_clock::to_time_t(system_clock::time_point{})};
+
+    // The supported file clocks differ from system_clock by whole seconds.
+    // Bracket the sample so a delay crossing the rounding boundary is retried.
+    for (;;)
+    {
+        const system_clock::duration       before = system_clock::now().time_since_epoch();
+        const fs::file_time_type::duration file_now = fs::file_time_type::clock::now().time_since_epoch();
+        const seconds                      offset = round<seconds>(before - file_now);
+        if (offset == round<seconds>(system_clock::now().time_since_epoch() - file_now))
+        {
+            return fs::file_time_type{duration_cast<fs::file_time_type::duration>(system_seconds - offset)};
+        }
+    }
+}
+
 void SourceFile::end_append(const fs::path &filename)
 {
     if (m_fp && m_refetch_secs)
@@ -329,10 +337,8 @@ void SourceFile::end_append(const fs::path &filename)
 
         if (m_last_fetch && !filename.empty())
         {
-            struct utimbuf ut;
-            std::time(&ut.actime);
-            ut.modtime = m_last_fetch;
-            (void) utime(filename.string().c_str(), &ut);
+            std::error_code error;
+            fs::last_write_time(filename, time_t_to_file_time(m_last_fetch), error);
         }
     }
 }
