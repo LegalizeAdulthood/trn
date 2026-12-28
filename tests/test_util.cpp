@@ -4,7 +4,6 @@
 #include <trn/init.h>
 #include <trn/terminal.h>
 #include <trn/util.h>
-#include <util/env-internal.h>
 #include <util/env.h>
 #include <util/util2.h>
 
@@ -80,19 +79,6 @@ void SensitiveNeedleTest::SetUp()
     m_text = std::get<0>(GetParam());
     m_needle = std::get<1>(GetParam());
 }
-
-using BerkeleyNameCase = std::pair<std::string_view, std::string_view>;
-
-class BerkeleyNameTest : public testing::TestWithParam<BerkeleyNameCase>
-{
-protected:
-    void SetUp() override
-    {
-        m_gecos = GetParam().first;
-    }
-
-    std::string m_gecos;
-};
 
 TEST(ShellWaitStatusTest, decodesExitStatus)
 {
@@ -403,45 +389,36 @@ TEST_F(FileExpansionTest, expandsDotDirectory)
     EXPECT_EQ("C:/Users/tester/.trn/access", file_exp("%./access"));
 }
 
-TEST_P(BerkeleyNameTest, extractsTheFullName)
-{
-    const std::string result = passwd_full_name(m_gecos, "guest", PasswdNameFormat::BERKELEY);
-
-    EXPECT_EQ(GetParam().second, result);
-}
-
-INSTANTIATE_TEST_SUITE_P(DelimitersAndAmpersands, BerkeleyNameTest,
-                         testing::Values(BerkeleyNameCase{"Mister Guest User,Room 42", "Mister Guest User"},
-                                         BerkeleyNameCase{"Mister Guest User;Room 42", "Mister Guest User"},
-                                         BerkeleyNameCase{"& User", "Guest User"},
-                                         BerkeleyNameCase{R"(\& User)", "& User"}));
-
-TEST(PasswdFullNameTest, usgKeepsNameBetweenHyphenAndParen)
-{
-    EXPECT_EQ("Mister Guest User", passwd_full_name("000-Mister Guest User(000)", "guest", PasswdNameFormat::USG));
-}
-
-#ifndef PASS_NAMES
 TEST_F(EnvInitTest, readsRealNameFromFullnameFile)
 {
-    const std::string home = m_home.generic_string();
-    const std::string tmp = m_tmp.generic_string();
-    const std::string trn = m_trn.generic_string();
-    g_dot_dir = home;
-    std::ofstream{file_exp(FULLNAMEFILE)} << "Casey Writer\n";
+    g_dot_dir = m_home.generic_string();
+    std::ofstream{file_exp(FULLNAMEFILE)} << "Casey Writer\nIgnored second line\n";
     g_dot_dir.clear();
-    m_env.expect_env("HOME", home.c_str());
-    m_env.expect_env("TMPDIR", tmp.c_str());
-    expect_login_environment();
-    m_env.expect_env("DOTDIR", home.c_str());
-    m_env.expect_env("TRNDIR", trn.c_str());
-    m_env.expect_env("NETSPEED", "5");
+    expect_basic_environment("5");
 
     (void) env_init(true);
 
     EXPECT_EQ("Casey Writer", g_real_name);
 }
-#endif
+
+TEST_F(EnvInitTest, usesAccountNameWhenFullnameOverrideIsRemoved)
+{
+    expect_basic_environment("5");
+    (void) env_init(true);
+    const std::string account_name = g_real_name;
+    const std::string override_path = file_exp(FULLNAMEFILE);
+    const std::string override_name = account_name + " (posting name)";
+    std::ofstream{override_path} << override_name << '\n';
+    expect_basic_environment("5");
+    (void) env_init(true);
+    ASSERT_EQ(override_name, g_real_name);
+    ASSERT_TRUE(fs::remove(override_path));
+
+    expect_basic_environment("5");
+    (void) env_init(true);
+
+    EXPECT_EQ(account_name, g_real_name);
+}
 
 TEST_F(EnvInitTest, usesConfiguredPostingHostNameDefault)
 {

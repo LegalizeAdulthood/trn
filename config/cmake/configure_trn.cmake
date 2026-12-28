@@ -65,125 +65,6 @@ function(validate_unsubscribed_char value)
     endif()
 endfunction()
 
-function(validate_name_type value)
-    if(NOT "${value}" MATCHES "^(bsd|usg|other)$")
-        message(FATAL_ERROR "Option NAME_TYPE ('${value}') must be bsd, usg, or other.")
-    endif()
-endfunction()
-
-function(configure_name_parsing_policy name_type)
-    validate_name_type("${name_type}")
-    unset(PASS_NAMES CACHE)
-    unset(BERKELEY_NAMES CACHE)
-    if("${name_type}" STREQUAL "bsd")
-        set(PASS_NAMES ON PARENT_SCOPE)
-        set(BERKELEY_NAMES ON PARENT_SCOPE)
-    elseif("${name_type}" STREQUAL "usg")
-        set(PASS_NAMES ON PARENT_SCOPE)
-        set(BERKELEY_NAMES OFF PARENT_SCOPE)
-    else()
-        set(PASS_NAMES OFF PARENT_SCOPE)
-        set(BERKELEY_NAMES OFF PARENT_SCOPE)
-    endif()
-endfunction()
-
-function(configure_name_parsing_default has_getpwent probed_name_type)
-    if(NOT has_getpwent)
-        set(DEFAULT_NAME_TYPE "other" PARENT_SCOPE)
-    elseif("${probed_name_type}" MATCHES "^(bsd|usg|other)$")
-        set(DEFAULT_NAME_TYPE "${probed_name_type}" PARENT_SCOPE)
-    else()
-        set(DEFAULT_NAME_TYPE "other" PARENT_SCOPE)
-    endif()
-endfunction()
-
-function(probe_name_type_default has_getpwent)
-    if(NOT has_getpwent OR CMAKE_CROSSCOMPILING)
-        set(PROBED_NAME_TYPE "other" PARENT_SCOPE)
-        return()
-    endif()
-
-    set(probe_dir "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/name_type_probe")
-    set(probe_source "${probe_dir}/name_type_probe.c")
-    file(MAKE_DIRECTORY "${probe_dir}")
-    file(WRITE "${probe_source}" [=[
-#include <pwd.h>
-#include <stdio.h>
-#include <string.h>
-
-static int has_name_text(const char *gecos)
-{
-    if (gecos == 0)
-    {
-        return 0;
-    }
-    for (; *gecos != '\0'; ++gecos)
-    {
-        if (*gecos != ' ' && *gecos != '\t' && *gecos != ','
-            && *gecos != ':' && *gecos != ';')
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int looks_usg(const char *gecos)
-{
-    const char *hyphen = strchr(gecos, '-');
-    const char *paren = strchr(gecos, '(');
-
-    return hyphen != 0 && paren != 0 && hyphen < paren;
-}
-
-int main(void)
-{
-    struct passwd *pwd;
-
-    while ((pwd = getpwent()) != 0)
-    {
-        if (!has_name_text(pwd->pw_gecos))
-        {
-            continue;
-        }
-        if (looks_usg(pwd->pw_gecos))
-        {
-            puts("usg");
-        }
-        else
-        {
-            puts("bsd");
-        }
-        endpwent();
-        return 0;
-    }
-    endpwent();
-    puts("other");
-    return 0;
-}
-]=])
-    try_run(NAME_TYPE_PROBE_RUN_RESULT NAME_TYPE_PROBE_COMPILE_RESULT
-        "${probe_dir}"
-        "${probe_source}"
-        RUN_OUTPUT_VARIABLE NAME_TYPE_PROBE_OUTPUT)
-    if(NAME_TYPE_PROBE_COMPILE_RESULT AND NAME_TYPE_PROBE_RUN_RESULT EQUAL 0)
-        string(STRIP "${NAME_TYPE_PROBE_OUTPUT}" PROBED_NAME_TYPE)
-    else()
-        set(PROBED_NAME_TYPE "other")
-    endif()
-    configure_name_parsing_default("${has_getpwent}" "${PROBED_NAME_TYPE}")
-    set(PROBED_NAME_TYPE "${DEFAULT_NAME_TYPE}" PARENT_SCOPE)
-endfunction()
-
-function(validate_name_parsing_support name_type has_getpwent)
-    configure_name_parsing_policy("${name_type}")
-    if(PASS_NAMES AND NOT has_getpwent)
-        message(FATAL_ERROR "NAME_TYPE=${name_type} requires getpwent support.")
-    endif()
-    set(PASS_NAMES "${PASS_NAMES}" PARENT_SCOPE)
-    set(BERKELEY_NAMES "${BERKELEY_NAMES}" PARENT_SCOPE)
-endfunction()
-
 function(validate_distribution_code name value)
     if("${value}" STREQUAL "")
         message(FATAL_ERROR
@@ -456,10 +337,10 @@ function(configure_trn)
         if(NOT HAS_LM_H)
             message(FATAL_ERROR "Windows account lookup requires <lm.h>.")
         endif()
-        set(GET_USER_HOME_FLAVOR lm)
-        set(GET_USER_HOME_LIBRARY netapi32 PARENT_SCOPE)
+        set(GET_USER_INFO_FLAVOR lm)
+        set(GET_USER_INFO_LIBRARIES netapi32 secur32 PARENT_SCOPE)
     elseif(HAS_GETPWNAM_R)
-        set(GET_USER_HOME_FLAVOR pwd)
+        set(GET_USER_INFO_FLAVOR pwd)
     else()
         message(FATAL_ERROR "Account lookup requires getpwnam_r() from <pwd.h>.")
     endif()
@@ -534,7 +415,7 @@ int main()
     set(DEFAULT_FULLNAMEFILE "%./.fullname")
     set(DEFAULT_FULLNAMEFILE "${DEFAULT_FULLNAMEFILE}" PARENT_SCOPE)
     set(FULLNAMEFILE "${DEFAULT_FULLNAMEFILE}" CACHE STRING
-        "The file used for full-name lookup when PASS_NAMES is disabled.")
+        "The file containing the user's full-name override.")
     set(DEFAULT_TRNDIR "%./.trn")
     set(DEFAULT_TRNDIR "${DEFAULT_TRNDIR}" PARENT_SCOPE)
     set(TRNDIR "${DEFAULT_TRNDIR}" CACHE STRING "The user's trn initialization directory (~ and % expansion OK).")
@@ -875,12 +756,6 @@ int main()
     set(DEFAULT_REPLYTO_POSTER_CHECKING "${DEFAULT_REPLYTO_POSTER_CHECKING}" PARENT_SCOPE)
     option(REPLYTO_POSTER_CHECKING
         "If ON, makes -p also check Reply-To (slow)" ${DEFAULT_REPLYTO_POSTER_CHECKING})
-    probe_name_type_default("${HAS_GETPWENT}")
-    configure_name_parsing_default("${HAS_GETPWENT}" "${PROBED_NAME_TYPE}")
-    set(DEFAULT_NAME_TYPE "${DEFAULT_NAME_TYPE}" PARENT_SCOPE)
-    set_config_cache_default(NAME_TYPE "${DEFAULT_NAME_TYPE}" STRING
-        "The way full names are stored in the password file (bsd, usg or other).")
-    validate_name_parsing_support("${NAME_TYPE}" "${HAS_GETPWENT}")
     set(DEFAULT_LOCAL_DIST "none")
     set(DEFAULT_ORGANIZATION_DIST "none")
     set(DEFAULT_CITY_DIST "none")
@@ -972,8 +847,8 @@ int main()
     set(STRING_CASE_COMPARE_SOURCES ${STRING_CASE_COMPARE_SOURCES_${STRING_CASE_COMPARE_FLAVOR}} PARENT_SCOPE)
     configure_flavor_header("env" "${ENV_FLAVOR}")
     configure_flavor_header("fdio" "${FDIO_FLAVOR}")
-    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/get_user_home.${GET_USER_HOME_FLAVOR}.cpp.in"
-        get_user_home.cpp COPYONLY)
+    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/get_user_info.${GET_USER_INFO_FLAVOR}.cpp.in"
+        get_user_info.cpp COPYONLY)
     configure_flavor_header("pipe_io" "${PIPE_IO_FLAVOR}")
     configure_flavor_header("string_case_compare" "${STRING_CASE_COMPARE_FLAVOR}")
 endfunction()

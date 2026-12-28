@@ -56,7 +56,6 @@ orgname="@POSTING_ORG_NAME@"
 # what pager you use--if you have kernal paging use cat
 pager="${PAGER-@PAGER@}"
 # how you derive full names, bsd, usg, or other
-nametype="@NAME_TYPE@"
 # default editor
 defeditor="@DEFAULT_EDITOR@"
 

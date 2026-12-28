@@ -143,21 +143,8 @@
  */
 #define MBOX_CHAR '@MBOX_CHAR@'
 
-/* PASS_NAMES:
- *      This symbol, if defined, indicates that full names are stored in
- *      the /etc/passwd file.
- */
-/* BERKELEY_NAMES:
- *      This symbol, if defined, indicates that full names are stored in
- *      the /etc/passwd file in Berkeley format (name first thing, everything
- *      up to first comma, with & replaced by capitalized login id, yuck).
- */
-#cmakedefine PASS_NAMES // (undef to take name from FULLNAMEFILE)
-#cmakedefine BERKELEY_NAMES // (that is, ":name,stuff:")
-
 /* FULLNAMEFILE:
- *      This symbol contains the full-name file used when PASS_NAMES is
- *      disabled.
+ *      A nonempty first line in this file overrides the account's full name.
  */
 #define FULLNAMEFILE "@FULLNAMEFILE@"
 

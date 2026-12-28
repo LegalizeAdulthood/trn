@@ -1,0 +1,100 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/get_user_info.h>
+
+#include <config/string_case_compare.h>
+
+// clang-format off
+#include <windows.h>
+#include <lm.h>
+#define SECURITY_WIN32
+#include <security.h>
+// clang-format on
+
+#include <cstddef>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <system_error>
+
+static std::string narrow_real_name(const wchar_t *name)
+{
+    if (name == nullptr)
+    {
+        return {};
+    }
+
+    const int size = WideCharToMultiByte(CP_ACP, 0, name, -1, nullptr, 0, nullptr, nullptr);
+    if (size <= 1)
+    {
+        return {};
+    }
+
+    std::string result(static_cast<std::size_t>(size), '\0');
+    if (WideCharToMultiByte(CP_ACP, 0, name, -1, result.data(), size, nullptr, nullptr) != size)
+    {
+        return {};
+    }
+    result.pop_back();
+    return result;
+}
+
+static std::string current_user_name(EXTENDED_NAME_FORMAT format)
+{
+    ULONG size{};
+    if (GetUserNameExA(format, nullptr, &size) || GetLastError() != ERROR_MORE_DATA || size == 0)
+    {
+        return {};
+    }
+    std::string name(size, '\0');
+    if (!GetUserNameExA(format, name.data(), &size))
+    {
+        return {};
+    }
+    name.resize(size);
+    return name;
+}
+
+UserInfo get_user_info(std::string_view user)
+{
+    if (user.empty() || user.find('\0') != std::string_view::npos)
+    {
+        return {};
+    }
+
+    UserInfo result;
+    try
+    {
+        const std::filesystem::path name{user};
+        BYTE                       *raw{};
+        const NET_API_STATUS        status = NetUserGetInfo(nullptr, name.c_str(), 2, &raw);
+        const std::unique_ptr<BYTE, decltype(&NetApiBufferFree)> buffer{raw, NetApiBufferFree};
+        if (status == NERR_Success && buffer)
+        {
+            const auto *info = reinterpret_cast<const USER_INFO_2 *>(buffer.get());
+            if (info->usri2_home_dir != nullptr)
+            {
+                result.home = info->usri2_home_dir;
+            }
+            result.real_name = narrow_real_name(info->usri2_full_name);
+        }
+    }
+    catch (const std::system_error &)
+    {
+        return {};
+    }
+
+    if (result.real_name.empty())
+    {
+        const std::string      login = current_user_name(NameSamCompatible);
+        const std::size_t      domain_end = login.find_last_of('\\');
+        const std::string_view account =
+            std::string_view{login}.substr(domain_end == std::string::npos ? 0 : domain_end + 1);
+        if (string_case_equal(account, user))
+        {
+            result.real_name = current_user_name(NameDisplay);
+        }
+    }
+    return result;
+}

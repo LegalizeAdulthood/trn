@@ -1,14 +1,14 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <config/get_user_home.h>
+#include <config/get_user_info.h>
 
 #include <cerrno>
 #include <pwd.h>
 #include <string>
 #include <vector>
 
-std::filesystem::path get_user_home(std::string_view user)
+UserInfo get_user_info(std::string_view user)
 {
     if (user.empty() || user.find('\0') != std::string_view::npos)
     {
@@ -24,7 +24,21 @@ std::filesystem::path get_user_home(std::string_view user)
         const int status = getpwnam_r(name.c_str(), &entry, buffer.data(), buffer.size(), &result);
         if (status == 0)
         {
-            return result && result->pw_dir ? std::filesystem::path{result->pw_dir} : std::filesystem::path{};
+            if (result == nullptr)
+            {
+                return {};
+            }
+            UserInfo info;
+            if (result->pw_dir != nullptr)
+            {
+                info.home = result->pw_dir;
+            }
+            if (result->pw_gecos != nullptr)
+            {
+                const std::string_view gecos{result->pw_gecos};
+                info.real_name = gecos.substr(0, gecos.find(','));
+            }
+            return info;
         }
         if (status != ERANGE || buffer.size() > buffer.max_size() / 2)
         {

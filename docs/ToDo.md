@@ -27,8 +27,4 @@
   MAIL_POSTER, FORWARD_POSTER, BIN_DIR, PAGER, SHELL_START,
   DIFF_PROGRAM, ED_PROGRAM, ISPELL_PROGRAM, ISPELL_OPTIONS, and
   SPELL_PROGRAM
-* Review default settings of Unix name and time policies on Windows:
-  PASS_NAMES, BERKELEY_NAMES, NAME_TYPE, and LOCALTIME_FMT
-* Review name lookup defaults on modern Linux, BSD, and Windows,
-  including PASS_NAMES, BERKELEY_NAMES, NAME_TYPE, and matching generated
-  posting helper behavior
+* Review the default setting of LOCALTIME_FMT on Windows

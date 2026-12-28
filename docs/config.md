@@ -77,8 +77,7 @@ These generated or fallback macros configure trn behavior, paths, scripts,
 or message templates. They are runtime policy, not platform discovery:
 
 - Identity and account policy: `HAS_NEWS_ADMIN`, `NEWS_ADMIN`,
-  `ORG_NAME`, `POSTING_HOSTNAME`, `IGNORE_ORG`, `PASS_NAMES`,
-  `BERKELEY_NAMES`, `FULLNAMEFILE`, and `ROOT_UID`.
+  `ORG_NAME`, `POSTING_HOSTNAME`, `IGNORE_ORG`, and `ROOT_UID`.
 - Install and tool defaults: `INSTALL_PREFIX`, `DEFAULT_EDITOR`,
   `PREF_SHELL`, `SH`, `BIN_DIR`, and `PAGER`.
 - News-source defaults derived from probes or overrides: `SERVER_NAME`,
@@ -110,9 +109,9 @@ script/data policy that is not platform configuration:
 
 - Script shell and tools: `SHELL_START`, `DIFF_PROGRAM`, `ED_PROGRAM`,
   `ISPELL_PROGRAM`, `ISPELL_OPTIONS`, and `SPELL_PROGRAM`.
-- Posting script data: `NAME_TYPE`, `LOCAL_DIST`, `ORGANIZATION_DIST`,
-  `CITY_DIST`, `STATE_DIST`, `MULTISTATE_DIST`, `COUNTRY_DIST`,
-  `CONTINENT_DIST`, and `POSTING_ORG_NAME`.
+- Posting script data: `LOCAL_DIST`, `ORGANIZATION_DIST`, `CITY_DIST`,
+  `STATE_DIST`, `MULTISTATE_DIST`, `COUNTRY_DIST`, `CONTINENT_DIST`, and
+  `POSTING_ORG_NAME`.
 
 ### Globals And Utilities
 

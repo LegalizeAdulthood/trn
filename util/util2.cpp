@@ -6,7 +6,7 @@
 #include <util/util2.h>
 
 #include <config/common.h>
-#include <config/get_user_home.h>
+#include <config/get_user_info.h>
 #include <config/string_case_compare.h>
 #include <tool/util3.h>
 #include <trn/util.h>
@@ -51,7 +51,7 @@ std::string file_exp(std::string_view text)
                              [](char ch) { return !std::isalnum(static_cast<unsigned char>(ch)); });
             const std::size_t      name_length = static_cast<std::size_t>(suffix - tilde_text.begin());
             const std::string_view login_name = tilde_text.substr(0, name_length);
-            const fs::path         home = get_user_home(login_name);
+            const fs::path         home = get_user_info(login_name).home;
             if (home.empty())
             {
                 fmt::print("{} is an unknown user. Using default.\n", login_name);

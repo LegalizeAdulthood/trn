@@ -388,7 +388,8 @@ The variables:
  NAME
       Your full name.  May be interpolated using "%N".
 
-      Default: name from /etc/passwd, or ~/.fullname.
+      Default: the first line of .fullname in the dot directory if it is
+      nonempty, or the account's full name.
 
  NEWSHEADER (%)
       The format of the header file for follow-ups.  See also NEWSPOSTER.

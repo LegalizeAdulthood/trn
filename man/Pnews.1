@@ -179,7 +179,8 @@ Default: value of \*(L"whoami\*(R".
 .IP NAME 8
 Your full name.
 .Sp
-Default: name from /etc/passwd, or ~/.fullname.
+When NAME is unset or empty, the bundled inews uses the first line of
+.fullname in the dot directory if it is nonempty, or the account's full name.
 .IP NEWSORG 8
 Either the name of your organization, or the name of a file containing the
 name of your organization. (For use at organizations where the ORGANIZATION

@@ -241,85 +241,6 @@ set_tests_properties(
 
 set(pnews_distribution_validation_script
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/test_pnews_distribution_validation.cmake")
-set(name_parsing_policy_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/test_name_parsing_policy.cmake")
-set(name_parsing_default_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/test_name_parsing_default.cmake")
-add_test(NAME ConfigCMakeTest.nameTypeAcceptsBsd
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=bsd"
-        -P "${pnews_distribution_validation_script}")
-add_test(NAME ConfigCMakeTest.nameTypeAcceptsUsg
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=usg"
-        -P "${pnews_distribution_validation_script}")
-add_test(NAME ConfigCMakeTest.nameTypeAcceptsOther
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=other"
-        -P "${pnews_distribution_validation_script}")
-add_test(NAME ConfigCMakeTest.nameTypeRejectsUnknown
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=unknown"
-        "-DTRN_TEST_EXPECT_FAILURE=ON"
-        -P "${pnews_distribution_validation_script}")
-add_test(NAME ConfigCMakeTest.nameTypeBsdDerivesPassNames
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=bsd"
-        "-DTRN_TEST_EXPECT_PASS_NAMES=ON"
-        "-DTRN_TEST_EXPECT_BERKELEY_NAMES=ON"
-        -P "${name_parsing_policy_script}")
-add_test(NAME ConfigCMakeTest.nameTypeUsgDerivesPassNames
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=usg"
-        "-DTRN_TEST_EXPECT_PASS_NAMES=ON"
-        "-DTRN_TEST_EXPECT_BERKELEY_NAMES=OFF"
-        -P "${name_parsing_policy_script}")
-add_test(NAME ConfigCMakeTest.nameTypeOtherDerivesFullnameFile
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=other"
-        "-DTRN_TEST_EXPECT_PASS_NAMES=OFF"
-        "-DTRN_TEST_EXPECT_BERKELEY_NAMES=OFF"
-        -P "${name_parsing_policy_script}")
-add_test(NAME ConfigCMakeTest.nameTypeDefaultUsesBsdProbe
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_HAS_GETPWENT=ON"
-        "-DTRN_TEST_PROBED_NAME_TYPE=bsd"
-        "-DTRN_TEST_EXPECT_NAME_TYPE=bsd"
-        -P "${name_parsing_default_script}")
-add_test(NAME ConfigCMakeTest.nameTypeDefaultUsesUsgProbe
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_HAS_GETPWENT=ON"
-        "-DTRN_TEST_PROBED_NAME_TYPE=usg"
-        "-DTRN_TEST_EXPECT_NAME_TYPE=usg"
-        -P "${name_parsing_default_script}")
-add_test(NAME ConfigCMakeTest.nameTypeDefaultUsesOtherProbe
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_HAS_GETPWENT=ON"
-        "-DTRN_TEST_PROBED_NAME_TYPE=other"
-        "-DTRN_TEST_EXPECT_NAME_TYPE=other"
-        -P "${name_parsing_default_script}")
-add_test(NAME ConfigCMakeTest.nameTypeDefaultUsesOtherWithoutGetpwent
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_HAS_GETPWENT=OFF"
-        "-DTRN_TEST_PROBED_NAME_TYPE=bsd"
-        "-DTRN_TEST_EXPECT_NAME_TYPE=other"
-        -P "${name_parsing_default_script}")
-add_test(NAME ConfigCMakeTest.nameTypeRejectsBsdWithoutGetpwent
-    COMMAND "${CMAKE_COMMAND}"
-        "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
-        "-DTRN_TEST_NAME_TYPE=bsd"
-        "-DTRN_TEST_HAS_GETPWENT=OFF"
-        "-DTRN_TEST_EXPECT_FAILURE=ON"
-        -P "${name_parsing_default_script}")
 add_test(NAME ConfigCMakeTest.pnewsDistributionCodeAcceptsNone
     COMMAND "${CMAKE_COMMAND}"
         "-DTRN_CONFIGURE_TRN_CMAKE:FILEPATH=${posting_host_match_segments_configure_script}"
@@ -334,18 +255,6 @@ add_test(NAME ConfigCMakeTest.pnewsDistributionCodeRejectsEmpty
         "-DTRN_TEST_EXPECT_FAILURE=ON"
         -P "${pnews_distribution_validation_script}")
 set_tests_properties(
-    ConfigCMakeTest.nameTypeAcceptsBsd
-    ConfigCMakeTest.nameTypeAcceptsUsg
-    ConfigCMakeTest.nameTypeAcceptsOther
-    ConfigCMakeTest.nameTypeRejectsUnknown
-    ConfigCMakeTest.nameTypeBsdDerivesPassNames
-    ConfigCMakeTest.nameTypeUsgDerivesPassNames
-    ConfigCMakeTest.nameTypeOtherDerivesFullnameFile
-    ConfigCMakeTest.nameTypeDefaultUsesBsdProbe
-    ConfigCMakeTest.nameTypeDefaultUsesUsgProbe
-    ConfigCMakeTest.nameTypeDefaultUsesOtherProbe
-    ConfigCMakeTest.nameTypeDefaultUsesOtherWithoutGetpwent
-    ConfigCMakeTest.nameTypeRejectsBsdWithoutGetpwent
     ConfigCMakeTest.pnewsDistributionCodeAcceptsNone
     ConfigCMakeTest.pnewsDistributionCodeRejectsEmpty
     PROPERTIES LABELS trn)

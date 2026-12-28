@@ -150,31 +150,6 @@ done
 
 # now build a file with a header for them to edit
 
-set X ${USER-${LOGNAME-`who am i`}}
-shift
-logname=$1
-case $logname in
-*!*) logname=`expr "$logname" : '!\(.*\)$'` ;;
-esac
-case ${NAME-$nametype} in
-bsd)
-    fullname=`sed </etc/passwd -e "/^$logname:/{s/^[^:]*:[^:]*:[^:]*:[^:]*:\([^,:;]*\).*"'$'"/\1/" -e "q" -e "}" -e "d"`
-    case $fullname in
-    *'&'*) : GACK
-	lname=`echo $logname | tr 'a-z' 'A-Z'`
-	lname=`echo $lname $logname | sed 's/^\(.\)[^ ]* ./\1/'`
-	fullname=`echo "$fullname" | sed "s/&/${lname}/"`
-	;;
-    esac
-    ;;
-usg)
-    fullname=`sed </etc/passwd -e "/^$logname:/{s/^[^:]*:[^:]*:[^:]*:[^:]*:\([^(:]*\).*"'$'"/\1/" -e "s/^.*-//" -e "q" -e "}" -e "d"`
-    ;;
-*)
-    fullname=${NAME-`cat $dotdir/.fullname`}
-    ;;
-esac
-
 case $orgname in
 /*) orgname=`cat $orgname` ;;
 esac

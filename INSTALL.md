@@ -125,8 +125,8 @@ Untested: `EXTRA_INEWS`.
 
 ### Account And Site Identity
 
-- `NAME_TYPE`: passwd GECOS policy.  If unset, CMake probes the default.
-- `FULLNAMEFILE`: fallback full-name lookup.
+- `FULLNAMEFILE`: full-name override, defaulting to `.fullname` in the
+  dot directory. A nonempty first line overrides the account's full name.
 - `ROOT_UID`: uid treated as root by POSIX permission checks.
 - `ORG_NAME`, `IGNORE_ORG`, and `POSTING_HOSTNAME`: organization and
   posting-host defaults.
@@ -136,18 +136,7 @@ Untested: `EXTRA_INEWS`.
   distribution codes.
 - `PIPE_HOST_CMD`: optional command used to derive the host name.
 
-Coverage: `ConfigCMakeTest.nameTypeAcceptsBsd`,
-`ConfigCMakeTest.nameTypeAcceptsUsg`,
-`ConfigCMakeTest.nameTypeAcceptsOther`,
-`ConfigCMakeTest.nameTypeRejectsUnknown`,
-`ConfigCMakeTest.nameTypeBsdDerivesPassNames`,
-`ConfigCMakeTest.nameTypeUsgDerivesPassNames`,
-`ConfigCMakeTest.nameTypeOtherDerivesFullnameFile`,
-`ConfigCMakeTest.nameTypeDefaultUsesBsdProbe`,
-`ConfigCMakeTest.nameTypeDefaultUsesUsgProbe`,
-`ConfigCMakeTest.nameTypeDefaultUsesOtherProbe`,
-`ConfigCMakeTest.nameTypeDefaultUsesOtherWithoutGetpwent`,
-`ConfigCMakeTest.nameTypeRejectsBsdWithoutGetpwent`,
+Coverage: `EnvInitTest.readsRealNameFromFullnameFile`,
 `ConfigCMakeTest.postingHostMatchSegmentsAcceptsZero`,
 `ConfigCMakeTest.postingHostMatchSegmentsAcceptsLargeCount`,
 `ConfigCMakeTest.postingHostMatchSegmentsRejectsText`,

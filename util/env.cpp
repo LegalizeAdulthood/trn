@@ -6,6 +6,7 @@
 #include <util/env-internal.h>
 
 #include <config/common.h>
+#include <config/get_user_info.h>
 #include <config/pipe_io.h>
 #include <trn/init.h>
 #include <trn/util.h>
@@ -31,7 +32,6 @@
 
 #include <algorithm>
 #include <charconv>
-#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -213,67 +213,11 @@ static void env_init2()
     g_rn_lib = file_exp(PRIVATE_LIB);
 }
 
-std::string passwd_full_name(std::string_view gecos, std::string_view login_name, PasswdNameFormat format)
-{
-    if (format == PasswdNameFormat::BERKELEY)
-    {
-#ifdef BERKJUNK
-        while (!gecos.empty() && !std::isalnum(static_cast<unsigned char>(gecos.front())) && gecos.front() != '&')
-        {
-            gecos.remove_prefix(1);
-        }
-#endif
-        const std::string_view::size_type delimiter = gecos.find_first_of(",;");
-        if (delimiter != std::string_view::npos)
-        {
-            gecos = gecos.substr(0, delimiter);
-        }
-
-        std::string                 result;
-        std::string_view::size_type index = 0;
-        while (index < gecos.size())
-        {
-            if (gecos[index] == '\\' && index + 1 < gecos.size() && gecos[index + 1] == '&')
-            {
-                index++;
-            }
-            else if (gecos[index] == '&')
-            {
-                break;
-            }
-            result += gecos[index++];
-        }
-        if (index < gecos.size() && gecos[index] == '&')
-        {
-            const std::size_t login_pos = result.size();
-            result += login_name;
-            result.append(gecos.substr(index + 1));
-            if (login_pos < result.size() && std::islower(static_cast<unsigned char>(result[login_pos])))
-            {
-                result[login_pos] = static_cast<char>(std::toupper(static_cast<unsigned char>(result[login_pos])));
-            }
-        }
-        return result;
-    }
-
-    if (const std::string_view::size_type paren = gecos.find('('); paren != std::string_view::npos)
-    {
-        gecos = gecos.substr(0, paren);
-    }
-    if (const std::string_view::size_type hyphen = gecos.find('-'); hyphen != std::string_view::npos)
-    {
-        gecos.remove_prefix(hyphen + 1);
-    }
-    return std::string{gecos};
-}
-
 // Set g_login_name to the user's login name and g_real_name to the user's
 // real name.
 //
 static bool set_user_name()
 {
-    const char *s{};
-
 #ifdef HAS_GETPWENT
     passwd *pwd;
 
@@ -297,25 +241,9 @@ static bool set_user_name()
     {
         g_home_dir = pwd->pw_dir;
     }
-    s = pwd->pw_gecos;
+    endpwent();
 #endif
-#ifdef PASS_NAMES
-#ifdef BERKELEY_NAMES
-    constexpr PasswdNameFormat format = PasswdNameFormat::BERKELEY;
-#else
-    constexpr PasswdNameFormat format = PasswdNameFormat::USG;
-#endif
-    g_real_name = passwd_full_name(s == nullptr ? std::string_view{} : std::string_view{s}, g_login_name, format);
-#endif
-#ifndef PASS_NAMES
-    {
-        env_init2(); // Make sure g_home_dir/g_dot_dir/etc. are set.
-        std::ifstream input{file_exp(FULLNAMEFILE)};
-        if (input)
-        {
-            std::getline(input, g_real_name);
-        }
-    }
+
 #ifdef WIN32
     if (g_login_name.empty())
     {
@@ -334,29 +262,19 @@ static bool set_user_name()
             }
         }
     }
-    if (g_real_name.empty())
+#endif
+
+    env_init2(); // Make sure g_home_dir/g_dot_dir/etc. are set.
+    if (std::ifstream input{file_exp(FULLNAMEFILE)}; !std::getline(input, g_real_name) || g_real_name.empty())
     {
-        DWORD size = 0;
-        if (!GetUserNameExA(NameDisplay, nullptr, &size))
-        {
-            if (GetLastError() == ERROR_MORE_DATA)
-            {
-                std::string buffer(size, '\0');
-                if (GetUserNameExA(NameDisplay, buffer.data(), &size))
-                {
-                    g_real_name = buffer.c_str();
-                }
-            }
-        }
+        g_real_name = get_user_info(g_login_name).real_name;
     }
+
+#ifdef WIN32
     if (g_real_name.empty())
     {
         g_real_name = "?Unknown";
     }
-#endif
-#endif // !PASS_NAMES
-#ifdef HAS_GETPWENT
-    endpwent();
 #endif
     if (g_real_name.empty())
     {
