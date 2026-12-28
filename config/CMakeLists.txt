@@ -7,6 +7,7 @@ configure_trn()
 add_library(config
     common.cpp include/config/common.h
     include/config/config2.h
+    include/config/get_user_home.h
     include/config/msdos.h
     include/config/path_list.h
     include/config/typedef.h
@@ -17,6 +18,8 @@ add_library(config
     cmake/env.setenv.h.in
     cmake/fdio.fcntl.h.in
     cmake/fdio.io.h.in
+    cmake/get_user_home.lm.cpp.in
+    cmake/get_user_home.pwd.cpp.in
     cmake/pipe_io.standard.h.in
     cmake/pipe_io.underscore.h.in
     cmake/string_case_compare.strings.h.in
@@ -24,6 +27,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/env.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/fdio.h"
+    "${CMAKE_CURRENT_BINARY_DIR}/get_user_home.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/pipe_io.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/string_case_compare.h" ${STRING_CASE_COMPARE_SOURCES}
@@ -34,6 +38,9 @@ endif()
 target_include_directories(config PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/include" include)
 target_compile_definitions(config PUBLIC STRONG_HAS_FMT_FORMAT=0)
 target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE fmt::fmt)
+if(GET_USER_HOME_LIBRARY)
+    target_link_libraries(config PRIVATE ${GET_USER_HOME_LIBRARY})
+endif()
 target_folder(config "Libraries")
 source_group("CMake Templates" REGULAR_EXPRESSION "^.*\\.in$")
 source_group("CMake Scripts" REGULAR_EXPRESSION "^.*\\.cmake$")

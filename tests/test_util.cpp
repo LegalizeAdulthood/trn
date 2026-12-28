@@ -379,6 +379,15 @@ TEST_F(FileExpansionTest, expandsHomeDirectory)
     EXPECT_EQ("C:/Users/tester/News", file_exp("~/News"));
 }
 
+#ifdef TILDE_NAME
+TEST_F(FileExpansionTest, leavesMissingNamedAccountUnresolved)
+{
+    const std::string expanded = file_exp("~trnNoUser987654/News");
+
+    EXPECT_TRUE(expanded.empty());
+}
+#endif
+
 TEST_F(FileExpansionTest, expandsEnvironmentVariable)
 {
     trn::testing::MockEnvironment env;

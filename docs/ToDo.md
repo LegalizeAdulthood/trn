@@ -15,7 +15,7 @@
   SUBSCRIPTIONS, NEWS_SPOOL, OVERVIEW_DIR, OVERVIEW_FMT, EXTRA_INEWS,
   ORG_NAME, POSTING_HOSTNAME, and PRIVATE_LIB
 * Review default settings of account and user-state paths on Windows:
-  PASSWORD_FILE, FULLNAMEFILE, TRNDIR, TRNMACRO, RNMACRO, RCNAME,
+  FULLNAMEFILE, TRNDIR, TRNMACRO, RNMACRO, RCNAME,
   LOCKNAME, LASTNAME, SIGNATURE_FILE, and NNTP_AUTH_FILE
 * Review default settings of data, article, save, and kill-file paths on
   Windows: GLOBAL_INIT, DEFACCESS, TRNACCESS, NEWSNEWSNAME, MIMECAP,
@@ -28,8 +28,7 @@
   DIFF_PROGRAM, ED_PROGRAM, ISPELL_PROGRAM, ISPELL_OPTIONS, and
   SPELL_PROGRAM
 * Review default settings of Unix name and time policies on Windows:
-  PASS_NAMES, BERKELEY_NAMES, NAME_TYPE, LOGIN_DIR_FIELD, and
-  LOCALTIME_FMT
+  PASS_NAMES, BERKELEY_NAMES, NAME_TYPE, and LOCALTIME_FMT
 * Review name lookup defaults on modern Linux, BSD, and Windows,
   including PASS_NAMES, BERKELEY_NAMES, NAME_TYPE, and matching generated
   posting helper behavior

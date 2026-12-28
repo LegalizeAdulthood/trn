@@ -78,7 +78,7 @@ or message templates. They are runtime policy, not platform discovery:
 
 - Identity and account policy: `HAS_NEWS_ADMIN`, `NEWS_ADMIN`,
   `ORG_NAME`, `POSTING_HOSTNAME`, `IGNORE_ORG`, `PASS_NAMES`,
-  `BERKELEY_NAMES`, `PASSWORD_FILE`, `LOGIN_DIR_FIELD`, and `ROOT_UID`.
+  `BERKELEY_NAMES`, `FULLNAMEFILE`, and `ROOT_UID`.
 - Install and tool defaults: `INSTALL_PREFIX`, `DEFAULT_EDITOR`,
   `PREF_SHELL`, `SH`, `BIN_DIR`, and `PAGER`.
 - News-source defaults derived from probes or overrides: `SERVER_NAME`,

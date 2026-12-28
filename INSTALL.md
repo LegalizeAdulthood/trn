@@ -126,8 +126,7 @@ Untested: `EXTRA_INEWS`.
 ### Account And Site Identity
 
 - `NAME_TYPE`: passwd GECOS policy.  If unset, CMake probes the default.
-- `PASSWORD_FILE`, `LOGIN_DIR_FIELD`, and `FULLNAMEFILE`: fallback full
-  name lookup.
+- `FULLNAMEFILE`: fallback full-name lookup.
 - `ROOT_UID`: uid treated as root by POSIX permission checks.
 - `ORG_NAME`, `IGNORE_ORG`, and `POSTING_HOSTNAME`: organization and
   posting-host defaults.

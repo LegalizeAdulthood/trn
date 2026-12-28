@@ -1,0 +1,35 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/get_user_home.h>
+
+#include <cerrno>
+#include <pwd.h>
+#include <string>
+#include <vector>
+
+std::filesystem::path get_user_home(std::string_view user)
+{
+    if (user.empty() || user.find('\0') != std::string_view::npos)
+    {
+        return {};
+    }
+
+    const std::string name{user};
+    std::vector<char> buffer(1024);
+    for (;;)
+    {
+        passwd    entry{};
+        passwd   *result{};
+        const int status = getpwnam_r(name.c_str(), &entry, buffer.data(), buffer.size(), &result);
+        if (status == 0)
+        {
+            return result && result->pw_dir ? std::filesystem::path{result->pw_dir} : std::filesystem::path{};
+        }
+        if (status != ERANGE || buffer.size() > buffer.max_size() / 2)
+        {
+            return {};
+        }
+        buffer.resize(buffer.size() * 2);
+    }
+}

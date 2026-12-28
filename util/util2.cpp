@@ -6,6 +6,7 @@
 #include <util/util2.h>
 
 #include <config/common.h>
+#include <config/get_user_home.h>
 #include <config/string_case_compare.h>
 #include <tool/util3.h>
 #include <trn/util.h>
@@ -16,13 +17,9 @@
 #include <algorithm>
 #include <cctype>
 #include <fstream>
+#include <system_error>
 
 namespace fs = std::filesystem;
-
-#ifdef TILDE_NAME
-static std::string s_tilde_name;
-static std::string s_tilde_dir;
-#endif
 
 static bool char_equal_ignore_case(char left, char right)
 {
@@ -30,7 +27,6 @@ static bool char_equal_ignore_case(char left, char right)
 }
 
 // expand filename via %, ~, and $ interpretation
-// Note that there is a 1-deep cache of ~name interpretation
 
 std::string file_exp(std::string_view text)
 {
@@ -53,69 +49,23 @@ std::string file_exp(std::string_view text)
             const std::string_view::const_iterator suffix =
                 std::find_if(tilde_text.begin(), tilde_text.end(),
                              [](char ch) { return !std::isalnum(static_cast<unsigned char>(ch)); });
-            std::string login_name{tilde_text.begin(), suffix};
-            std::string suffix_text{suffix, tilde_text.end()};
-            if (!s_tilde_dir.empty() && s_tilde_name == login_name)
+            const std::size_t      name_length = static_cast<std::size_t>(suffix - tilde_text.begin());
+            const std::string_view login_name = tilde_text.substr(0, name_length);
+            const fs::path         home = get_user_home(login_name);
+            if (home.empty())
             {
-                filename = s_tilde_dir;
-                filename += suffix_text;
+                fmt::print("{} is an unknown user. Using default.\n", login_name);
+                return {};
             }
-            else
+            try
             {
-                s_tilde_dir.clear();
-                s_tilde_name = login_name;
-#ifdef HAS_GETPWENT // getpwnam() is not the paragon of efficiency
-                {
-                    struct passwd *pwd = getpwnam(s_tilde_name.c_str());
-                    if (pwd == nullptr)
-                    {
-                        fmt::print("{} is an unknown user. Using default.\n", s_tilde_name);
-                        return {};
-                    }
-                    s_tilde_dir = pwd->pw_dir;
-                    filename = s_tilde_dir;
-                    filename += suffix_text;
-                    endpwent();
-                }
-#else // this will run faster, and is less D space
-                { // just be sure LOGIN_DIR_FIELD is correct
-                    if (std::ifstream pfp{file_exp(PASSWORD_FILE)})
-                    {
-                        std::string buff;
-                        while (std::getline(pfp, buff))
-                        {
-                            const std::string_view line{buff};
-                            if (const std::size_t sep = line.find(':');
-                                sep != std::string_view::npos && line.substr(0, sep) == s_tilde_name)
-                            {
-                                std::size_t begin = sep + 1;
-                                std::size_t end = std::string_view::npos;
-                                for (int i = LOGIN_DIR_FIELD - 2; i; i--)
-                                {
-                                    end = line.find(':', begin);
-                                    if (end != std::string_view::npos)
-                                    {
-                                        begin = end + 1;
-                                    }
-                                }
-                                if (end != std::string_view::npos)
-                                {
-                                    end = line.find(':', begin);
-                                    s_tilde_dir = line.substr(begin, end - begin);
-                                    filename = s_tilde_dir;
-                                    filename += suffix_text;
-                                }
-                                break;
-                            }
-                        }
-                    }
-                    if (s_tilde_dir.empty())
-                    {
-                        fmt::print("{} is an unknown user. Using default.\n", s_tilde_name);
-                        return {};
-                    }
-                }
-#endif
+                std::string result = home.string();
+                result.append(tilde_text.substr(name_length));
+                return result;
+            }
+            catch (const std::system_error &)
+            {
+                return {};
             }
 #else // !TILDENAME
             if (g_verbose)
