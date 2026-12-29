@@ -5,7 +5,7 @@
 
 #include <trn/ParsedHeaderContext.h>
 
-#include "head-internal.h"
+#include <internal/head-internal.h>
 
 #include <parsedate/parsedate.h>
 #include <trn/artio.h>

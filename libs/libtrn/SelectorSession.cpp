@@ -5,7 +5,7 @@
 
 #include <trn/SelectorSession.h>
 
-#include "rt-select-private.h"
+#include <internal/rt-select-private.h>
 
 #include <config/common.h>
 #include <trn/artsrch.h>

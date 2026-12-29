@@ -25,7 +25,7 @@
 
 #include <trn/CompiledRegex.h>
 
-#include "regex-bytecode.h"
+#include <internal/regex-bytecode.h>
 
 #include <trn/RegexExecution.h>
 

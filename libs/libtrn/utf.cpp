@@ -8,7 +8,7 @@
 
 #include <trn/utf.h>
 
-#include "utf-internal.h"
+#include <internal/utf-internal.h>
 
 #include <config/common.h>
 

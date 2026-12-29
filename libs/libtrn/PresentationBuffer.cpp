@@ -5,7 +5,7 @@
 
 #include <trn/PresentationBuffer.h>
 
-#include "artio-buffer.h"
+#include <internal/artio-buffer.h>
 
 #include <trn/artstate.h>
 #include <trn/head.h>

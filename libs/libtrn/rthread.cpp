@@ -5,7 +5,7 @@
 
 #include <trn/rthread.h>
 
-#include "rthread-internal.h"
+#include <internal/rthread-internal.h>
 
 #include <config/common.h>
 #include <config/string_case_compare.h>

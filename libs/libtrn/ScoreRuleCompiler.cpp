@@ -8,7 +8,7 @@
 
 #include <trn/ScoreRuleCompiler.h>
 
-#include "scorefile-private.h"
+#include <internal/scorefile-private.h>
 
 #include <config/common.h>
 #include <trn/CompiledRegex.h> // regex matches

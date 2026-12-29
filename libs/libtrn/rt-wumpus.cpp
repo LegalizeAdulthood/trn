@@ -5,8 +5,8 @@
 
 #include <trn/rt-wumpus.h>
 
-#include "rt-wumpus-private.h"
-#include "thread-letters.h"
+#include <internal/rt-wumpus-private.h>
+#include <internal/thread-letters.h>
 
 #include <config/common.h>
 #include <trn/artio.h>

@@ -5,7 +5,7 @@
 
 #include <trn/ArticleLocation.h>
 
-#include "rthread-internal.h"
+#include <internal/rthread-internal.h>
 
 #include <trn/Article.h>
 #include <trn/cache.h>

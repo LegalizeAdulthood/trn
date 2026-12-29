@@ -5,7 +5,7 @@
 
 #include <trn/SelectorPage.h>
 
-#include "rt-page-internal.h"
+#include <internal/rt-page-internal.h>
 
 #include <config/common.h>
 #include <config/env.h>

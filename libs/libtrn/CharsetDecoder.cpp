@@ -8,7 +8,7 @@
 
 #include <trn/CharsetDecoder.h>
 
-#include "utf-internal.h"
+#include <internal/utf-internal.h>
 
 #include <config/string_case_compare.h>
 

@@ -4,7 +4,7 @@
 // Copyright (c) 2026, Richard Thomson
 #include <trn/HtmlRenderer.h>
 
-#include "mime-private.h"
+#include <internal/mime-private.h>
 
 #include <config/common.h>
 #include <config/string_case_compare.h>

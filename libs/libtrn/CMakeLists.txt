@@ -11,12 +11,12 @@ add_library(libtrn
     autosub.cpp include/trn/autosub.h
     BackPageCache.cpp include/trn/BackPageCache.h
     backpage.cpp include/trn/backpage.h
-    bits.cpp include/trn/bits.h bits-internal.h
+    bits.cpp include/trn/bits.h private/internal/bits-internal.h
     cache.cpp include/trn/cache.h
     include/trn/change_dir.h
     charsubst.cpp include/trn/charsubst.h
     color.cpp include/trn/color.h
-    CompiledRegex.cpp include/trn/CompiledRegex.h regex-bytecode.h
+    CompiledRegex.cpp include/trn/CompiledRegex.h private/internal/regex-bytecode.h
     DataSourceConfig.cpp include/trn/DataSourceConfig.h
     datasrc.cpp include/trn/datasrc.h
     decode.cpp include/trn/decode.h
@@ -27,7 +27,7 @@ add_library(libtrn
     GroupArticleCache.cpp include/trn/GroupArticleCache.h
     hash.cpp include/trn/hash.h
     HashLookupCursor.cpp include/trn/HashLookupCursor.h
-    HashTable.cpp include/trn/HashTable.h hash-internal.h
+    HashTable.cpp include/trn/HashTable.h private/internal/hash-internal.h
     head.cpp include/trn/head.h
     help.cpp include/trn/help.h
     IniDocument.cpp include/trn/IniDocument.h
@@ -53,13 +53,13 @@ add_library(libtrn
     OptionApplier.cpp include/trn/OptionApplier.h
     OptionCatalog.cpp include/trn/OptionCatalog.h
     OptionDraft.cpp include/trn/OptionDraft.h
-    PresentationBuffer.cpp include/trn/PresentationBuffer.h artio-buffer.h
+    PresentationBuffer.cpp include/trn/PresentationBuffer.h private/internal/artio-buffer.h
     PreserveArticleBuffer.cpp include/trn/PreserveArticleBuffer.h
     include/trn/patchlevel.h.in
     "${CMAKE_CURRENT_BINARY_DIR}/include/trn/patchlevel.h"
-    rcln.cpp include/trn/rcln.h rcln-internal.h
+    rcln.cpp include/trn/rcln.h private/internal/rcln-internal.h
     RcGroupConfig.cpp include/trn/RcGroupConfig.h
-    rcstuff.cpp include/trn/rcstuff.h rcstuff-internal.h
+    rcstuff.cpp include/trn/rcstuff.h private/internal/rcstuff-internal.h
     ReadingNavigation.cpp include/trn/ReadingNavigation.h
     RegexExecution.cpp include/trn/RegexExecution.h
     RegexTranslation.cpp include/trn/RegexTranslation.h
@@ -69,8 +69,8 @@ add_library(libtrn
     rt-process.cpp include/trn/rt-process.h
     rt-select.cpp include/trn/rt-select.h include/trn/rt-select-internal.h
     rt-util.cpp include/trn/rt-util.h
-    rt-wumpus.cpp include/trn/rt-wumpus.h thread-letters.h
-    rthread.cpp include/trn/rthread.h rthread-internal.h
+    rt-wumpus.cpp include/trn/rt-wumpus.h private/internal/thread-letters.h
+    rthread.cpp include/trn/rthread.h private/internal/rthread-internal.h
     sacmd.cpp include/trn/sacmd.h
     sadesc.cpp include/trn/sadesc.h
     sadisp.cpp include/trn/sadisp.h include/trn/sadisp-internal.h
@@ -92,11 +92,11 @@ add_library(libtrn
     sorder.cpp include/trn/sorder.h
     include/trn/string-algos.h
     SourceCheckpoint.cpp include/trn/SourceCheckpoint.h
-    SubjectIndex.cpp include/trn/SubjectIndex.h cache-internal.h
+    SubjectIndex.cpp include/trn/SubjectIndex.h private/internal/cache-internal.h
     ArticleOrder.cpp include/trn/ArticleOrder.h
     HeaderPrefetch.cpp include/trn/HeaderPrefetch.h
     HeaderRules.cpp include/trn/HeaderRules.h include/trn/HeaderTypes.h
-    ParsedHeaderContext.cpp include/trn/ParsedHeaderContext.h head-internal.h
+    ParsedHeaderContext.cpp include/trn/ParsedHeaderContext.h private/internal/head-internal.h
     ArticleSearchContext.cpp include/trn/ArticleSearchContext.h
     ArticlePager.cpp include/trn/ArticlePager.h
     SourceFile.cpp include/trn/SourceFile.h
@@ -112,13 +112,13 @@ add_library(libtrn
     LastRunState.cpp include/trn/LastRunState.h
     OptionEditSession.cpp include/trn/OptionEditSession.h
     SelectorPolicy.cpp include/trn/SelectorPolicy.h
-    SelectorPage.cpp include/trn/SelectorPage.h rt-page-internal.h
-    SelectorSession.cpp include/trn/SelectorSession.h rt-select-private.h
+    SelectorPage.cpp include/trn/SelectorPage.h private/internal/rt-page-internal.h
+    SelectorSession.cpp include/trn/SelectorSession.h private/internal/rt-select-private.h
     UnicodeSubstitutionProfile.cpp include/trn/UnicodeSubstitutionProfile.h
     CharSubstitution.cpp include/trn/CharSubstitution.h
     SubstitutionSettings.cpp include/trn/SubstitutionSettings.h
-    CharsetDecoder.cpp include/trn/CharsetDecoder.h utf-internal.h
-    HtmlRenderer.cpp include/trn/HtmlRenderer.h mime-private.h
+    CharsetDecoder.cpp include/trn/CharsetDecoder.h private/internal/utf-internal.h
+    HtmlRenderer.cpp include/trn/HtmlRenderer.h private/internal/mime-private.h
     MimeSection.cpp include/trn/MimeSection.h
     MimeContext.cpp include/trn/MimeContext.h
     MimeCapRegistry.cpp include/trn/MimeCapRegistry.h
@@ -126,12 +126,12 @@ add_library(libtrn
     MouseInteraction.cpp include/trn/MouseInteraction.h
     InputPushback.cpp include/trn/InputPushback.h
     TermCapColors.cpp include/trn/TermCapColors.h
-    ThreadTreeView.cpp include/trn/ThreadTreeView.h rt-wumpus-private.h
+    ThreadTreeView.cpp include/trn/ThreadTreeView.h private/internal/rt-wumpus-private.h
     ProgressDisplay.cpp include/trn/ProgressDisplay.h
     BulkCommandStatus.cpp include/trn/BulkCommandStatus.h
-    KillFileProcessor.cpp include/trn/KillFileProcessor.h kfile-private.h
+    KillFileProcessor.cpp include/trn/KillFileProcessor.h private/internal/kfile-private.h
     KillFilePersistence.cpp include/trn/KillFilePersistence.h
-    ScoreRules.cpp include/trn/ScoreRules.h scorefile-private.h
+    ScoreRules.cpp include/trn/ScoreRules.h private/internal/scorefile-private.h
     ScoreFileCache.cpp include/trn/ScoreFileCache.h
     ScoreRuleCompiler.cpp include/trn/ScoreRuleCompiler.h
     SavedScoreStore.cpp include/trn/SavedScoreStore.h
@@ -139,7 +139,7 @@ add_library(libtrn
     ArticleScanThreads.cpp include/trn/ArticleScanThreads.h
     ArticleScanSession.cpp include/trn/ArticleScanSession.h
     NntpArticleCache.cpp include/trn/NntpArticleCache.h
-    InterpolationContext.cpp include/trn/InterpolationContext.h intrp-private.h
+    InterpolationContext.cpp include/trn/InterpolationContext.h private/internal/intrp-private.h
     UniversalItem.cpp include/trn/UniversalItem.h
     UniversalItemIterator.cpp include/trn/UniversalItemIterator.h
     UniversalItems.cpp include/trn/UniversalItems.h
@@ -164,6 +164,7 @@ target_compile_features(libtrn PUBLIC cxx_std_17)
 source_group("Header Files" REGULAR_EXPRESSION "^.*\\.h$")
 source_group("CMake Templates" REGULAR_EXPRESSION "^.*\\.in$")
 target_include_directories(libtrn PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/include" include)
+target_include_directories(libtrn PRIVATE private)
 target_link_libraries(libtrn PUBLIC parsedate nntp PRIVATE fmt::fmt)
 target_parallel_build(libtrn)
 target_folder(libtrn "Libraries")

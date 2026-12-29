@@ -5,7 +5,7 @@
 
 #include <trn/rcln.h>
 
-#include "rcln-internal.h"
+#include <internal/rcln-internal.h>
 
 #include <config/common.h>
 #include <trn/datasrc.h>

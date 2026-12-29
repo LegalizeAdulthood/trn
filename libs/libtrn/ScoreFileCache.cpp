@@ -8,7 +8,7 @@
 
 #include <trn/ScoreFileCache.h>
 
-#include "scorefile-private.h"
+#include <internal/scorefile-private.h>
 
 #include <config/common.h>
 #include <config/string_case_compare.h>

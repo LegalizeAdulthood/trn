@@ -5,7 +5,7 @@
 
 #include <trn/SubjectIndex.h>
 
-#include "cache-internal.h"
+#include <internal/cache-internal.h>
 
 #include <trn/cache.h>
 #include <trn/hash.h>

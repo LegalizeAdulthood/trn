@@ -3,8 +3,8 @@
 
 #include <trn/Article.h>
 
-#include "bits-internal.h"
-#include "thread-letters.h"
+#include <internal/bits-internal.h>
+#include <internal/thread-letters.h>
 
 #include <config/common.h>
 #include <trn/bits.h>

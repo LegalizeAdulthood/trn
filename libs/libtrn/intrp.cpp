@@ -5,7 +5,7 @@
 
 #include <trn/intrp.h>
 
-#include "intrp-private.h"
+#include <internal/intrp-private.h>
 
 #include <config/common.h>
 #include <trn/rt-select.h>

@@ -5,7 +5,7 @@
 
 #include <trn/KillFileProcessor.h>
 
-#include "kfile-private.h"
+#include <internal/kfile-private.h>
 
 #include <config/common.h>
 #include <config/env.h>

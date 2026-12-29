@@ -5,7 +5,7 @@
 
 #include <trn/Multirc.h>
 
-#include "rcstuff-internal.h"
+#include <internal/rcstuff-internal.h>
 
 #include <config/common.h>
 #include <config/process.h>

@@ -6,7 +6,7 @@
 
 #include <trn/rt-page.h>
 
-#include "rt-page-internal.h"
+#include <internal/rt-page-internal.h>
 
 #include <config/common.h>
 #include <trn/addng.h>

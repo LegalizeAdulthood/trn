@@ -5,7 +5,7 @@
 
 #include <trn/head.h>
 
-#include "head-internal.h"
+#include <internal/head-internal.h>
 
 #include <config/common.h>
 #include <nntp/nntpclient.h>

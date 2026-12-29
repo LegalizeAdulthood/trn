@@ -5,7 +5,7 @@
 
 #include <trn/artio.h>
 
-#include "artio-buffer.h"
+#include <internal/artio-buffer.h>
 
 #include <config/common.h>
 #include <trn/art.h>

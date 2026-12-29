@@ -5,7 +5,7 @@
 
 #include <trn/ThreadTreeView.h>
 
-#include "rt-wumpus-private.h"
+#include <internal/rt-wumpus-private.h>
 
 #include <config/common.h>
 #include <trn/cache.h>

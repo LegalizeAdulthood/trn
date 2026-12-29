@@ -6,7 +6,7 @@
 // This file Copyright 1992, 1993 by Clifford A. Adams
 // Copyright (c) 2026, Richard Thomson
 
-#include "scorefile-private.h"
+#include <internal/scorefile-private.h>
 
 #include <config/common.h>
 #include <config/env.h>

@@ -8,7 +8,7 @@
 
 #include <trn/HashLookupCursor.h>
 
-#include "hash-internal.h"
+#include <internal/hash-internal.h>
 
 #include <trn/final.h>
 

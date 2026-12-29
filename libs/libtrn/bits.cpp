@@ -5,7 +5,7 @@
 
 #include <trn/bits.h>
 
-#include "bits-internal.h"
+#include <internal/bits-internal.h>
 
 #include <config/common.h>
 #include <nntp/nntpclient.h>

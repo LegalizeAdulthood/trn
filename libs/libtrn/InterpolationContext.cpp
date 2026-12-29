@@ -5,7 +5,7 @@
 
 #include <trn/InterpolationContext.h>
 
-#include "intrp-private.h"
+#include <internal/intrp-private.h>
 
 #include <config/common.h>
 #include <config/env.h>

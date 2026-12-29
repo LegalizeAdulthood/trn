@@ -6,7 +6,7 @@
 
 #include <trn/mime.h>
 
-#include "mime-private.h"
+#include <internal/mime-private.h>
 
 #include <config/common.h>
 #include <config/string_case_compare.h>

@@ -6,7 +6,7 @@
 
 #include <trn/cache.h>
 
-#include "cache-internal.h"
+#include <internal/cache-internal.h>
 
 #include <config/common.h>
 #include <trn/bits.h>
