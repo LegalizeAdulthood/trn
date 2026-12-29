@@ -3,3 +3,4 @@
 
 add_subdirectory(config)
 add_subdirectory(libtrn)
+add_subdirectory(tool)
