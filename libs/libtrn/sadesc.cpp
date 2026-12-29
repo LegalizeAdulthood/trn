@@ -136,13 +136,11 @@ std::string sa_get_desc(long e, int line, bool trunc)
                 i += 6;
             }
             desc.assign(static_cast<std::size_t>(i), ' ');
-#ifdef HAS_TERMLIB
             if (use_standout)
             {
                 fmt::format_to(std::back_inserter(desc), "Summary: {}{}", standout_start(), s);
             }
             else
-#endif
             {
                 fmt::format_to(std::back_inserter(desc), "Summary: {}", s);
             }
@@ -171,13 +169,11 @@ std::string sa_get_desc(long e, int line, bool trunc)
                 i += 6;
             }
             desc.assign(static_cast<std::size_t>(i), ' ');
-#ifdef HAS_TERMLIB
             if (use_standout)
             {
                 fmt::format_to(std::back_inserter(desc), "Keys: {}{}", standout_start(), s);
             }
             else
-#endif
             {
                 fmt::format_to(std::back_inserter(desc), "Keys: {}", s);
             }
@@ -194,12 +190,10 @@ std::string sa_get_desc(long e, int line, bool trunc)
     {
         desc.resize(static_cast<std::size_t>(g_art_scan.desc_cols)); // make sure it's not too long
     }
-#ifdef HAS_TERMLIB
     if (use_standout)
     {
         desc += standout_end(); // end standout mode
     }
-#endif
     // take out bad characters (replace with one space)
     for (char &ch : desc)
     {

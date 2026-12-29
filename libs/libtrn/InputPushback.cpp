@@ -9,8 +9,6 @@
 
 #include <fmt/format.h>
 
-#ifdef HAS_TERMLIB
-
 void InputPushback::push(char_int c)
 {
     next_out--;
@@ -37,5 +35,3 @@ void InputPushback::clear()
 {
     next_out = next_in; // empty circle_buf
 }
-
-#endif // HAS_TERMLIB

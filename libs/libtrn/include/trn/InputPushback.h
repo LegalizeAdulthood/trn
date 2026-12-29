@@ -7,8 +7,6 @@
 
 #include <config/common.h>
 
-#ifdef HAS_TERMLIB
-
 struct InputPushback
 {
     void push(char_int c);
@@ -19,7 +17,5 @@ struct InputPushback
     int  next_in{};
     int  next_out{};
 };
-
-#endif // HAS_TERMLIB
 
 #endif

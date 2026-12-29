@@ -143,9 +143,6 @@ named runtime test for behavior.
   `tests/test_interp.cpp`.
 - `TERM`: Manual plus terminal tests.  Verify terminal behavior in
   `tests/test_terminal.cpp` and run one manual terminal smoke test.
-- `TERMCAP`: Manual plus CMake probe coverage.  Verify termlib probing in
-  `config/tests/cmake/test_termlib_default.cmake` and run one manual
-  terminal smoke test.
 - `TRNINIT`: Automated plus manual.  Verify switch parsing in
   `tests/test_sw.cpp`, startup selection in `libtrn/opt.cpp`, and one
   manual trn-mode startup check.

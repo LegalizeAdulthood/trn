@@ -1,5 +1,8 @@
 find_package(Boost CONFIG REQUIRED COMPONENTS process)
 find_package(strong_type CONFIG REQUIRED)
+if(NOT WIN32)
+    find_package(Curses REQUIRED)
+endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
 include(configure_trn)
@@ -56,6 +59,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/resolve_startup_account.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/shell.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/SigIntHolder.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/term_caps.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/terminal_input.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/terminal_mode.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
@@ -71,11 +75,14 @@ target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE Boost::proc
 if(GET_USER_INFO_LIBRARIES)
     target_link_libraries(config PRIVATE ${GET_USER_INFO_LIBRARIES})
 endif()
-if(HAS_TERMLIB)
-    target_sources(config PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/term_caps.cpp")
-    if(NOT WIN32)
-        target_link_libraries(config PRIVATE curses)
+if(NOT WIN32)
+    if(CURSES_INCLUDE_DIRS)
+        target_include_directories(config PRIVATE ${CURSES_INCLUDE_DIRS})
     endif()
+    if(CURSES_CFLAGS)
+        target_compile_options(config PRIVATE ${CURSES_CFLAGS})
+    endif()
+    target_link_libraries(config PRIVATE ${CURSES_LIBRARIES})
 endif()
 target_parallel_build(config)
 target_folder(config "Libraries")

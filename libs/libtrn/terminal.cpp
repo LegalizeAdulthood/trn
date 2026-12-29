@@ -80,7 +80,6 @@ MinorMode     g_mode{MM_INITIALIZING};            // current state of trn
 GeneralMode   g_general_mode{GM_INIT};            // general mode of trn
 TerminalInputReader g_terminal_input_reader{read_terminal_input};
 
-#ifdef HAS_TERMLIB
 bool  g_tc_GT{};              // hardware tabs
 std::string_view g_tc_BC;         // backspace character
 std::string_view g_tc_UP;         // move cursor up one line
@@ -147,7 +146,6 @@ std::string_view standout_end()
 {
     return g_tc_SE;
 }
-#endif
 
 struct KeyMap
 {
@@ -212,7 +210,6 @@ void term_init()
 
 void term_set()
 {
-#ifdef HAS_TERMLIB
     s_term_caps.lines = g_tc_LINES;
     s_term_caps.columns = g_tc_COLS;
     const TermCapsStatus status = load_term_caps(s_term_caps);
@@ -264,9 +261,6 @@ void term_set()
     }
     s_left_cost = g_tc_BC.size();
     s_up_cost = g_tc_UP.size();
-#else // !HAS_TERMLIB
-    ..."Don't know how to set the terminal!"
-#endif // !HAS_TERMLIB
     termlib_init();
     line_col_calcs();
     no_echo();                           // turn off echo
@@ -340,8 +334,6 @@ static const char *s_right[] = {
 //
 void arrow_macros()
 {
-#ifdef HAS_TERMLIB
-
     // If arrows are defined as single keys, we probably don't
     // want to redefine them.  (The tvi912c defines kl as ^H)
     //
@@ -370,7 +362,6 @@ void arrow_macros()
     {
         set_macro("\033\033", "\033");
     }
-#endif
 }
 
 static void mac_init()

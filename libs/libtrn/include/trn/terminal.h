@@ -111,11 +111,6 @@ extern MarkingAreas g_marking_areas;
 
 // termcap stuff
 
-//
-// NOTE: if you don't have termlib you'll either have to define these strings
-//    and the tputs routine, or you'll have to redefine the macros below
-//
-#ifdef HAS_TERMLIB
 extern bool  g_tc_GT; // hardware tabs
 extern std::string_view g_tc_BC; // backspace character
 extern std::string_view g_tc_UP; // move cursor up one line
@@ -279,9 +274,6 @@ inline void dingaling()
 {
     put_term_sequence(g_tc_VB.data(), 1, put_char);
 }
-#else  // !HAS_TERMLIB
-//..."Don't know how to define the term macros!"
-#endif // !HAS_TERMLIB
 
 inline bool input_pending()
 {

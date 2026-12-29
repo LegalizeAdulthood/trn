@@ -119,12 +119,6 @@
 //
 #define ACTIVE_TIMES "@ACTIVE_TIMES@"
 
-/* HAS_TERMLIB:
- *      This symbol, when defined, indicates that termlib-style routines
- *      are available.  There is nothing to include.
- */
-#cmakedefine HAS_TERMLIB
-
 /* IGNORE_ORG:
  *      This symbol, if defined, indicates that the ORGANIZATION environment
  *      variable does not contain an organization name.

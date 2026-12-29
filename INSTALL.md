@@ -201,16 +201,11 @@ Untested: `PREF_SHELL`.
   `USE_FTP`: retained runtime feature policy.
 - `TRN_MARK_XREFS_UNREAD`: generated `MCHASE` xref-unmarking policy.
 - `THREAD_INIT` and `SELECT_INIT`: startup mode defaults.
-- `HAS_TERMLIB`: termlib capability override after CMake probes support.
 - `DEBUG`: compile debug logging support.
 
 Coverage: `ConfigCMakeTest.unsubscribedCharAcceptsSingleCharacter`,
 `ConfigCMakeTest.unsubscribedCharRejectsEmpty`,
 `ConfigCMakeTest.unsubscribedCharRejectsMultipleCharacters`,
-`ConfigCMakeTest.termlibDefaultUsesFoundProbe`,
-`ConfigCMakeTest.termlibDefaultUsesMissingProbe`,
-`ConfigCMakeTest.termlibOverrideCanEnableMissingProbe`,
-`ConfigCMakeTest.termlibOverrideCanDisableFoundProbe`,
 `SelectorPageTest.outputSelectorUsesConfiguredCharacterOrder`, and
 `tests/test_bits.cpp` plus `tests/test_rcln.cpp` when `MCHASE` is
 enabled.

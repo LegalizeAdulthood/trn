@@ -11,8 +11,6 @@
 
 #include <cstdio>
 
-#ifdef HAS_TERMLIB
-
 // Parse a line from the [termcap] section of trnrc.
 void TermCapColors::add_string(std::string_view capability, std::string_view value)
 {
@@ -52,5 +50,3 @@ std::string_view TermCapColors::capability(std::string_view capability)
     }
     return {};
 }
-
-#endif // HAS_TERMLIB

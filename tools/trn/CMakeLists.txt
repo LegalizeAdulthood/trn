@@ -13,7 +13,6 @@ add_executable(trn main.cpp
     "${PROJECT_SOURCE_DIR}/docs/StructureFunctions.md"
     "${PROJECT_SOURCE_DIR}/vcpkg.json"
     ${trn_text_files}
-    "${PROJECT_SOURCE_DIR}/cmake/Findpdcurses.cmake"
     "${PROJECT_SOURCE_DIR}/cmake/FindBoostAsio.cmake"
 )
 source_group("CMake Scripts" REGULAR_EXPRESSION "^.*\\.cmake$")

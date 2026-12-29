@@ -34,23 +34,6 @@ set_cxx_standard(17)
 
 find_package(fmt CONFIG REQUIRED)
 
-if(WIN32)
-    find_package(pdcurses REQUIRED)
-    add_library(curses ALIAS pdcurses)
-else()
-    find_package(Curses REQUIRED)
-    add_library(curses INTERFACE)
-    if(CURSES_INCLUDE_DIRS)
-        target_include_directories(curses INTERFACE ${CURSES_INCLUDE_DIRS})
-    endif()
-    if(CURSES_CFLAGS)
-        target_compile_options(curses INTERFACE ${CURSES_CFLAGS})
-    endif()
-    if(CURSES_LIBRARIES)
-        target_link_libraries(curses INTERFACE ${CURSES_LIBRARIES})
-    endif()
-endif()
-
 add_subdirectory(libs)
 add_subdirectory(tools)
 vs_startup_project(trn)
@@ -68,7 +51,6 @@ misc_target(FILES
 )
 misc_group_sources("CMake Scripts" FILES
     "cmake/FindBoostAsio.cmake"
-    "cmake/Findpdcurses.cmake"
     "cmake/misc_target.cmake"
     "cmake/set_cxx_standard.cmake"
     "cmake/target_folder.cmake"

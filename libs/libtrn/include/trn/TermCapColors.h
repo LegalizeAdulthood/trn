@@ -10,8 +10,6 @@
 #include <string>
 #include <string_view>
 
-#ifdef HAS_TERMLIB
-
 enum
 {
     TC_STRINGS = 48 // number of colors we can keep track of
@@ -31,7 +29,5 @@ struct TermCapColors
     int             string_cnt{};
     ColorCapability strings[TC_STRINGS];
 };
-
-#endif // HAS_TERMLIB
 
 #endif

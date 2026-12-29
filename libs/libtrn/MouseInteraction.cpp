@@ -18,8 +18,6 @@
 #include <trn/util.h>
 #include <util/util2.h>
 
-#ifdef HAS_TERMLIB
-
 struct MouseButtonDisplay
 {
     std::string text;
@@ -312,5 +310,3 @@ bool MouseInteraction::check_bar(int btn, int x, int y, int btn_clk, int x_clk, 
     }
     return false;
 }
-
-#endif // HAS_TERMLIB
