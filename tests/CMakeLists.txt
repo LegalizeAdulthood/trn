@@ -139,8 +139,12 @@ endif()
 get_target_property(TRN_TEST_RNMAIL data TRN_GENERATED_RNMAIL_FILE)
 get_target_property(TRN_TEST_PNEWS data TRN_GENERATED_PNEWS_FILE)
 if(NOT WIN32)
+    set(pnews_test_artcheck "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/pnews-test-artcheck")
+    file(GENERATE OUTPUT "${pnews_test_artcheck}"
+        CONTENT "#!/bin/sh\nexec \"$<TARGET_FILE:pnews-test-tool>\" artcheck \"$@\"\n"
+        FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
     file(READ "${TRN_TEST_PNEWS}" pnews_test_script)
-    string(REGEX REPLACE "artcheck=[^\n]*" "artcheck=\"$<TARGET_FILE:pnews-test-tool> artcheck\""
+    string(REGEX REPLACE "artcheck=[^\n]*" "artcheck=\"${pnews_test_artcheck}\""
         pnews_test_script "${pnews_test_script}")
     string(REGEX REPLACE "inews=[^\n]*" "inews=\"$<TARGET_FILE:pnews-test-tool> poster\""
         pnews_test_script "${pnews_test_script}")

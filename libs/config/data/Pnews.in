@@ -47,8 +47,8 @@ mailer="${RNMAILER-/bin/mail}"
 lib="@NEWS_LIB@"
 # where important rn things are kept
 rnlib="@PRIVATE_LIB@"
-artcheck=@BIN_DIR@/trn-artchk
-nntplist=@BIN_DIR@/nntplist
+artcheck="@BIN_DIR@/trn-artchk"
+nntplist="@BIN_DIR@/nntplist"
 inews="@USE_INEWS@"
 
 # your organization name
@@ -77,44 +77,69 @@ groupdesc=@GROUP_DESC@
 homedir=${HOME-$LOGDIR}
 dotdir=${DOTDIR-$homedir}
 tmpartcopy=$dotdir/.article
-tmpart=$tmpartcopy.$$
+tmp="${TMPDIR:-/tmp}"
+workdir=$(mktemp -d "$tmp/trn-pnews.XXXXXXXX") || exit 1
+tmpart=$workdir/article
 speller=$rnlib/Speller
 exitval=0
+
+save_recovery=no
+cleanup()
+{
+    status=$?
+    if test "$save_recovery" = yes; then
+        cp "$tmpart" "$tmpartcopy"
+        status=$exitval
+    fi
+    rm -rf -- "$workdir"
+    exit "$status"
+}
+
+rescue()
+{
+    sleep 1
+    cat "$tmpart" >>"$homedir/dead.article"
+    echo "Article appended to $homedir/dead.article"
+    exit 0
+}
+
+trap cleanup 0
+trap 'exit 1' 1 2 15
 
 # see if PGP exists
 pgp=${PGPCOMMAND-pgp}
 test -n "$pgp" && pgpprompt=" PGP,"
 pgpsearch='^-----BEGIN PGP SIG'
 
-tmp="${TMPDIR-/tmp}"
 case "$NEWSACTIVE" in
 '') ;;
 *) active="$NEWSACTIVE";;
 esac
 case "$active" in
-none|'') active="$tmp/Pnact.$$";;
+none|'') active="$workdir/active";;
 esac
 case "$NEWSDESCRIPTIONS" in
 '') ;;
 *) groupdesc="$NEWSDESCRIPTIONS";;
 esac
 case "$groupdesc" in
-none|'') groupdesc="$tmp/Pndesc.$$";;
+none|'') groupdesc="$workdir/newsgroups";;
 esac
 news_sig=${NEWSSIGNATURE-$dotdir/.news_sig}
 
+fetch_desc=no
+fetch_active=no
+fetch_pid=
 case "$NETSPEED" in
 [0-4]) ;;
 [1-9]*|f*)
     if test ! -f "$groupdesc"; then
-	groupdesc="$tmp/Pndesc.$$"
-	rmlist="$groupdesc"
-	cmdlist="$nntplist -o $groupdesc newsgroups ;"
+	groupdesc="$workdir/newsgroups"
+	fetch_desc=yes
     fi
     if test ! -f "$active"; then
-	active="$tmp/Pnact.$$"
-	rmlist="$rmlist $active"
-	cmdlist="$cmdlist $nntplist -o $active active"
+	active="$workdir/active"
+	fetch_active=yes
     fi
     ;;
 esac
@@ -175,20 +200,19 @@ case $headerfile in
     . $rnlib/Pnews.header
     ;;
 *)
-    cp $headerfile $tmpart
+    cp "$headerfile" "$tmpart"
     ;;
 esac
 
-rescue="sleep 1; cat $tmpart >>${HOME-$LOGDIR}/dead.article; echo Article appended to ${HOME-$LOGDIR}/dead.article; exit 0"
-trap "cp $tmpart $tmpartcopy; rm -f $rmlist $tmpart*; exit \$exitval" 0
-trap "trap : 1; $rescue" 1
-trap "$rescue" 2
+save_recovery=yes
+trap 'trap : 1; rescue' 1
+trap rescue 2
 
 echo ""
 
 # extract the newsgroups list and distribution
-hdr_newsgroups=`sed -n -e '/^Newsgroups:/{' -e 's///' -e 's/,/ /g' -e p -e q -e '}' $tmpart`
-hdr_distribution=`sed -n -e '/^Distribution:/{' -e 's///' -e p -e q -e '}' $tmpart`
+hdr_newsgroups=`sed -n -e '/^Newsgroups:/{' -e 's///' -e 's/,/ /g' -e p -e q -e '}' "$tmpart"`
+hdr_distribution=`sed -n -e '/^Distribution:/{' -e 's///' -e p -e q -e '}' "$tmpart"`
 
 # check for "poster" magic cookie.  Allow erroneous user@site too.
 flag=0
@@ -210,8 +234,8 @@ EOM
     read ans
     case $ans in
 	n*) sed '1,/^[	 ]*$/{/^Newsgroups:/d;
-		s/^X-ORIGINAL-NEWSGROUPS:/Newsgroups:/;}' $tmpart >$tmpart.tmp
-	    mv $tmpart.tmp $tmpart
+		s/^X-ORIGINAL-NEWSGROUPS:/Newsgroups:/;}' "$tmpart" >"$tmpart.tmp"
+	    mv "$tmpart.tmp" "$tmpart"
 	    ;;
 	*)  exit 0 ;;
     esac
@@ -330,12 +354,20 @@ done
 esac
 
 # run nntplist in the background, if necessary
-if test -n "$cmdlist"; then
-    ( eval $cmdlist ) >/dev/null 2>&1 &
+if test "$fetch_desc" = yes || test "$fetch_active" = yes; then
+    (
+        if test "$fetch_desc" = yes; then
+            "$nntplist" -o "$groupdesc" newsgroups
+        fi
+        if test "$fetch_active" = yes; then
+            "$nntplist" -o "$active" active
+        fi
+    ) >/dev/null 2>&1 &
+    fetch_pid=$!
 fi
 
 # check for addresses in the .invalid TLD
-if egrep -i '^Cc: .*\.invalid([][()<>@,;:\\". ]|$)' $tmpart >/dev/null 2>&1; then
+if egrep -i '^Cc: .*\.invalid([][()<>@,;:\\". ]|$)' "$tmpart" >/dev/null 2>&1; then
     cat <<'EOM'
 
 At least one of the addresses to which you are copying this article is
@@ -347,7 +379,7 @@ fi
 
 case "$FAST_PNEWS" in
 y*) file=''
-    echo "" >> $tmpart
+    echo "" >> "$tmpart"
     state=edit
     ;;
 *)  file=h;;
@@ -367,11 +399,11 @@ want before you send off the article.
 EOH
 	;;
     '')
-	echo "" >> $tmpart
+	echo "" >> "$tmpart"
 	state=edit
 	;;
     *)
-	cat $file >>$tmpart
+	cat $file >>"$tmpart"
 	state=check
 	;;
     esac
@@ -380,8 +412,8 @@ done
 echo ""
 
 if test -r $news_sig; then
-    echo "-- " >> $tmpart
-    sed 4q $news_sig >> $tmpart
+    echo "-- " >> "$tmpart"
+    sed 4q $news_sig >> "$tmpart"
 fi
 
 while : ; do
@@ -437,20 +469,20 @@ EOH
 	done
 	if test $state = edit ; then
 	    trap : 2
-	    ${VISUAL-${EDITOR-$defeditor}} $tmpart $oldart
-	    trap "$rescue" 2
+	    ${VISUAL-${EDITOR-$defeditor}} "$tmpart" $oldart
+	    trap rescue 2
 	    state=check
 	fi
 	;;
     check)
 	# wait for possible background nntplist
-	if test -n "$cmdlist"; then
-	    wait
-	    cmdlist=''
+	if test -n "$fetch_pid"; then
+	    wait "$fetch_pid"
+	    fetch_pid=
 	fi
 
 	# warn about long lines, malformed headers, misspelled newsgroups
-	($artcheck $tmpart 79 $groupdesc $active) 2>/dev/null
+	("$artcheck" "$tmpart" 79 "$groupdesc" "$active") 2>/dev/null
 	state=pgptest
 	;;
     ask)
@@ -470,11 +502,11 @@ EOH
 	    state=edit
 	    ;;
 	[lL]*)
-	    $pager $tmpart
+	    $pager "$tmpart"
 	    state=ask
 	    ;;
 	[cCiI]*|[sS][pP]*)
-	    $speller $tmpart
+	    $speller "$tmpart"
 	    state=pgptest
 	    ;;
 	[pP]*)
@@ -548,10 +580,10 @@ EOH
 	;;
     pgptest)
 	if test -n "$pgpprompt"; then
-	    ans=`grep "$pgpsearch" $tmpart`
+	    ans=`grep "$pgpsearch" "$tmpart"`
 	    if test "X$ans" != X; then
-		$pgp +batchmode +verbose=0 -o $tmpart.tmp $tmpart
-		rm -f $tmpart.tmp
+		$pgp +batchmode +verbose=0 -o "$tmpart.tmp" "$tmpart"
+		rm -f "$tmpart.tmp"
 	    else
 		echo ""
 		echo "Article is not PGP-signed."
@@ -561,48 +593,48 @@ EOH
 	;;
     pgpsign)
 	echo ""
-	ans=`grep "$pgpsearch" $tmpart`
+	ans=`grep "$pgpsearch" "$tmpart"`
 	if test "X$ans" != X; then
 	    echo "Article is already signed."
 	else
 	    echo "Preparing PGP signature:"
-	    sed -ne '1,/^[	 ]*$/ p' $tmpart > $tmpart.head
-	    sed -e '1,/^[	 ]*$/ d' $tmpart | $pgp $pgpsignopts +verbose=0 -fast >$tmpart.tmp
-	    if test -s $tmpart.tmp; then
-		cat $tmpart.head $tmpart.tmp >$tmpart
+	    sed -ne '1,/^[	 ]*$/ p' "$tmpart" > "$tmpart.head"
+	    sed -e '1,/^[	 ]*$/ d' "$tmpart" | $pgp $pgpsignopts +verbose=0 -fast >"$tmpart.tmp"
+	    if test -s "$tmpart.tmp"; then
+		cat "$tmpart.head" "$tmpart.tmp" >"$tmpart"
 		echo ""
 		echo "Article is now PGP-signed."
 	    fi
-	    rm -f $tmpart.tmp
+	    rm -f "$tmpart.tmp"
 	fi
 	state=ask
 	;;
     pgpundo)
 	echo ""
-	ans=`grep "$pgpsearch" $tmpart`
+	ans=`grep "$pgpsearch" "$tmpart"`
 	if test "X$ans" != X; then
-	    sed -ne '1,/^[	 ]*$/ p' $tmpart > $tmpart.head
-	    sed -e '1,/^[	 ]*$/ d' $tmpart | $pgp +verbose=0 -f >$tmpart.tmp 2>/dev/null
-	    if test -s $tmpart.tmp; then
-		cat $tmpart.head $tmpart.tmp >$tmpart
+	    sed -ne '1,/^[	 ]*$/ p' "$tmpart" > "$tmpart.head"
+	    sed -e '1,/^[	 ]*$/ d' "$tmpart" | $pgp +verbose=0 -f >"$tmpart.tmp" 2>/dev/null
+	    if test -s "$tmpart.tmp"; then
+		cat "$tmpart.head" "$tmpart.tmp" >"$tmpart"
 		echo "PGP signature removed from article."
 	    else
 		echo "Article was not changed."
 		state=ask
 	    fi
-	    rm -f $tmpart.tmp
+	    rm -f "$tmpart.tmp"
 	else
 	    echo "Article is not PGP-signed."
 	fi
 	state=ask
 	;;
     send)
-	set X `sed < $tmpart -n -e '/^Newsgroups: /{' -e p -e q -e '}'`
+	set X `sed < "$tmpart" -n -e '/^Newsgroups: /{' -e p -e q -e '}'`
 	shift
 	case $# in
 	2)
 	    state=success
-	    set_transfer_encoding $tmpart
+	    set_transfer_encoding "$tmpart"
 	    headerstrip='1,/^[	 ]*$/{/^[A-Z][-A-Za-z0-9]*:[	 ]*$/d;
 		/^X-ORIGINAL-NEWSGROUPS:/d;
 		/^[Cc][Cc]:/d;
@@ -626,20 +658,20 @@ Content-Transfer-Encoding: '"$transfer_encoding"'
 	    esac
 	    case "$share_connection" in
 	    4.*)
-		sed "$headerstrip" $tmpart >$headerfile
+		sed "$headerstrip" "$tmpart" >$headerfile
 		exitval=42
 		;;
 	    *)
 		NNTPFDS=''
 		export NNTPFDS
-		if sed "$headerstrip" $tmpart | $inews -h ; then
+		if sed "$headerstrip" "$tmpart" | $inews -h ; then
 		    : null
 		else
 		    state=ask
 		fi
 		;;
 	    esac
-	    cc=`sed -n '1,/^[	 ]*$/{/^[Cc][Cc]:[	 ][^	 ]/p;}' $tmpart|
+	    cc=`sed -n '1,/^[	 ]*$/{/^[Cc][Cc]:[	 ][^	 ]/p;}' "$tmpart"|
 		sed 's/^[Cc][Cc]:[	 ][	 ]*//'`
 	    if test "X$cc" != X ; then
 		case "$mailer" in
@@ -652,7 +684,7 @@ Content-Transfer-Encoding: '"$transfer_encoding"'
 		    case "$mailer" in
 		    *recmail|*sendmail|*premail) echo To: $cc ;;
 		    esac
-		    sed "$headerstrip" $tmpart |
+		    sed "$headerstrip" "$tmpart" |
 		       sed '1,/^[	 ]*$/s/^Newsgroups:/X-Also-Posted-To:/'
 		    if test -f $homedir/.signature; then
 			echo "-- "
@@ -671,9 +703,9 @@ Content-Transfer-Encoding: '"$transfer_encoding"'
 	esac
 	;;
     rescue)
-	if test -s $tmpart; then
-		cat $tmpart >> ${HOME-$LOGDIR}/dead.article
-		echo "Article appended to ${HOME-$LOGDIR}/dead.article"
+	if test -s "$tmpart"; then
+		cat "$tmpart" >>"$homedir/dead.article"
+		echo "Article appended to $homedir/dead.article"
 		echo "A copy may be temporarily found in $tmpartcopy"
 	else
 		echo "Null article discarded."
@@ -687,7 +719,7 @@ Content-Transfer-Encoding: '"$transfer_encoding"'
 	*)
 	    set X ${USER-${LOGNAME-`who am i`}} unknown
 	    shift
-	    ${POSTSAVER-$rnlib/mbox.saver} $tmpart "." "." 0 0 Pnews $AUTHORCOPY "From $1 `LANG= date`"
+	    ${POSTSAVER-$rnlib/mbox.saver} "$tmpart" "." "." 0 0 Pnews $AUTHORCOPY "From $1 `LANG= date`"
 	    if test $? -eq 0 ; then
 		echo "Article appended to $AUTHORCOPY"
 	    else

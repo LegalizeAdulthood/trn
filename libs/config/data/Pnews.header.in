@@ -91,8 +91,8 @@ EOH
 	;;
     *)
 	if test -f $lib/distributions && \
-	  egrep "^$dist[ 	]" $lib/distributions >$tmpart && \
-	  test -s $tmpart; then
+	  egrep "^$dist[ 	]" $lib/distributions >"$tmpart" && \
+	  test -s "$tmpart"; then
 	    : null
 	else
 	    echo "Unrecognized distribution prefix--type h for help, CR to use anyway."
@@ -154,7 +154,7 @@ case $orgname in
 /*) orgname=`cat $orgname` ;;
 esac
 
-sed -e '/^Reply-To: $/d' > $tmpart <<EOHeader
+sed -e '/^Reply-To: $/d' > "$tmpart" <<EOHeader
 Newsgroups: $ng
 Subject: $title
 Summary: 
