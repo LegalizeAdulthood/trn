@@ -19,8 +19,17 @@ enum NNTPGetsResult
     NGSR_FULL_LINE = 1,
 };
 
+enum class NntpListRowStatus
+{
+    RECORD,
+    TERMINATOR,
+    TRANSPORT_FAILURE
+};
+
 struct NntpSession
 {
+    NntpListRowStatus read_list_row(std::string &row);
+
     NNTPGetsResult gets(std::string &line, int len);
     void           gets_clear_buffer();
     int            command(std::string_view bp);

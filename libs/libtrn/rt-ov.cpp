@@ -292,8 +292,13 @@ beginning:
     {
         if (remote)
         {
-            line = nntp_get_a_line();
-            if (g_nntp.at_list_end(line))
+            const NntpListRowStatus status = g_nntp.read_list_row(line);
+            if (status == NntpListRowStatus::TRANSPORT_FAILURE)
+            {
+                success = false;
+                goto exit;
+            }
+            if (status == NntpListRowStatus::TERMINATOR)
             {
                 break;
             }

@@ -20,6 +20,7 @@
 #include <trn/rthread.h>
 #include <trn/trn.h>
 
+#include <boost/asio/error.hpp>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -324,6 +325,38 @@ TEST_F(OverviewTest, remoteOverviewFetchesSeveralArticlesInOneOverRequest)
     EXPECT_EQ("First", g_cache.ptr(ArticleNum{1})->get_cached_line_text(SUBJ_LINE, false));
     EXPECT_EQ("Second", g_cache.ptr(ArticleNum{2})->get_cached_line_text(SUBJ_LINE, false));
     EXPECT_EQ("Third", g_cache.ptr(ArticleNum{3})->get_cached_line_text(SUBJ_LINE, false));
+}
+
+TEST_F(OverviewTest, incompleteRemoteOverviewDoesNotConfirmGaps)
+{
+    const auto        connection = std::make_shared<testing::StrictMock<MockNNTPConnection>>();
+    const std::string date{"Tue, 01 Jan 2019 00:00:00 GMT"};
+    g_nntp.link.connection = connection;
+    g_nntp.link.capabilities.available = true;
+    g_nntp.link.capabilities.add("OVER");
+    m_data_source.m_over_dir.clear();
+    m_data_source.m_flags |= DF_REMOTE;
+    g_last_art = ArticleNum{2};
+    m_group.m_ng_max = g_last_art;
+    g_cache.ptr(ArticleNum{1})->m_flags = AF_EXISTS;
+    g_cache.ptr(ArticleNum{2})->m_flags = AF_EXISTS;
+    g_progress.todo = 2;
+    EXPECT_CALL(*connection, write_line(testing::StrEq("OVER 1-2"), testing::_));
+    EXPECT_CALL(*connection, read_line(testing::_))
+        .WillOnce(testing::Return("224 overview follows"))
+        .WillOnce(testing::Return("2\tSecond\tAlice\t" + date + "\t<second@example.test>\t\t100\t1"))
+        .WillOnce(
+            [](error_code_t &error)
+            {
+                error = boost::asio::error::eof;
+                return std::string{};
+            });
+
+    const bool loaded = ov_data(ArticleNum{1}, ArticleNum{2}, false);
+
+    EXPECT_FALSE(loaded);
+    EXPECT_TRUE(g_cache.exists(ArticleNum{1}));
+    EXPECT_LT(g_cache.last_cached, ArticleNum{2});
 }
 
 TEST_F(OverviewTest, initDoesNotProbeMissingOverviewCapability)

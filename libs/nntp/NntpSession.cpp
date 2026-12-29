@@ -245,6 +245,30 @@ NNTPGetsResult NntpSession::gets(std::string &line, int len)
     return NGSR_PARTIAL_LINE;
 }
 
+NntpListRowStatus NntpSession::read_list_row(std::string &row)
+{
+    if (!link.connection)
+    {
+        return NntpListRowStatus::TRANSPORT_FAILURE;
+    }
+    error_code_t error;
+    {
+        const SigIntHolder holder;
+        row = read_line(error);
+    }
+    if (error)
+    {
+        gets_clear_buffer();
+        link.flags |= NNTP_NEW_CMD_OK;
+        return NntpListRowStatus::TRANSPORT_FAILURE;
+    }
+    if (row.size() >= 2 && row.compare(row.size() - 2, 2, "\r\n") == 0)
+    {
+        row.resize(row.size() - 2);
+    }
+    return at_list_end(row) ? NntpListRowStatus::TERMINATOR : NntpListRowStatus::RECORD;
+}
+
 void NntpSession::gets_clear_buffer()
 {
     gets_line.clear();
