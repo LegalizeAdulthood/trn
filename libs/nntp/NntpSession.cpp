@@ -210,9 +210,8 @@ read_it:
 }
 
 // This returns 1 when it reads a full line, 0 if it reads a partial
-// line, and -2 on EOF/error.  The maximum length includes a spot for
-// the null-terminator, and we need room for our "\r\n"-stripping code
-// to work right, so "len" MUST be at least 3.
+// line, and -2 on EOF/error. A full line may contain len bytes.
+// Partial fragments contain len - 1 bytes. The limit must exceed one.
 //
 NNTPGetsResult NntpSession::gets(std::string &line, int len)
 {
@@ -240,8 +239,9 @@ NNTPGetsResult NntpSession::gets(std::string &line, int len)
         return NGSR_FULL_LINE;
     }
 
-    line.assign(gets_line, 0, static_cast<std::size_t>(len - 1));
-    gets_line = gets_line.substr(len);
+    const std::size_t fragment_size = static_cast<std::size_t>(len - 1);
+    line.assign(gets_line, 0, fragment_size);
+    gets_line.erase(0, fragment_size);
     return NGSR_PARTIAL_LINE;
 }
 

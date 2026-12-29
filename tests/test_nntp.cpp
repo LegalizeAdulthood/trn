@@ -716,11 +716,22 @@ TEST_F(NNTPGetStringTest, string_partial_line_continues_from_saved_text)
     EXPECT_EQ(NGSR_PARTIAL_LINE, g_nntp.gets(line, 5));
     EXPECT_EQ("this", line);
     EXPECT_EQ(NGSR_PARTIAL_LINE, g_nntp.gets(line, 5));
-    EXPECT_EQ("does", line);
+    EXPECT_EQ(" doe", line);
     EXPECT_EQ(NGSR_PARTIAL_LINE, g_nntp.gets(line, 5));
-    EXPECT_EQ("not ", line);
+    EXPECT_EQ("s no", line);
     EXPECT_EQ(NGSR_FULL_LINE, g_nntp.gets(line, 5));
-    EXPECT_EQ("it", line);
+    EXPECT_EQ("t fit", line);
+}
+
+TEST_F(NNTPGetStringTest, returnsALineAtTheExactLimitAsComplete)
+{
+    EXPECT_CALL(*m_connection, read_line(_)).WillOnce(Return("12345"));
+    std::string line;
+
+    const NNTPGetsResult result = g_nntp.gets(line, 5);
+
+    EXPECT_EQ(NGSR_FULL_LINE, result);
+    EXPECT_EQ("12345", line);
 }
 
 TEST_F(NNTPGetStringTest, string_error_leaves_line_unchanged)
