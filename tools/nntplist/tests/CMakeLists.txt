@@ -30,3 +30,21 @@ add_test(NAME nntplist-empty-server-port-uses-local-list
 set_tests_properties(nntplist-empty-server-port-uses-local-list
     PROPERTIES LABELS trn
 )
+
+add_test(NAME nntplist-invalid-arguments-preserve-output
+    COMMAND "${CMAKE_COMMAND}"
+        "-DTEST_COMMAND=$<TARGET_FILE:nntplist>"
+        "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/invalid-arguments-output"
+        "-DARGUMENT=-z"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/PreserveOutput.cmake"
+)
+set_tests_properties(nntplist-invalid-arguments-preserve-output PROPERTIES LABELS trn)
+
+add_test(NAME nntplist-unknown-local-list-preserves-output
+    COMMAND "${CMAKE_COMMAND}"
+        "-DTEST_COMMAND=$<TARGET_FILE:nntplist>"
+        "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/unknown-local-output"
+        "-DARGUMENT=not-a-list"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/PreserveOutput.cmake"
+)
+set_tests_properties(nntplist-unknown-local-list-preserves-output PROPERTIES LABELS trn)

@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
 {
     std::string_view action;
     std::string_view wildarg;
-    std::FILE *out_fp{};
+    const char      *output_path{};
 
     while (--argc)
     {
@@ -43,17 +43,11 @@ int main(int argc, char *argv[])
             {
             case 'o':
             {
-                if (out_fp || !--argc)
+                if (output_path || !--argc)
                 {
                     usage();
                 }
-                const char *output_file = *++argv;
-                out_fp = std::fopen(output_file, "w");
-                if (out_fp == nullptr)
-                {
-                    std::perror(output_file);
-                    std::exit(1);
-                }
+                output_path = *++argv;
                 break;
             }
 
@@ -83,11 +77,6 @@ int main(int argc, char *argv[])
     {
         action = {};
     }
-    if (!out_fp)
-    {
-        out_fp = stdout;
-    }
-
     env_init(true);
 
     std::string server_name = get_env_var("NNTPSERVER");
@@ -117,7 +106,48 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (!s_server_name.empty())
+    const bool       remote = !s_server_name.empty();
+    std::string_view local_file;
+    if (!remote)
+    {
+        if (action.empty())
+        {
+            local_file = ACTIVE;
+        }
+        else if (string_case_equal(action, "active.times"))
+        {
+            local_file = ACTIVE_TIMES;
+        }
+        else if (string_case_equal(action, "newsgroups"))
+        {
+            local_file = GROUP_DESC;
+        }
+        else if (string_case_equal(action, "subscriptions"))
+        {
+            local_file = SUBSCRIPTIONS;
+        }
+        else if (string_case_equal(action, "overview.fmt"))
+        {
+            local_file = OVERVIEW_FMT;
+        }
+        if (local_file.empty())
+        {
+            fmt::print(stderr, "Don't know how to list `{}' from your local system.\n", action);
+            return 1;
+        }
+    }
+    std::FILE *out_fp = stdout;
+    if (output_path)
+    {
+        out_fp = std::fopen(output_path, "w");
+        if (!out_fp)
+        {
+            std::perror(output_path);
+            return 1;
+        }
+    }
+
+    if (remote)
     {
         if (init_nntp() < 0 //
             || nntp_connect(s_server_name, false) <= 0)
@@ -165,32 +195,6 @@ int main(int argc, char *argv[])
     }
     else
     {
-        std::string_view local_file;
-        if (action.empty())
-        {
-            local_file = ACTIVE;
-        }
-        else if (string_case_equal(action, "active.times"))
-        {
-            local_file = ACTIVE_TIMES;
-        }
-        else if (string_case_equal(action, "newsgroups"))
-        {
-            local_file = GROUP_DESC;
-        }
-        else if (string_case_equal(action, "subscriptions"))
-        {
-            local_file = SUBSCRIPTIONS;
-        }
-        else if (string_case_equal(action, "overview.fmt"))
-        {
-            local_file = OVERVIEW_FMT;
-        }
-        if (local_file.empty())
-        {
-            fmt::print(stderr, "Don't know how to list `{}' from your local system.\n", action);
-            exit(1);
-        }
         std::ifstream input{file_exp(local_file)};
         if (!input)
         {
