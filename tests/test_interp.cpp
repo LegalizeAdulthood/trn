@@ -4313,6 +4313,7 @@ TEST_F(InterpolatorNewsgroupTest, normalSaveCanRejectMailboxPrompt)
 
 TEST_F(InterpolatorNewsgroupTest, interactiveSaveAbortRecordsArticleReason)
 {
+    ValueSaver<char> erase_char{g_erase_char, '\b'};
     std::string command{"s"};
     command.push_back(FINISH_CMD);
     g_pushback.push('\b');
@@ -4327,6 +4328,7 @@ TEST_F(InterpolatorNewsgroupTest, interactiveSaveAbortRecordsArticleReason)
 
 TEST_F(InterpolatorNewsgroupTest, performPropagatesInteractiveSaveAbort)
 {
+    ValueSaver<char> erase_char{g_erase_char, '\b'};
     std::string command{"s"};
     command.push_back(FINISH_CMD);
     g_pushback.push('\b');
