@@ -1,18 +1,17 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/ngsrch.h>
-
+#include <trn/NewsgroupSearchContext.h>
+//
 #include <trn/addng.h>
 #include <trn/final.h>
-#include <trn/intrp.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
+#include <trn/ngsrch.h>
 #include <trn/rt-page.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
 #include <trn/terminal.h>
-#include <trn/trn.h>
 
 #include <gtest/gtest.h>
 

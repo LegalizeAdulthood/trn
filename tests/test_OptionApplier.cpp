@@ -1,7 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include <trn/OptionApplier.h>
 
+#include <trn/OptionApplier.h>
+//
 #include <trn/art.h>
 #include <trn/artio.h>
 #include <trn/IniSectionValues.h>

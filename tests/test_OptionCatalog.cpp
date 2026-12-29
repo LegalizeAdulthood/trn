@@ -1,7 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include <trn/OptionCatalog.h>
 
+#include <trn/OptionCatalog.h>
+//
 #include <trn/IniSchema.h>
 
 #include <gtest/gtest.h>

@@ -2,6 +2,8 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/rt-page.h>
+//
+#include <support/mock_env.h>
 
 #include <trn/cache.h>
 #include <trn/ngdata.h>
@@ -10,8 +12,6 @@
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/utf.h>
-
-#include <support/mock_env.h>
 
 #include <gtest/gtest.h>
 

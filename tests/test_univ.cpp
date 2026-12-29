@@ -2,14 +2,13 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/univ.h>
+//
+#include <tests/test_config.h>
 
 #include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/rt-page.h>
-#include <trn/util.h>
 #include <util/util2.h>
-
-#include <tests/test_config.h>
 
 #include <gtest/gtest.h>
 

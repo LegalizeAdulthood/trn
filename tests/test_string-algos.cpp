@@ -1,7 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include <trn/string-algos.h>
 
+#include <trn/string-algos.h>
+//
 #include <config/common.h>
 
 #include <gtest/gtest.h>

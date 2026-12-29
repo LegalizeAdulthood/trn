@@ -1,6 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/ArticleOrder.h>
+//
 #include <trn/cache.h>
 #include <trn/ngdata.h>
 #include <trn/rt-page.h>

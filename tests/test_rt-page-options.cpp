@@ -1,12 +1,13 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/rt-page.h>
+//
 #include <support/NewsgroupPageState.h>
 
 #include <trn/OptionCatalog.h>
 #include <trn/OptionDraft.h>
 #include <trn/respond.h>
-#include <trn/rt-page.h>
 
 #include <algorithm>
 #include <iomanip>

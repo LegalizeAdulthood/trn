@@ -2,7 +2,7 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/respond-internal.h>
-
+//
 #include <gtest/gtest.h>
 
 #include <string_view>

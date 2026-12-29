@@ -6,13 +6,11 @@
 #ifndef TRN_SCOREFILE_H
 #define TRN_SCOREFILE_H
 
-#include <trn/head.h>
+#include <config/typedef.h>
 #include <trn/ScoreFileCache.h>
 #include <trn/ScoreRuleCompiler.h>
 #include <trn/ScoreRules.h>
 
-#include <cstddef>
-#include <filesystem>
 #include <string_view>
 
 class CompiledRegex;

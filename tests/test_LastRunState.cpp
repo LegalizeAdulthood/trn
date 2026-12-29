@@ -1,15 +1,16 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/last.h>
+#include <trn/LastRunState.h>
+//
+#include <tests/test_config.h>
 
 #include <config/common.h>
 #include <trn/init.h>
+#include <trn/last.h>
 #include <trn/trn.h>
 #include <util/env.h>
 #include <util/util2.h>
-
-#include <tests/test_config.h>
 
 #include <gtest/gtest.h>
 

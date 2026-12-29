@@ -1,9 +1,10 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/SelectorSession.h>
+//
 #include <support/NewsgroupPageState.h>
 
-#include <config/common.h>
 #include <trn/cache.h>
 #include <trn/hash.h>
 #include <trn/rt-page.h>

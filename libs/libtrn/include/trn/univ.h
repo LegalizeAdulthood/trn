@@ -15,8 +15,6 @@
 #include <trn/UniversalMenuLoader.h>
 #include <trn/VirtualGroupBuilder.h>
 
-#include <cstddef>
-#include <cstdint>
 #include <filesystem>
 #include <string_view>
 

@@ -7,10 +7,7 @@
 
 #include <config/typedef.h>
 
-#include <fmt/format.h>
-
-#include <cctype>
-#include <cstdio>
+#include <functional>
 #include <string_view>
 
 ArticleSearchContext   g_art_search;

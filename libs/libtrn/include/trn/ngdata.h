@@ -9,7 +9,6 @@
 #include <trn/NewsgroupData.h>
 #include <trn/NewsgroupOrder.h>
 
-#include <cstdint>
 #include <string>
 #include <vector>
 

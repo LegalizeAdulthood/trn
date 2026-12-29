@@ -20,10 +20,6 @@
 
 #include <fmt/format.h>
 
-#include <cctype>
-#include <cstdio>
-#include <cstring>
-#include <ctime>
 #include <string>
 
 ArticlePager    g_pager;                  //

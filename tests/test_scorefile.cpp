@@ -2,7 +2,11 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/scorefile-internal.h>
+//
+#include <support/mock_env.h>
+#include <tests/test_config.h>
 
+#include <config/common.h>
 #include <trn/Article.h>
 #include <trn/cache.h>
 #include <trn/datasrc.h>
@@ -15,12 +19,6 @@
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <util/env.h>
-#include <util/util2.h>
-
-#include <config/common.h>
-#include <tests/test_config.h>
-
-#include <support/mock_env.h>
 
 #include <gtest/gtest.h>
 

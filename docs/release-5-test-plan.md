@@ -37,7 +37,8 @@ Status key:
   `man/trn.1`.
 - Global KILL file: Automated plus manual.  Verify default and configured
   global paths in `tests/test_kfile.cpp`, regex behavior in
-  `tests/test_search.cpp`, and one manual startup check with `KILLGLOBAL`.
+  `tests/test_CompiledRegex.cpp`, and one manual startup check with
+  `KILLGLOBAL`.
 - Local KILL file: Automated plus manual.  Verify local path creation and
   command application in `tests/test_kfile.cpp`, then run one manual
   newsgroup check with `KILLLOCAL`.
@@ -138,7 +139,7 @@ named runtime test for behavior.
   in `config/tests/cmake/test_tool_path_defaults.cmake` and one manual
   shell escape.
 - `SUBJLINE`: Automated.  Verify subject-line override behavior in
-  `tests/test_subject.cpp`.
+  `tests/test_Article.cpp`.
 - `SUPERSEDEHEADER`: Automated plus manual.  Verify supersede output in
   `tests/test_interp.cpp`.
 - `TERM`: Manual plus terminal tests.  Verify terminal behavior in
@@ -175,8 +176,9 @@ named runtime test for behavior.
   `tests/test_art.cpp`, terminal input in `tests/test_terminal.cpp`, and
   one manual long-article paging smoke test.
 - Charset conversion: Deferred.  Current header decoding coverage lives in
-  `tests/test_cache.cpp` and MIME decoding in `tests/test_mime.cpp`; the
-  release-5 charset pipeline work is tracked by slices 31 through 35.
+  `tests/test_cache.cpp` and MIME decoding in
+  `tests/test_MimeCapRegistry.cpp`. Slices 31 through 35 track the
+  release-5 charset pipeline work.
 - `e` shell-archive extraction: Manual.  Verify with an article containing
   a shell archive, `UNSHAR`, `HelpFiles/hints`, and the extract sections in
   `man/trn.1`.
@@ -211,7 +213,7 @@ named runtime test for behavior.
   and `man/trn.1`; parser behavior is covered by `tests/test_sw.cpp` and
   option behavior by `tests/test_opt.cpp`.
 - Missing scoring help: Deferred.  Existing scoring behavior is covered by
-  `tests/test_score-easy.cpp`, `tests/test_scorefile.cpp`,
+  `tests/test_ScoringSession.cpp`, `tests/test_scorefile.cpp`,
   `tests/test_scoresave.cpp`, and `tests/test_scmd.cpp`, but the help text
   is not a complete current guide to the scoring option surface.
 - Stale selector help: Obsolete as a release gate.  The old

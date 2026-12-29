@@ -2,24 +2,21 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/decode.h>
+//
+#include <tests/test_config.h>
 
 #include <config/common.h>
-
 #include <trn/Article.h>
 #include <trn/artio.h>
-#include <trn/artstate.h>
 #include <trn/cache.h>
 #include <trn/datasrc.h>
 #include <trn/file-contents.h>
 #include <trn/head.h>
 #include <trn/mime.h>
-#include <trn/mime.h>
 #include <trn/Subject.h>
 #include <trn/util.h>
 #include <trn/yenc.h>
 #include <util/env.h>
-
-#include <tests/test_config.h>
 
 #include <gtest/gtest.h>
 

@@ -9,7 +9,6 @@
 #include <trn/HeaderRules.h>
 #include <trn/ParsedHeaderContext.h>
 
-#include <array>
 #include <cstdint>
 #include <string>
 #include <string_view>

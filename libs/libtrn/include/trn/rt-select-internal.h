@@ -5,7 +5,8 @@
 #ifndef TRN_RT_SELECT_INTERNAL_H
 #define TRN_RT_SELECT_INTERNAL_H
 
-#include <trn/rt-select.h>
+#include <config/config2.h>
+#include <trn/SelectorSession.h>
 #include <trn/terminal.h>
 
 #include <string>

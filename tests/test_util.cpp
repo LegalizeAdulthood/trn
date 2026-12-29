@@ -1,18 +1,18 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/util.h>
+//
+#include <support/mock_env.h>
+#include <tests/test_config.h>
+
 #include <config/common.h>
 #include <config/shell.h>
 #include <config/SigIntHolder.h>
 #include <trn/init.h>
 #include <trn/terminal.h>
-#include <trn/util.h>
 #include <util/env.h>
 #include <util/util2.h>
-
-#include <tests/test_config.h>
-
-#include <support/mock_env.h>
 
 #include <gtest/gtest.h>
 

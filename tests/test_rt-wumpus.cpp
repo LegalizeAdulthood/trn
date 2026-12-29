@@ -2,6 +2,9 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/rt-wumpus.h>
+//
+#include <support/UnderlineFixture.h>
+#include <tests/test_config.h>
 
 #include <trn/art.h>
 #include <trn/Article.h>
@@ -20,10 +23,6 @@
 #include <trn/univ.h>
 #include <trn/utf.h>
 #include <util/env.h>
-
-#include <tests/test_config.h>
-
-#include <support/UnderlineFixture.h>
 
 #include <gtest/gtest.h>
 

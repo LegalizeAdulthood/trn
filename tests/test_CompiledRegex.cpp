@@ -1,14 +1,13 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/search.h>
-
 #include <trn/CompiledRegex.h>
+//
+#include <trn/search.h>
 
 #include <gtest/gtest.h>
 
 #include <cstddef>
-#include <ostream>
 #include <string>
 #include <string_view>
 #include <utility>

@@ -1,8 +1,9 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/ColorOutputContext.h>
+//
 #include <trn/color.h>
-
 #include <trn/terminal.h>
 
 #include <gtest/gtest.h>

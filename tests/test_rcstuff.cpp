@@ -1,6 +1,10 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/rcstuff.h>
+//
+#include <support/MockNNTPConnection.h>
+#include <tests/test_config.h>
 
 #include <trn/datasrc.h>
 #include <trn/final.h>
@@ -14,12 +18,8 @@
 #include <trn/trn.h>
 #include <util/env.h>
 
-#include <tests/test_config.h>
-
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-
-#include <support/MockNNTPConnection.h>
 
 #include <filesystem>
 #include <fstream>

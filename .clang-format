@@ -55,8 +55,8 @@ IncludeCategories:
   # Private implementation headers.
   - Regex:           '^<internal/'
     Priority:        1
-  # Local test headers sometimes use angle brackets.
-  - Regex:           '^<(support/|mock_env[.]h>|test_[^/]*[.]h>)'
+  # Local test headers, including generated headers under tests/.
+  - Regex:           '^<(support/|tests/|mock_env[.]h>|test_[^/]*[.]h>)'
     Priority:        1
   # Quoted third-party headers precede the generic private-header rule.
   - Regex:           '^"(boost|fmt|gmock|gtest|strong_type)/'

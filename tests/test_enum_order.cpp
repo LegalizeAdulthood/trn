@@ -1,8 +1,9 @@
 // This software is copyrighted as detailed in the LICENSE file.
+
 #include <config/common.h>
 #include <trn/color.h>
-#include <trn/opt.h>
 #include <trn/head.h>
+#include <trn/opt.h>
 
 #include <gtest/gtest.h>
 

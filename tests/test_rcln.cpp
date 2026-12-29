@@ -1,16 +1,17 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/rcln.h>
+//
+#include <tests/test_config.h>
+
 #include <config/common.h>
 #include <trn/datasrc.h>
 #include <trn/hash.h>
 #include <trn/ngdata.h>
-#include <trn/rcln.h>
 #include <trn/rcstuff.h>
 
 #include <gtest/gtest.h>
-
-#include <tests/test_config.h>
 
 #include <cstddef>
 #include <filesystem>

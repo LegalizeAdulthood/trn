@@ -5,9 +5,8 @@
 #ifndef TRN_NGSTUFF_INTERNAL_H
 #define TRN_NGSTUFF_INTERNAL_H
 
-#include <trn/ngstuff.h>
-
 #include <functional>
+#include <string_view>
 
 // Internal entry points for testing purposes.
 

@@ -1,6 +1,7 @@
 // This software is copyrighted as detailed in the LICENSE file.
-#include <trn/util.h>
 
+#include <trn/util.h>
+//
 #include <tests/test_config.h>
 
 #include <gtest/gtest.h>

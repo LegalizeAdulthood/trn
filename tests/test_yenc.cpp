@@ -1,8 +1,9 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <support/YencFixture.h>
 #include <trn/yenc.h>
+//
+#include <support/YencFixture.h>
 
 #include <gtest/gtest.h>
 

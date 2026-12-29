@@ -1,7 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include <trn/OptionDraft.h>
 
+#include <trn/OptionDraft.h>
+//
 #include <gtest/gtest.h>
 
 #include <optional>

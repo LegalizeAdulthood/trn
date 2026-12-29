@@ -2,7 +2,7 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/trn.h>
-
+//
 #include <config/get_user_info.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
@@ -24,7 +24,6 @@
 #include <trn/kfile.h>
 #include <trn/last.h>
 #include <trn/mime.h>
-#include <trn/ng-internal.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/ngsrch.h>
@@ -48,7 +47,6 @@
 #include <trn/scoresave.h>
 #include <trn/search.h>
 #include <trn/smisc.h>
-#include <trn/sorder.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>
 #include <trn/univ.h>

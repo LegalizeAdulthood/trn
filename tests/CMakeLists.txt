@@ -11,17 +11,42 @@ get_target_property(TRN_TEST_WINDOWS_MBOX_SAVER data TRN_GENERATED_MBOX_SAVER_FI
 configure_trn_test_data()
 
 add_subdirectory(support)
+target_include_directories(test-support PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/include")
 
 add_executable(trn-test
     test_ActiveRecordEditor.cpp
     test_addng.cpp
+    test_Article.cpp
+    test_ArticleInput.cpp
+    test_ArticleOrder.cpp
+    test_ArticleScanSession.cpp
+    test_BulkCommandStatus.cpp
+    test_CharSubstitution.cpp
+    test_ColorOutputContext.cpp
+    test_CompiledRegex.cpp
+    test_DataSource.cpp
+    test_GroupArticleCache.cpp
+    test_KillFileProcessor.cpp
+    test_LastRunState.cpp
+    test_MimeCapRegistry.cpp
+    test_MimeContext.cpp
+    test_MimeSection.cpp
+    test_NewsgroupData.cpp
+    test_NewsgroupSearchContext.cpp
+    test_NewsrcCheckpoint.cpp
+    test_NntpCapabilities.cpp
+    test_NntpSession.cpp
+    test_OptionEditSession.cpp
+    test_ReadingNavigation.cpp
+    test_ScoringSession.cpp
+    test_SelectorSession.cpp
+    test_SourceFile.cpp
     test_art.cpp
     test_autosub.cpp
     test_artsrch.cpp
     test_artio.cpp
     test_bits.cpp
     test_cache.cpp
-    test_color.cpp
     test_current_time.cpp
     test_DataSourceConfig.cpp
     test_datasrc.cpp
@@ -31,7 +56,8 @@ add_executable(trn-test
     test_final.cpp
     test_flags.cpp
     test_getwd.cpp
-    test_hash.cpp
+    test_HashLookupCursor.cpp
+    test_HashTable.cpp
     test_head.cpp
     test_IniDocument.cpp
     test_IniSchema.cpp
@@ -41,15 +67,11 @@ add_executable(trn-test
     test_init.cpp
     test_interp.cpp
     test_kfile.cpp
-    test_last.cpp
     test_makedir.cpp
-    test_mime.cpp
     test_moderators.cpp
     test_MockNntpServer.cpp
     test_nntp.cpp
     test_ng.cpp
-    test_ngsrch.cpp
-    test_ngdata.cpp
     test_ngstuff.cpp
     test_opt.cpp
     test_OptionApplier.cpp
@@ -59,7 +81,6 @@ add_executable(trn-test
     test_rcln.cpp
     test_rcstuff.cpp
     test_respond.cpp
-    test_rthread.cpp
     test_rt-page.cpp
     test_rt-page-deferred-newsgroups.cpp
     test_rt-page-newsgroups.cpp
@@ -71,17 +92,11 @@ add_executable(trn-test
     test_rt-select.cpp
     test_rt-util.cpp
     test_rt-wumpus.cpp
-    test_score-easy.cpp
     test_scorefile.cpp
     test_scoresave.cpp
-    test_search.cpp
-    test_sel_command.cpp
-    test_sadisp.cpp
     test_scmd.cpp
-    test_sorder.cpp
     test_SourceCheckpoint.cpp
     test_string-algos.cpp
-    test_subject.cpp
     test_sw.cpp
     test_terminal.cpp
     test_trn.cpp

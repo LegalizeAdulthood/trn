@@ -23,7 +23,6 @@
 #include <fmt/format.h>
 
 #include <algorithm>
-#include <cstdio>
 
 void ArticleScanSession::init_context(int cnum, ScanContextType type)
 {

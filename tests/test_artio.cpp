@@ -2,7 +2,7 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/artio.h>
-
+//
 #include <support/MockNntpServer.h>
 #include <tests/test_config.h>
 

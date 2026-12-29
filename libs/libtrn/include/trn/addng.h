@@ -9,7 +9,6 @@
 #include <trn/AddGroupTable.h>
 
 #include <cstddef>
-#include <cstdint>
 #include <string>
 #include <string_view>
 

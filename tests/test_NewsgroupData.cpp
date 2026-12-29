@@ -1,12 +1,13 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/ngdata.h>
+#include <trn/NewsgroupData.h>
+//
+#include <tests/test_config.h>
 
 #include <trn/datasrc.h>
+#include <trn/ngdata.h>
 #include <trn/rcstuff.h>
-
-#include <tests/test_config.h>
 
 #include <gtest/gtest.h>
 

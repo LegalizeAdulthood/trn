@@ -7,11 +7,6 @@
 
 #include <trn/NewsgroupRestrictions.h>
 
-// TODO: why does this need to be here?
-#ifndef NBRA
-#include <trn/CompiledRegex.h>
-#endif
-
 extern NewsgroupRestrictions g_only;
 extern char g_empty_only_char;
 

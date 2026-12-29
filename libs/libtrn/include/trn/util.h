@@ -10,7 +10,6 @@
 #include <trn/utf.h>
 
 #include <cstdio>
-#include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <string>

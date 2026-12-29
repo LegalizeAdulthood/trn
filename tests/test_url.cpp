@@ -2,10 +2,10 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/url.h>
+//
+#include <tests/test_config.h>
 
 #include <trn/file-contents.h>
-
-#include <tests/test_config.h>
 
 #include <boost/asio.hpp>
 #include <gtest/gtest.h>

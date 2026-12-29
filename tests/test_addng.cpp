@@ -1,6 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/addng.h>
+//
 #include <support/MockNNTPConnection.h>
 #include <tests/test_config.h>
 

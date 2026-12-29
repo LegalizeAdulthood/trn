@@ -2,6 +2,9 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/artsrch.h>
+//
+#include <support/mock_env.h>
+#include <tests/test_config.h>
 
 #include <trn/art.h>
 #include <trn/artio.h>
@@ -16,10 +19,6 @@
 #include <trn/Subject.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
-
-#include <tests/test_config.h>
-
-#include <support/mock_env.h>
 
 #include <gtest/gtest.h>
 

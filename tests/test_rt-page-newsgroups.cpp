@@ -2,12 +2,15 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/rt-page.h>
+//
+#include <support/mock_env.h>
+#include <support/NewsgroupPageState.h>
+#include <support/test_descriptors.h>
 
 #include <config/common.h>
 #include <trn/addng.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
-#include <trn/intrp.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/ngsrch.h>
@@ -17,15 +20,10 @@
 #include <trn/rt-select-internal.h>
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
-#include <trn/search.h>
 #include <trn/smisc.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/univ.h>
-
-#include <support/mock_env.h>
-#include <support/NewsgroupPageState.h>
-#include <support/test_descriptors.h>
 
 #include <gtest/gtest.h>
 

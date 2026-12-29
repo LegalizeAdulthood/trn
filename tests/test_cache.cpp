@@ -3,11 +3,10 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/cache.h>
-
+//
 #include <config/common.h>
-
-#include <trn/head.h>
 #include <trn/rt-util.h>
 #include <trn/utf.h>
 
@@ -153,24 +152,6 @@ TEST_F(HeaderCharsetTest, nameCompressionUsesUtf8WithStaleLegacyCharset)
     utf_init(CHARSET_NAME_ISO8859_1, CHARSET_NAME_ASCII);
 
     EXPECT_EQ("\xC3\xA9", compress_from(decode_header("=?Latin1?Q?=E9?= <a@example.com>"), 1));
-}
-
-TEST(ArticleCacheTest, setCachedLineParsesLineCount)
-{
-    Article article{};
-
-    article.set_cached_line(LINES_LINE, "42junk");
-
-    EXPECT_EQ(42, article.m_lines);
-}
-
-TEST(ArticleCacheTest, setCachedLineParsesByteCount)
-{
-    Article article{};
-
-    article.set_cached_line(BYTES_LINE, "1234junk");
-
-    EXPECT_EQ(1234, article.m_bytes);
 }
 
 class DectrlTest : public Test

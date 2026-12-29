@@ -1,16 +1,16 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/ngdata.h>
-#include <trn/cache.h>
-#include <trn/score.h>
 #include <trn/scoresave.h>
-#include <trn/scanart.h>
-#include <trn/trn.h>
-
+//
+#include <support/mock_env.h>
 #include <tests/test_config.h>
 
-#include <support/mock_env.h>
+#include <trn/cache.h>
+#include <trn/ngdata.h>
+#include <trn/scanart.h>
+#include <trn/score.h>
+#include <trn/trn.h>
 
 #include <gtest/gtest.h>
 

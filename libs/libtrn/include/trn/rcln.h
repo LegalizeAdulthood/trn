@@ -5,6 +5,7 @@
 #ifndef TRN_RCLN_H
 #define TRN_RCLN_H
 
+#include <config/config.h>
 #include <config/typedef.h>
 
 #include <string_view>

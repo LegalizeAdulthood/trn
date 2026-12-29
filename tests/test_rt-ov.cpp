@@ -2,10 +2,13 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/rt-ov.h>
-
-#include <nntp/nntpclient.h>
+//
+#include <support/MockNNTPConnection.h>
+#include <tests/test_config.h>
 
 #include <config/common.h>
+#include <nntp/nntpclient.h>
+#include <parsedate/parsedate.h>
 #include <trn/Article.h>
 #include <trn/cache.h>
 #include <trn/datasrc.h>
@@ -16,14 +19,9 @@
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/trn.h>
-#include <tests/test_config.h>
-
-#include <parsedate/parsedate.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-
-#include <support/MockNNTPConnection.h>
 
 #include <filesystem>
 #include <fstream>

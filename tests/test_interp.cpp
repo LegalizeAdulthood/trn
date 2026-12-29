@@ -2,7 +2,7 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/intrp.h>
-
+//
 #include <support/mock_env.h>
 #include <support/MockNNTPConnection.h>
 #include <support/MockNntpServer.h>
@@ -54,7 +54,6 @@
 #include <trn/utf.h>
 #include <trn/util.h>
 #include <util/env-internal.h>
-#include <util/util2.h>
 
 #include <gtest/gtest.h>
 
@@ -62,7 +61,6 @@
 #include <array>
 #include <cctype>
 #include <cerrno>
-#include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <iomanip>

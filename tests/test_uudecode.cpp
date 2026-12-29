@@ -2,10 +2,10 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/uudecode.h>
+//
+#include <tests/test_config.h>
 
 #include <trn/file-contents.h>
-
-#include <tests/test_config.h>
 
 #include <gtest/gtest.h>
 

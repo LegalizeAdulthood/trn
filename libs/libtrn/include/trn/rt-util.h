@@ -8,7 +8,6 @@
 #include <trn/BulkCommandStatus.h>
 #include <trn/ProgressDisplay.h>
 
-#include <ctime>
 #include <string>
 #include <string_view>
 

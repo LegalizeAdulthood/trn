@@ -7,11 +7,13 @@ else()
 endif()
 
 add_library(test-support STATIC
+    HashTableOwner.cpp include/support/HashTableOwner.h
     MockEnvironment.cpp include/support/MockEnvironment.h
     MockNntpServer.cpp include/support/MockNntpServer.h
     NewsgroupPageDisplayState.cpp include/support/NewsgroupPageDisplayState.h
     NewsgroupPageState.cpp include/support/NewsgroupPageState.h
     NewsgroupPageStateTest.cpp include/support/NewsgroupPageStateTest.h
+    SourceFileTest.cpp include/support/SourceFileTest.h
     ${test_descriptors_source} include/support/test_descriptors.h
     include/support/MockNNTPConnection.h
     include/support/NntpTestCertificate.h

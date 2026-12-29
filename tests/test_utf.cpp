@@ -4,13 +4,14 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/utf.h>
+//
 #include <config/common.h>
 #include <trn/cache.h>
 #include <trn/charsubst.h>
 #include <trn/CharSubstitution.h>
 #include <trn/IniSection.h>
 #include <trn/trn.h>
-#include <trn/utf.h>
 
 #include <gtest/gtest.h>
 
@@ -727,18 +728,9 @@ INSTANTIATE_TEST_SUITE_P(InvalidKeysAndReplacement, InvalidUnicodeSectionTest,
                                 "U+2019 = new\nU+1234567 = bad\n", "U+2019 = new\nU+201G = bad\n",
                                 "U+2019 = new\nU+D800 = bad\n", "U+2019 = new\nU+110000 = bad\n", "U+2019 = \xFF\n"));
 
-TEST(UnicodeSubstitutionTest, instancesOwnTheirMappingSnapshot)
-{
-    UnicodeSubstitutionProfile profile;
-    ASSERT_TRUE(profile.configure(IniSection{"unicode substitutions", {}, "U+2019 = old\n"}));
-    CharSubstitution previous{'u', profile};
-    ASSERT_TRUE(profile.configure(IniSection{"unicode substitutions", {}, "U+2019 = new\n"}));
-    EXPECT_EQ("old", previous.substitute("\xE2\x80\x99"));
-    EXPECT_EQ("new", CharSubstitution('u', profile).substitute("\xE2\x80\x99"));
-}
-
 namespace
 {
+
 struct UnicodeAsciiCase
 {
     const char      *name;
@@ -885,19 +877,6 @@ TEST_P(MalformedUnicodeRecoveryTest, recoversWithoutLosingTheFollowingMapping)
 }
 
 INSTANTIATE_TEST_SUITE_P(MalformedInputs, MalformedUnicodeRecoveryTest, ValuesIn(INVALID_UTF8));
-
-TEST(UnicodeSubstitutionTest, preservesUnmappedScalarsAndEmbeddedNul)
-{
-    const std::string_view input{"\0\xC4\x80\xE4\xB8\xAD\xCC\x81\xF0\x9F\x98\x9A", 12};
-    EXPECT_EQ(input, CharSubstitution('u', {}).substitute(input));
-}
-
-TEST(UnicodeSubstitutionTest, replacementTextIsNotRecursivelySubstituted)
-{
-    UnicodeSubstitutionProfile profile;
-    ASSERT_TRUE(profile.configure(IniSection{"unicode substitutions", {}, "U+2019 = \xE2\x80\x94\nU+2014 = nested\n"}));
-    EXPECT_EQ("\xE2\x80\x94", CharSubstitution('u', profile).substitute("\xE2\x80\x99"));
-}
 
 TEST(CharSubstTest, transliteratesLatin1ToAscii)
 {

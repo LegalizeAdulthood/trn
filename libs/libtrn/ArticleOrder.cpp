@@ -17,7 +17,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdlib>
 
 static int article_order_date(const Article **art1, const Article **art2)
 {

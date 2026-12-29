@@ -5,18 +5,11 @@
 #ifndef TRN_DATASRC_H
 #define TRN_DATASRC_H
 
-#include <nntp/nntpclient.h>
 #include <trn/DataSource.h>
-#include <trn/enum-flags.h>
-#include <trn/rt-ov.h>
-#include <trn/SourceFile.h>
 
 #include <cstddef>
-#include <cstdint>
-#include <cstdio>
 #include <ctime>
 #include <filesystem>
-#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>

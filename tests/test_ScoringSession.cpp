@@ -1,8 +1,9 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <trn/ScoringSession.h>
+//
 #include <trn/score-easy.h>
-
 #include <trn/score.h>
 #include <trn/terminal.h>
 

@@ -8,7 +8,6 @@
 #include <trn/MimeCapRegistry.h>
 #include <trn/MimeContext.h>
 
-#include <cstdint>
 #include <cstdio>
 #include <optional>
 #include <string>
