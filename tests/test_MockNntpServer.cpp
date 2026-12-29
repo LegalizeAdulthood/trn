@@ -1,7 +1,7 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include "support/MockNntpServer.h"
+#include <support/MockNntpServer.h>
 
 #include <gtest/gtest-spi.h>
 #include <gtest/gtest.h>

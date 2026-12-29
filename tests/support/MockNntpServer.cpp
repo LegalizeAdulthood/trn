@@ -1,13 +1,13 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include "support/MockNntpServer.h"
-#include "support/NntpTestCertificate.h"
+#include <support/MockNntpServer.h>
 
-#include <gtest/gtest.h>
+#include <support/NntpTestCertificate.h>
 
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
 #include <boost/system/error_code.hpp>
+#include <gtest/gtest.h>
 
 #include <deque>
 #include <mutex>

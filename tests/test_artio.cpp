@@ -4,7 +4,7 @@
 #include <trn/artio.h>
 
 #include <support/MockNntpServer.h>
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>

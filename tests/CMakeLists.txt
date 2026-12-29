@@ -10,30 +10,9 @@ get_target_property(TRN_TEST_WINDOWS_NORM_SAVER data TRN_GENERATED_NORM_SAVER_FI
 get_target_property(TRN_TEST_WINDOWS_MBOX_SAVER data TRN_GENERATED_MBOX_SAVER_FILE)
 configure_trn_test_data()
 
-if(WIN32)
-    set(test_descriptors_source support/test_descriptors.windows.cpp)
-else()
-    set(test_descriptors_source support/test_descriptors.posix.cpp)
-endif()
+add_subdirectory(support)
 
 add_executable(trn-test
-    MockNNTPConnection.h
-    mock_env.h
-    support/MockEnvironment.cpp
-    support/MockEnvironment.h
-    support/test_descriptors.h ${test_descriptors_source}
-    headers/test_MockEnvironment.cpp
-    support/MockNntpServer.cpp
-    support/MockNntpServer.h
-    support/NntpTestCertificate.h
-    support/NewsgroupPageState.cpp
-    support/NewsgroupPageState.h
-    support/NewsgroupPageDisplayState.cpp
-    support/NewsgroupPageDisplayState.h
-    headers/test_NewsgroupPageDisplayState.cpp
-    support/NewsgroupPageStateTest.cpp
-    support/NewsgroupPageStateTest.h
-    headers/test_NewsgroupPageStateTest.cpp
     test_ActiveRecordEditor.cpp
     test_addng.cpp
     test_art.cpp
@@ -113,9 +92,9 @@ add_executable(trn-test
     test_utf.cpp
     test_wildmat.cpp
     test_yenc.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/test_config.h
+    ${CMAKE_CURRENT_BINARY_DIR}/include/tests/test_config.h
     ${CMAKE_CURRENT_BINARY_DIR}/test_data.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/test_mime.h
+    ${CMAKE_CURRENT_BINARY_DIR}/include/tests/test_mime.h
     cmake/ConfigureTrnTestData.cmake
     cmake/test_access_file.in
     cmake/test_active_file.in
@@ -157,8 +136,11 @@ configure_file(cmake/test_process_config.h.in test_process_config.h.in @ONLY)
 file(GENERATE
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/test_process_config.h"
     INPUT "${CMAKE_CURRENT_BINARY_DIR}/test_process_config.h.in")
-target_include_directories(trn-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>" "${CMAKE_CURRENT_BINARY_DIR}" .)
-target_link_libraries(trn-test PUBLIC libtrn GTest::gmock_main GTest::gtest)
+target_include_directories(trn-test PRIVATE
+    "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>"
+    "${CMAKE_CURRENT_BINARY_DIR}"
+    "${CMAKE_CURRENT_BINARY_DIR}/include")
+target_link_libraries(trn-test PRIVATE test-support GTest::gmock_main)
 target_link_libraries(trn-test PRIVATE OpenSSL::SSL)
 add_dependencies(trn-test pnews-test-tool)
 target_parallel_build(trn-test)

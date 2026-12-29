@@ -11,10 +11,10 @@
 #include <trn/util.h>
 #include <util/util2.h>
 
-#include "mock_env.h"
+#include <support/mock_env.h>
 
-#include <test_config.h>
-#include <test_mime.h>
+#include <tests/test_config.h>
+#include <tests/test_mime.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>

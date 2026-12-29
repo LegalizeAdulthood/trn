@@ -27,6 +27,8 @@ add_executable(trn-headers-test
     test_Newsrc.cpp
     test_NewsgroupData.cpp
     test_NewsgroupOrder.cpp
+    test_NewsgroupPageDisplayState.cpp
+    test_NewsgroupPageStateTest.cpp
     test_NewsgroupSearchContext.cpp
     test_NewsgroupRestrictions.cpp
     test_Multirc.cpp
@@ -43,6 +45,7 @@ add_executable(trn-headers-test
     test_MimeSection.cpp
     test_MimeContext.cpp
     test_MimeCapRegistry.cpp
+    test_MockEnvironment.cpp
     test_ColorOutputContext.cpp
     test_MouseInteraction.cpp
     test_InputPushback.cpp
@@ -165,7 +168,7 @@ add_executable(trn-headers-test
     test_util.cpp
     test_uudecode.cpp
 )
-target_link_libraries(trn-headers-test PUBLIC libtrn GTest::gtest_main)
+target_link_libraries(trn-headers-test PRIVATE test-support GTest::gtest_main)
 target_parallel_build(trn-headers-test)
 target_folder(trn-headers-test "Tests")
 gtest_discover_tests(trn-headers-test PROPERTIES LABELS trn-headers)

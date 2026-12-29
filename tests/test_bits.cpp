@@ -15,9 +15,9 @@
 #include <trn/trn.h>
 
 #include <nntp/nntpclient.h>
-#include <test_config.h>
+#include <tests/test_config.h>
 
-#include "MockNNTPConnection.h"
+#include <support/MockNNTPConnection.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>

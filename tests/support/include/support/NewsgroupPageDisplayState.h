@@ -5,8 +5,8 @@
 #ifndef TEST_SUPPORT_NEWSGROUP_PAGE_DISPLAY_STATE_H
 #define TEST_SUPPORT_NEWSGROUP_PAGE_DISPLAY_STATE_H
 
-#include "MockEnvironment.h"
-#include "NewsgroupPageStateTest.h"
+#include <support/MockEnvironment.h>
+#include <support/NewsgroupPageStateTest.h>
 
 #include <trn/datasrc.h>
 #include <trn/ng.h>

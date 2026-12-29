@@ -5,7 +5,7 @@
 
 #include <trn/file-contents.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <boost/asio.hpp>
 #include <gtest/gtest.h>

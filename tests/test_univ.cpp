@@ -9,7 +9,7 @@
 #include <trn/util.h>
 #include <util/util2.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <gtest/gtest.h>
 

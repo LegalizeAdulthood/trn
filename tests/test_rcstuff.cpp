@@ -14,12 +14,12 @@
 #include <trn/trn.h>
 #include <util/env.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
-#include "MockNNTPConnection.h"
+#include <support/MockNNTPConnection.h>
 
 #include <filesystem>
 #include <fstream>

@@ -23,8 +23,8 @@
 #include <trn/trn.h>
 #include <trn/univ.h>
 
-#include "support/NewsgroupPageState.h"
-#include <mock_env.h>
+#include <support/mock_env.h>
+#include <support/NewsgroupPageState.h>
 #include <support/test_descriptors.h>
 
 #include <gtest/gtest.h>

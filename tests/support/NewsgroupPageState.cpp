@@ -1,4 +1,4 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include "NewsgroupPageState.h"
+#include <support/NewsgroupPageState.h>

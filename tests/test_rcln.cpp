@@ -10,7 +10,7 @@
 
 #include <gtest/gtest.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <cstddef>
 #include <filesystem>

@@ -152,9 +152,9 @@ function(configure_trn_test_data)
     # Generate test source files.
     # test_config.h needs the size of the generated article.
     file(SIZE "${TRN_TEST_ARTICLE_FILE}" TRN_TEST_ARTICLE_SIZE)
-    configure_file(cmake/test_config.h.in               test_config.h)
+    configure_file(cmake/test_config.h.in               include/tests/test_config.h)
     configure_file(cmake/test_data.cpp.in               test_data.cpp)
-    configure_file(cmake/test_mime.h.in                 test_mime.h)
+    configure_file(cmake/test_mime.h.in                 include/tests/test_mime.h)
 
     set(TEST_MAKEDIR_BASE                   "${TRN_TEST_DATA_DIR}/make_dir")
     configure_file(cmake/test_makedir.h.in  test_makedir.h @ONLY)

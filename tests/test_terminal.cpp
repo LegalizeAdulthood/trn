@@ -2,7 +2,7 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <support/test_descriptors.h>
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <config/env.h>
 #include <config/term_caps.h>

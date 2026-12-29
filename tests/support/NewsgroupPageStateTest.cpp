@@ -2,7 +2,7 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include "NewsgroupPageStateTest.h"
+#include <support/NewsgroupPageStateTest.h>
 
 #include <trn/only.h>
 #include <trn/search.h>

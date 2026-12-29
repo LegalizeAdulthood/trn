@@ -1,8 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include "MockNNTPConnection.h"
-#include "support/NewsgroupPageState.h"
+#include <support/MockNNTPConnection.h>
+#include <support/NewsgroupPageState.h>
 
 #include <nntp/nntpinit.h>
 #include <trn/hash.h>

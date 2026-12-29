@@ -2,7 +2,7 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include "MockEnvironment.h"
+#include <support/MockEnvironment.h>
 
 #include <config/common.h>
 #include <config/env.h>

@@ -2,7 +2,7 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include "NewsgroupPageDisplayState.h"
+#include <support/NewsgroupPageDisplayState.h>
 
 #include <trn/only.h>
 

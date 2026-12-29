@@ -1,7 +1,7 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <config/common.h>
 #include <config/terminal_mode.h>

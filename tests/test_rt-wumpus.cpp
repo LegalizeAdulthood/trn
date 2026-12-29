@@ -21,9 +21,9 @@
 #include <trn/utf.h>
 #include <util/env.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
-#include "support/UnderlineFixture.h"
+#include <support/UnderlineFixture.h>
 
 #include <gtest/gtest.h>
 

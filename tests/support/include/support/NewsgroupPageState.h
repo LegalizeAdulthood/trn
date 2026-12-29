@@ -4,8 +4,8 @@
 #ifndef TEST_SUPPORT_NEWSGROUP_PAGE_STATE_H
 #define TEST_SUPPORT_NEWSGROUP_PAGE_STATE_H
 
-#include "NewsgroupPageDisplayState.h"
-#include "NewsgroupPageStateTest.h"
+#include <support/NewsgroupPageDisplayState.h>
+#include <support/NewsgroupPageStateTest.h>
 
 #include <trn/datasrc.h>
 #include <trn/ng.h>
@@ -16,7 +16,7 @@
 #include <trn/terminal.h>
 #include <trn/trn.h>
 
-#include <mock_env.h>
+#include <support/mock_env.h>
 
 #include <array>
 #include <optional>

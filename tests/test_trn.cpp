@@ -59,12 +59,12 @@
 #include <share.h>
 #endif
 
-#include "mock_env.h"
-#include "MockNNTPConnection.h"
-#include "support/MockNntpServer.h"
+#include <support/mock_env.h>
+#include <support/MockNNTPConnection.h>
+#include <support/MockNntpServer.h>
 #include <support/test_descriptors.h>
-#include <test_config.h>
 #include <test_process_config.h>
+#include <tests/test_config.h>
 
 #include <config/terminal_mode.h>
 

@@ -6,7 +6,6 @@
 #include <nntp/nntpclient.h>
 
 #include <config/common.h>
-#include <test_config.h>
 #include <trn/Article.h>
 #include <trn/cache.h>
 #include <trn/datasrc.h>
@@ -17,13 +16,14 @@
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/trn.h>
+#include <tests/test_config.h>
 
 #include <parsedate/parsedate.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
-#include "MockNNTPConnection.h"
+#include <support/MockNNTPConnection.h>
 
 #include <filesystem>
 #include <fstream>

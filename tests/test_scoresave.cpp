@@ -8,9 +8,9 @@
 #include <trn/scanart.h>
 #include <trn/trn.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
-#include "mock_env.h"
+#include <support/mock_env.h>
 
 #include <gtest/gtest.h>
 

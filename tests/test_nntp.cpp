@@ -15,12 +15,12 @@
 #include <trn/nntp.h>
 #include <trn/yenc.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
-#include "MockNNTPConnection.h"
-#include "support/MockNntpServer.h"
-#include "support/NntpTestCertificate.h"
-#include "support/YencFixture.h"
+#include <support/MockNNTPConnection.h>
+#include <support/MockNntpServer.h>
+#include <support/NntpTestCertificate.h>
+#include <support/YencFixture.h>
 
 #include <boost/asio/error.hpp>
 

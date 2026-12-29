@@ -7,8 +7,8 @@
 #include <util/env-internal.h>
 #include <util/util2.h>
 
-#include <mock_env.h>
-#include <test_config.h>
+#include <support/mock_env.h>
+#include <tests/test_config.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>

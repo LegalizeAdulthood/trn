@@ -11,7 +11,7 @@
 #include <trn/trn.h>
 #include <trn/utf.h>
 
-#include <mock_env.h>
+#include <support/mock_env.h>
 
 #include <gtest/gtest.h>
 

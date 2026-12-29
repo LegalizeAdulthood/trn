@@ -6,7 +6,7 @@
 #include <trn/datasrc.h>
 #include <trn/rcstuff.h>
 
-#include <test_config.h>
+#include <tests/test_config.h>
 
 #include <gtest/gtest.h>
 

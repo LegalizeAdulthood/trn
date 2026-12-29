@@ -1,10 +1,10 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include "mock_env.h"
+#include <support/mock_env.h>
 #include <support/test_descriptors.h>
-#include <test_config.h>
 #include <test_process_config.h>
+#include <tests/test_config.h>
 
 #include <config/term_caps.h>
 #include <config/terminal_mode.h>
