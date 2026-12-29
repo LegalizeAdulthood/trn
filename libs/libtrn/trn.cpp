@@ -72,6 +72,7 @@
 
 #include <cctype>
 #include <charconv>
+#include <cstdio>
 #include <ctime>
 #include <filesystem>
 #include <iterator>
@@ -762,12 +763,14 @@ do_command:
     case Ctl('n'): // next newsrc list
         end_only();
         newline();
+        std::fflush(stdout);
         g_multirc->use_next_multirc();
         goto display_multirc;
 
     case Ctl('p'):            // prev newsrc list
         end_only();
         newline();
+        std::fflush(stdout);
         g_multirc->use_prev_multirc();
 display_multirc:
         {
