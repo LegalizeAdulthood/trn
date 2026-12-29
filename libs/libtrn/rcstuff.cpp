@@ -1281,8 +1281,7 @@ bool write_newsrcs(Multirc *mptr)
             continue;
         }
         copy_file_owner_and_permissions(rp->name.string().c_str(), rp->new_name.string().c_str());
-        // write out each line
-
+        bool written = true;
         for (NewsgroupData *np = g_ng_order.first(); np; np = newsgroup_next(np))
         {
             if (np->m_rc != rp)
@@ -1296,6 +1295,7 @@ bool write_newsrcs(Multirc *mptr)
             std::string line{np->rc_line()};
             if (np->m_num_offset)
             {
+                np->hide_subscribe_char();
                 const std::size_t delimiter = static_cast<std::size_t>(np->m_num_offset - 1);
                 const std::size_t marker = delimiter + 2;
                 if ((np->m_flags & NF_UNTHREADED) && marker < line.size() && line[marker] == '1')
@@ -1310,39 +1310,23 @@ bool write_newsrcs(Multirc *mptr)
                 term_down(1);
             }
 #endif
-            fmt::print(rcfp, "{}\n", line);
-            if (std::ferror(rcfp))
+            line.push_back('\n');
+            if (std::fwrite(line.data(), 1, line.size(), rcfp) != line.size())
             {
-                std::fclose(rcfp); // close new newsrc
-                goto write_error;
-            }
-            if (np->m_num_offset)
-            {
-                np->hide_subscribe_char(); // might still need this line
+                written = false;
+                break;
             }
         }
-        std::fflush(rcfp);
-        // fclose is the only sure test for full disks via NFS
-        if (std::ferror(rcfp))
+
+        const bool flushed = written && std::fflush(rcfp) == 0 && !std::ferror(rcfp);
+        const bool closed = std::fclose(rcfp) == 0;
+        if (!flushed || !closed || !rp->commit_staged_write())
         {
-            std::fclose(rcfp);
-            goto write_error;
-        }
-        if (std::fclose(rcfp) == EOF)
-        {
-write_error:
             print_cant_recreate(rp->name);
             std::error_code error;
             fs::remove(rp->new_name, error);
             total_success = false;
-            continue;
         }
-        rp->flags &= ~RF_RC_CHANGED;
-
-        std::error_code error;
-        fs::remove(rp->name, error);
-        error.clear();
-        fs::rename(rp->new_name, rp->name, error);
     }
 
     if (g_sel.newsgroup_sort != SS_NATURAL)

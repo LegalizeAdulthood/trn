@@ -394,6 +394,21 @@ TEST_F(CheckpointWriteNewsrcTest, unavailableCheckpointOutputDoesNotPreventSubsc
     EXPECT_EQ((std::vector<std::string>{"comp.changed: 1-3"}), read_lines(m_rc.name));
 }
 
+TEST_F(CheckpointWriteNewsrcTest, failedReplacementKeepsTheOriginalSubscriptionFileDirty)
+{
+    m_rc.mark_changed();
+    std::ofstream staged{m_rc.new_name};
+    staged.close();
+    ASSERT_TRUE(staged);
+    ASSERT_TRUE(fs::remove(m_rc.new_name));
+
+    const bool published = m_rc.commit_staged_write();
+
+    EXPECT_FALSE(published);
+    EXPECT_NE(RF_NONE, m_rc.flags & RF_RC_CHANGED);
+    EXPECT_EQ(std::vector<std::string>{"comp.kept: 1"}, read_lines(m_rc.name));
+}
+
 TEST_F(NewsrcRotationTest, writeNewsrcsReplacesNewsrcWithNewFile)
 {
     Newsrc  newsrc = make_newsrc();

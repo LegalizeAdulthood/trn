@@ -26,6 +26,7 @@ struct Newsrc
 {
     void mark_changed();
     bool refresh_backup() const;
+    bool commit_staged_write();
 
     Newsrc               *next;
     DataSource           *data_source;

@@ -77,3 +77,15 @@ bool Newsrc::refresh_backup() const
     fs::remove(staged, error);
     return false;
 }
+
+bool Newsrc::commit_staged_write()
+{
+    std::error_code error;
+    fs::rename(new_name, name, error);
+    if (error)
+    {
+        return false;
+    }
+    flags &= ~RF_RC_CHANGED;
+    return true;
+}
