@@ -5,6 +5,7 @@
 
 #include <config/common.h>
 #include <config/env.h>
+#include <config/SigIntHolder.h>
 #include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
@@ -138,14 +139,13 @@ int main(int argc, char *argv[])
         {
             std::exit(1);
         }
-#ifdef HAS_SIGHOLD
-        sighold(SIGINT);
-#endif
+        SigIntHolder holder;
         if (g_nntp.check() <= 0)
         {
             fmt::print(stderr, "nntplist: Can't get {} file from server.\n",
                        action.empty() ? std::string_view{"active"} : action);
             fmt::print(stderr, "Server said: {}\n", g_nntp.ser_line);
+            holder.release();
             finalize(1);
         }
         std::string line;
@@ -159,9 +159,7 @@ int main(int argc, char *argv[])
             fmt::print(out_fp, "{}\n", line);
         }
 
-#ifdef HAS_SIGHOLD
-        sigrelse(SIGINT);
-#endif
+        holder.release();
         g_nntp.close(true);
         cleanup_nntp();
     }

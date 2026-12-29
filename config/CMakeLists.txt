@@ -14,6 +14,7 @@ add_library(config
     include/config/msdos.h
     include/config/path_list.h
     include/config/shell.h
+    include/config/SigIntHolder.h
     include/config/typedef.h
     cmake/config.h.in
     cmake/configure_trn.cmake
@@ -30,6 +31,8 @@ add_library(config
     cmake/resolve_startup_account.cpp.in
     cmake/shell.posix.cpp.in
     cmake/shell.windows.cpp.in
+    cmake/SigIntHolder.posix.cpp.in
+    cmake/SigIntHolder.windows.cpp.in
     cmake/pipe_io.standard.h.in
     cmake/pipe_io.underscore.h.in
     cmake/string_case_compare.strings.h.in
@@ -42,6 +45,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/get_user_info.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/resolve_startup_account.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/shell.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/SigIntHolder.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/pipe_io.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/string_case_compare.h" ${STRING_CASE_COMPARE_SOURCES}

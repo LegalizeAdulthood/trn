@@ -1,0 +1,67 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/SigIntHolder.h>
+
+#include <atomic>
+#include <csignal>
+#include <Windows.h>
+
+namespace
+{
+
+enum class InterruptState
+{
+    INACTIVE,
+    HOLDING,
+    PENDING
+};
+
+unsigned int                s_holders{};
+std::atomic<InterruptState> s_state{InterruptState::INACTIVE};
+
+BOOL WINAPI hold_ctrl_c(DWORD event)
+{
+    if (event != CTRL_C_EVENT)
+    {
+        return FALSE;
+    }
+    InterruptState expected = InterruptState::HOLDING;
+    return s_state.compare_exchange_strong(expected, InterruptState::PENDING) || expected == InterruptState::PENDING;
+}
+
+} // namespace
+
+SigIntHolder::SigIntHolder()
+{
+    if (s_holders == 0)
+    {
+        if (!SetConsoleCtrlHandler(hold_ctrl_c, TRUE))
+        {
+            return;
+        }
+        s_state = InterruptState::HOLDING;
+    }
+    ++s_holders;
+    m_active = true;
+}
+
+void SigIntHolder::release() noexcept
+{
+    if (!m_active)
+    {
+        return;
+    }
+    m_active = false;
+    if (--s_holders != 0)
+    {
+        return;
+    }
+    const bool pending = s_state.exchange(InterruptState::INACTIVE) == InterruptState::PENDING;
+    SetConsoleCtrlHandler(hold_ctrl_c, FALSE);
+    if (pending)
+    {
+        // Deliver through the CRT handler in this process.
+        std::raise(SIGINT);
+    }
+}

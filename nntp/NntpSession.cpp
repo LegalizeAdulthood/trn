@@ -4,39 +4,26 @@
 // Copyright (c) 2026, Richard Thomson
 #include <nntp/NntpSession.h>
 
-#include <algorithm>
-#include <charconv>
 #include <config/common.h>
+#include <config/SigIntHolder.h>
 #include <config/string_case_compare.h>
-#include <cstdio>
-#include <ctime>
-#include <fmt/format.h>
-#include <fstream>
 #include <nntp/nntpauth.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
+#include <trn/nntp.h>
+
+#include <fmt/format.h>
+
+#include <algorithm>
+#include <cerrno>
+#include <charconv>
+#include <cstdio>
+#include <ctime>
+#include <fstream>
 #include <sstream>
 #include <string>
 #include <system_error>
-#include <trn/nntp.h>
 #include <utility>
-
-class SigIntHolder
-{
-public:
-    SigIntHolder()
-    {
-#ifdef HAS_SIGHOLD
-        sighold(SIGINT);
-#endif
-    }
-    ~SigIntHolder()
-    {
-#ifdef HAS_SIGHOLD
-        sigrelse(SIGINT);
-#endif
-    }
-};
 
 std::string_view NntpSession::response_text()
 {
@@ -130,19 +117,16 @@ int NntpSession::check()
     bool retried_tls{};
 
 read_it:
-#ifdef HAS_SIGHOLD
-    sighold(SIGINT);
-#endif
+    SigIntHolder holder;
     errno = 0;
     error_code_t ec;
     ser_line = link.connection->read_line(ec);
-    int ret = ec ? -2 : 0;
-#ifdef HAS_SIGHOLD
-    sigrelse(SIGINT);
-#endif
+    const int read_errno = errno;
+    int       ret = ec ? -2 : 0;
+    holder.release();
     if (ret < 0)
     {
-        if (errno == EINTR)
+        if (read_errno == EINTR)
         {
             goto read_it;
         }

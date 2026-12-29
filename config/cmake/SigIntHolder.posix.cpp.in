@@ -1,0 +1,28 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/SigIntHolder.h>
+
+#include <signal.h>
+
+SigIntHolder::SigIntHolder()
+{
+    sigset_t mask{};
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGINT);
+    sigset_t previous{};
+    m_active = sigprocmask(SIG_BLOCK, &mask, &previous) == 0 && sigismember(&previous, SIGINT) == 0;
+}
+
+void SigIntHolder::release() noexcept
+{
+    if (!m_active)
+    {
+        return;
+    }
+    m_active = false;
+    sigset_t mask{};
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGINT);
+    sigprocmask(SIG_UNBLOCK, &mask, nullptr);
+}

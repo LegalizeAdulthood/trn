@@ -3,6 +3,7 @@
 
 #include <config/common.h>
 #include <config/shell.h>
+#include <config/SigIntHolder.h>
 #include <trn/init.h>
 #include <trn/terminal.h>
 #include <trn/util.h>
@@ -21,6 +22,10 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+
+#ifndef _WIN32
+#include <signal.h>
+#endif
 
 namespace
 {
@@ -87,6 +92,50 @@ TEST(ShellLaunchTest, returnsExitStatus)
 
     EXPECT_EQ(42, status);
 }
+
+#ifndef _WIN32
+class InterruptHoldTest : public testing::TestWithParam<bool>
+{
+protected:
+    void SetUp() override
+    {
+        sigset_t mask{};
+        sigemptyset(&mask);
+        sigaddset(&mask, SIGINT);
+        ASSERT_EQ(0, sigprocmask(GetParam() ? SIG_BLOCK : SIG_UNBLOCK, &mask, &m_previous));
+    }
+
+    void TearDown() override
+    {
+        sigprocmask(SIG_SETMASK, &m_previous, nullptr);
+    }
+
+    static bool blocked()
+    {
+        sigset_t mask{};
+        EXPECT_EQ(0, sigprocmask(SIG_BLOCK, nullptr, &mask));
+        return sigismember(&mask, SIGINT) == 1;
+    }
+
+    sigset_t m_previous{};
+};
+
+TEST_P(InterruptHoldTest, restoresThePriorMaskAfterNestedHolds)
+{
+    {
+        const SigIntHolder outer;
+        {
+            const SigIntHolder inner;
+            EXPECT_TRUE(blocked());
+        }
+        EXPECT_TRUE(blocked());
+    }
+
+    EXPECT_EQ(GetParam(), blocked());
+}
+
+INSTANTIATE_TEST_SUITE_P(InitiallyBlockedOrUnblocked, InterruptHoldTest, testing::Bool());
+#endif
 
 class TempFilenameTest : public testing::Test
 {

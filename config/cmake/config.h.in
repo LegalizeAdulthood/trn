@@ -21,12 +21,6 @@
  */
 #cmakedefine HAS_SIGBLOCK
 
-/* HAS_SIGHOLD:
- *      This symbol, if defined, indicates that the sighold routine is
- *      available to hold signals.
- */
-#cmakedefine HAS_SIGHOLD
-
 /* DEFAULT_EDITOR:
  *      This symbol contains the full pathname of the default editor.
  */
