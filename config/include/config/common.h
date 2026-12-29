@@ -54,10 +54,6 @@ enum
 #   define PENDING
 #endif
 
-#ifdef USE_UNDERSCORE_SLEEP
-#   define sleep(secs_) _sleep(secs_)
-#endif
-
 /* Valid substitutions for strings marked with % comment are:
  *      %a      Current article number
  *      %A      Full name of current article (%P/%c/%a)

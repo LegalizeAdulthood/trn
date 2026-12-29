@@ -45,6 +45,7 @@
 #include <array>
 #include <cctype>
 #include <charconv>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -56,6 +57,7 @@
 #include <string_view>
 #include <sys/stat.h>
 #include <system_error>
+#include <thread>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -722,7 +724,7 @@ check_fuzzy_match:
             term_down(2);
             if (g_novice_delays)
             {
-                sleep(2);
+                std::this_thread::sleep_for(std::chrono::seconds{2});
             }
             goto check_fuzzy_match;
         }

@@ -35,12 +35,14 @@
 
 #include <algorithm>
 #include <charconv>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -243,7 +245,7 @@ void newsgroup_skip()
         if (g_novice_delays)
         {
             pad(g_just_a_sec/3);
-            sleep(1);
+            std::this_thread::sleep_for(std::chrono::seconds{1});
         }
         g_nav.target.num = g_cache.next(g_nav.target.num);
         g_nav.target.art = g_cache.ptr(g_nav.target.num);
@@ -281,7 +283,7 @@ void newsgroup_skip()
             if (g_novice_delays)
             {
                 pad(g_just_a_sec);
-                sleep(2);
+                std::this_thread::sleep_for(std::chrono::seconds{2});
             }
         }
         g_nav.target.next(g_sel.selected_only, false); // try next article

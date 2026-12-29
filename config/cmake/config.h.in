@@ -545,12 +545,6 @@
 //
 #cmakedefine USE_SPAWN_SHELL
 
-// USE_UNDERSCORE_SLEEP:
-//      This symbol, if defined, indicates that sleep() should use the
-//      C runtime _sleep() routine.
-//
-#cmakedefine USE_UNDERSCORE_SLEEP
-
 // USE_WINDOWS_FILENAME_RULES:
 //      This symbol, if defined, indicates that decoded filenames should
 //      follow Windows filename restrictions.

@@ -44,12 +44,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -902,7 +904,7 @@ static UniversalReadResult univ_read(UniversalItem *ui)
     if (!ui)
     {
         fmt::print("nullptr UI passed to reader!\n");
-        sleep(5);
+        std::this_thread::sleep_for(std::chrono::seconds{5});
         return exit_code;
     }
     fmt::print("\n"); // prepare for output msgs...
@@ -912,7 +914,7 @@ static UniversalReadResult univ_read(UniversalItem *ui)
         if (!s.empty())
         {
             fmt::print("Not implemented yet ({})\n", s);
-            sleep(5);
+            std::this_thread::sleep_for(std::chrono::seconds{5});
             return exit_code;
         }
     }
@@ -940,7 +942,7 @@ static UniversalReadResult univ_read(UniversalItem *ui)
         if (!np)
         {
             fmt::print("Universal: newsgroup {} not found!", article->ng);
-            sleep(5);
+            std::this_thread::sleep_for(std::chrono::seconds{5});
             return exit_code;
         }
         set_newsgroup(np);
@@ -1031,7 +1033,7 @@ static UniversalReadResult univ_read(UniversalItem *ui)
         if (!np)
         {
             fmt::print("Universal: newsgroup {} not found!", group_name);
-            sleep(5);
+            std::this_thread::sleep_for(std::chrono::seconds{5});
             return exit_code;
         }
 do_group:

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <chrono>
 #include <config/common.h>
 #include <config/env.h>
 #include <cstddef>
@@ -23,6 +24,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <trn/artsrch.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
@@ -401,7 +403,7 @@ void KillFilePersistence::append(std::string_view cmd, bool local)
         std::fflush(stdout);
         if (g_novice_delays)
         {
-            sleep(2);
+            std::this_thread::sleep_for(std::chrono::seconds{2});
         }
         std::error_code      error;
         const std::uintmax_t file_size = fs::file_size(kill_file, error);

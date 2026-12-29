@@ -9,6 +9,7 @@
 #include <array>
 #include <cctype>
 #include <charconv>
+#include <chrono>
 #include <config/common.h>
 #include <config/env.h>
 #include <config/string_case_compare.h>
@@ -23,6 +24,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <trn/autosub.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
@@ -192,7 +194,7 @@ static bool lock_newsrc(Newsrc *rp)
         if (kill(processnum, 0) != 0)
         {
             // Process is apparently gone
-            sleep(2);
+            std::this_thread::sleep_for(std::chrono::seconds{2});
             if (g_verbose)
             {
                 fmt::print("\n"

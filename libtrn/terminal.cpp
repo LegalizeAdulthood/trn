@@ -1280,7 +1280,6 @@ void settle_down()
 {
     dingaling();
     std::fflush(stdout);
-    // sleep(1);
     g_pushback.clear();
     s_not_echoing = 0;
     eat_typeahead();

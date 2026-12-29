@@ -24,6 +24,4 @@
 #define RESTORE_ORIGDIR
 #define LAX_INEWS
 
-#define sleep(secs_) _sleep(secs_)
-
 #endif
