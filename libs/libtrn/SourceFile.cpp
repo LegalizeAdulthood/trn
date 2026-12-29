@@ -19,12 +19,70 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <chrono>
 #include <filesystem>
+#include <memory>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 namespace fs = std::filesystem;
+
+namespace
+{
+
+class StagedSourceList
+{
+public:
+    ~StagedSourceList();
+    std::FILE *open(const fs::path &filename);
+    bool       publish(const fs::path &filename);
+
+private:
+    fs::path m_path;
+};
+
+StagedSourceList::~StagedSourceList()
+{
+    if (!m_path.empty())
+    {
+        std::error_code error;
+        fs::remove(m_path, error);
+    }
+}
+
+std::FILE *StagedSourceList::open(const fs::path &filename)
+{
+    for (unsigned sequence = 0;; ++sequence)
+    {
+        fs::path path = filename;
+        path += fmt::format(".trn-refresh.{}", sequence);
+        if (std::FILE *file = std::fopen(path.string().c_str(), "w+x"))
+        {
+            m_path = std::move(path);
+            return file;
+        }
+        if (errno != EEXIST)
+        {
+            return nullptr;
+        }
+    }
+}
+
+bool StagedSourceList::publish(const fs::path &filename)
+{
+    std::error_code error;
+    fs::rename(m_path, filename, error);
+    if (error)
+    {
+        return false;
+    }
+    m_path.clear();
+    return true;
+}
+
+} // namespace
 
 static HashDatum source_file_hash_datum(SourceFile *source_file, std::size_t index)
 {
@@ -63,23 +121,20 @@ static int source_file_cmp(std::string_view key, HashDatum data)
 int SourceFile::open(const fs::path &filename, std::string_view fetch_cmd, std::string_view server,
                      std::string_view first_line)
 {
+    StagedSourceList                                   staged;
+    std::unique_ptr<std::FILE, decltype(&std::fclose)> file{nullptr, std::fclose};
     long        pos = 0;
-    std::FILE  *fp;
     std::time_t now = std::time(nullptr);
     bool        use_first_line = false;
     const bool  has_filename = !filename.empty();
     bool        use_server = !server.empty();
 
-    if (!has_filename)
-    {
-        fp = nullptr;
-    }
-    else if (use_server)
+    if (has_filename && use_server)
     {
         if (!m_refetch_secs)
         {
             use_server = false;
-            fp = std::fopen(filename.string().c_str(), "r");
+            file.reset(std::fopen(filename.string().c_str(), "r"));
             g_progress.todo = 0;
         }
         else if (now - m_last_fetch > m_refetch_secs && (m_refetch_secs != 2 || !m_last_fetch))
@@ -96,43 +151,39 @@ int SourceFile::open(const fs::path &filename, std::string_view fetch_cmd, std::
                 term_down(2);
                 return 0;
             }
-            fp = std::fopen(filename.string().c_str(), "w+");
-            if (!fp)
+            file.reset(staged.open(filename));
+            if (!file)
             {
                 nntp_finish_list();
             }
-            else
+            else if (g_net_speed > 8)
             {
-                m_last_fetch = now;
-                if (g_net_speed > 8)
-                {
-                    g_progress.todo = 0;
-                }
+                g_progress.todo = 0;
             }
         }
         else
         {
             use_server = false;
-            fp = std::fopen(filename.string().c_str(), "r+");
-            if (!fp)
+            file.reset(std::fopen(filename.string().c_str(), "r+"));
+            if (!file)
             {
                 m_refetch_secs = 0;
-                fp = std::fopen(filename.string().c_str(), "r");
+                file.reset(std::fopen(filename.string().c_str(), "r"));
             }
             g_progress.todo = 0;
         }
-        if (m_refetch_secs & 3)
+        if (!use_server && (m_refetch_secs & 3))
         {
             m_refetch_secs += 365L * 24 * 60 * 60;
         }
     }
-    else
+    else if (has_filename)
     {
-        fp = std::fopen(filename.string().c_str(), "r");
+        file.reset(std::fopen(filename.string().c_str(), "r"));
         g_progress.todo = 0;
     }
 
-    if (has_filename && fp == nullptr)
+    if (has_filename && !file)
     {
         fmt::print("Can't open {}\n", filename.string());
         term_down(1);
@@ -140,17 +191,19 @@ int SourceFile::open(const fs::path &filename, std::string_view fetch_cmd, std::
     }
     g_progress.set_spin(g_progress.todo > 0 ? SPIN_BAR_GRAPH : SPIN_FOREGROUND);
 
-    close();
-
-    m_hp = new HashTable(3001, source_file_cmp);
-    m_fp = fp;
-
     if (!has_filename)
     {
+        close();
+        m_hp = new HashTable(3001, source_file_cmp);
         g_progress.set_spin(SPIN_OFF);
         return 1;
     }
 
+    fs::path                 opened_filename = fs::absolute(filename);
+    std::FILE *const         fp = file.get();
+    std::vector<std::string> lines;
+    std::vector<long>        positions;
+    std::vector<std::size_t> key_lengths;
     std::string line;
     line.reserve(LINE_BUF_LEN);
     std::string remote_line{first_line};
@@ -162,23 +215,38 @@ int SourceFile::open(const fs::path &filename, std::string_view fetch_cmd, std::
         {
             if (use_first_line)
             {
+                line = remote_line;
                 use_first_line = false;
             }
-            else if (g_nntp.gets(remote_line, LINE_BUF_LEN) == NGSR_ERROR)
+            else
             {
-                fmt::print("\nError getting {} file.\n", fetch_cmd);
-                term_down(2);
-                close();
-                g_progress.set_spin(SPIN_OFF);
-                return 0;
+                NNTPGetsResult result;
+                do
+                {
+                    result = g_nntp.gets(remote_line, LINE_BUF_LEN);
+                    if (result == NGSR_ERROR)
+                    {
+                        fmt::print("\nError getting {} file.\n", fetch_cmd);
+                        term_down(2);
+                        g_progress.set_spin(SPIN_OFF);
+                        return 0;
+                    }
+                    line += remote_line;
+                } while (result == NGSR_PARTIAL_LINE);
             }
-            if (g_nntp.at_list_end(remote_line))
+            if (g_nntp.at_list_end(line))
             {
                 break;
             }
-            line = remote_line;
             line += '\n';
-            fmt::print(fp, "{}", line);
+            if (std::fwrite(line.data(), 1, line.size(), fp) != line.size())
+            {
+                nntp_finish_list();
+                g_progress.set_spin(SPIN_OFF);
+                fmt::print("\nError writing the {} file {}.\n", fetch_cmd, filename.string());
+                term_down(2);
+                return 0;
+            }
             g_progress.spin(200 * g_net_speed);
         }
         else
@@ -234,27 +302,71 @@ int SourceFile::open(const fs::path &filename, std::string_view fetch_cmd, std::
         {
             line += '\n';
         }
-        const std::size_t index = m_lines.size();
-        m_line_positions.push_back(pos);
-        m_lines.push_back(line);
-        m_hp->store(std::string_view{m_lines.back()}.substr(0, key_len), source_file_hash_datum(this, index));
+        positions.push_back(pos);
+        lines.push_back(line);
+        key_lengths.push_back(key_len);
         pos += static_cast<long>(line.size());
     }
     g_progress.set_spin(SPIN_OFF);
 
     if (use_server)
     {
-        std::fflush(fp);
-        if (std::ferror(fp))
+        const bool write_failed = std::fflush(fp) != 0 || std::ferror(fp);
+        const bool close_failed = std::fclose(file.release()) != 0;
+        if (write_failed || close_failed)
         {
             fmt::print("\nError writing the {} file {}.\n", fetch_cmd, filename.string());
             term_down(2);
-            close();
             return 0;
+        }
+        // On Windows the previous stream must be closed before replacement.
+        const bool was_open = m_fp != nullptr;
+        if (was_open)
+        {
+            std::fclose(m_fp);
+            m_fp = nullptr;
+        }
+        if (!staged.publish(filename))
+        {
+            if (was_open)
+            {
+                m_fp = std::fopen(m_filename.string().c_str(), m_refetch_secs ? "r+" : "r");
+                if (!m_fp && m_refetch_secs)
+                {
+                    m_fp = std::fopen(m_filename.string().c_str(), "r");
+                }
+            }
+            fmt::print("\nCan't replace the {} file {}.\n", fetch_cmd, filename.string());
+            term_down(2);
+            return 0;
+        }
+        file.reset(std::fopen(filename.string().c_str(), "r+"));
+        if (!file)
+        {
+            close();
+            fmt::print("\nCan't reopen the {} file {}.\n", fetch_cmd, filename.string());
+            term_down(2);
+            return 0;
+        }
+        m_last_fetch = now;
+        if (m_refetch_secs & 3)
+        {
+            m_refetch_secs += 365L * 24 * 60 * 60;
         }
         newline();
     }
-    std::fseek(fp, 0L, 0);
+    std::fseek(file.get(), 0L, SEEK_SET);
+    close();
+    m_filename = std::move(opened_filename);
+    m_fp = file.release();
+    m_lines = std::move(lines);
+    m_line_positions = std::move(positions);
+    m_hp = new HashTable(3001, source_file_cmp);
+    for (std::size_t index = 0; index < m_lines.size(); ++index)
+    {
+        m_hp->store(std::string_view{m_lines[index]}.substr(0, key_lengths[index]),
+                    source_file_hash_datum(this, index));
+    }
 
     return use_server ? 2 : 1;
 }
@@ -405,4 +517,5 @@ void SourceFile::close()
     }
     m_lines.clear();
     m_line_positions.clear();
+    m_filename.clear();
 }

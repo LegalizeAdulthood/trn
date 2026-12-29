@@ -225,7 +225,7 @@ bool DataSource::active_file_hash(std::string_view first_line)
         set_data_source(this);
         g_progress.todo = m_act_sf.m_recent_cnt;
         ret = m_act_sf.open(m_extra_name, "active", m_news_id, first_line);
-        if (g_progress.count > 0)
+        if (ret > 0 && g_progress.count > 0)
         {
             m_act_sf.m_recent_cnt = g_progress.count;
         }
@@ -490,7 +490,7 @@ std::string_view DataSource::find_group_desc(std::string_view group_name)
             }
             g_progress.todo = m_desc_sf.m_recent_cnt;
             ret = m_desc_sf.open(m_group_desc, "newsgroups", m_news_id);
-            if (g_progress.count > 0)
+            if (ret > 0 && g_progress.count > 0)
             {
                 m_desc_sf.m_recent_cnt = g_progress.count;
             }

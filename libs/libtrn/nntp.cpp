@@ -77,10 +77,17 @@ int nntp_list(std::string_view type, std::string_view arg, std::string &first_li
     {
         return 1;
     }
-    if (g_nntp.gets(first_line, NNTP_STRLEN) == NGSR_ERROR)
+    std::string    fragment;
+    NNTPGetsResult result;
+    do
     {
-        return -1;
-    }
+        result = g_nntp.gets(fragment, NNTP_STRLEN);
+        if (result == NGSR_ERROR)
+        {
+            return -1;
+        }
+        first_line += fragment;
+    } while (result == NGSR_PARTIAL_LINE);
 #if defined(DEBUG) && defined(FLUSH)
     if (g_debug & DEB_NNTP)
     {

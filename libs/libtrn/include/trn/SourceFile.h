@@ -48,6 +48,9 @@ struct SourceFile
     long                     m_recent_cnt;   // # lines/bytes this file might be
     std::time_t              m_last_fetch;   // when the data was last fetched
     std::time_t              m_refetch_secs; // how long before we refetch this file
+
+private:
+    std::filesystem::path m_filename;
 };
 
 #endif

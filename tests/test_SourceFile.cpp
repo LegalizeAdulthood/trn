@@ -15,10 +15,12 @@
 #include <trn/terminal.h>
 #include <util/env.h>
 
+#include <boost/asio/error.hpp>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <cstdio>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -253,6 +255,39 @@ TEST_F(SourceFileRemoteOpenTest, aRefusedListLeavesThePreviousCacheReadable)
     const SourceFile::Line cached = source.lookup("comp.old");
     ASSERT_NE(nullptr, cached.text);
     EXPECT_EQ(original, *cached.text);
+    std::ifstream saved{path};
+    std::string   line;
+    ASSERT_TRUE(std::getline(saved, line));
+    EXPECT_EQ("comp.old 10 1 y", line);
+}
+
+TEST_F(SourceFileRemoteOpenTest, anInterruptedListDoesNotReplaceThePreviousCache)
+{
+    const fs::path path = m_output_dir / "active";
+    std::ofstream{path} << "comp.old 10 1 y\n";
+    SourceFileOwner owner;
+    SourceFile     &source = owner.get();
+    ASSERT_EQ(1, source.open(path, "", ""));
+    source.m_refetch_secs = DEFAULT_REFETCH_SECS;
+    const std::time_t previous_fetch = source.m_last_fetch;
+    EXPECT_CALL(*m_connection, write_line(testing::StrEq("LIST"), testing::_));
+    EXPECT_CALL(*m_connection, read_line(testing::_))
+        .WillOnce(testing::Return("215 list follows"))
+        .WillOnce(testing::Return("comp.partial 10 1 y"))
+        .WillOnce(testing::Invoke(
+            [](error_code_t &error)
+            {
+                error = boost::asio::error::eof;
+                return std::string{};
+            }));
+
+    const int result = source.open(path, "active", "news.example");
+
+    EXPECT_EQ(0, result);
+    EXPECT_EQ(previous_fetch, source.m_last_fetch);
+    ASSERT_NE(nullptr, source.m_hp);
+    EXPECT_NE(nullptr, source.lookup("comp.old").text);
+    EXPECT_EQ(nullptr, source.lookup("comp.partial").text);
     std::ifstream saved{path};
     std::string   line;
     ASSERT_TRUE(std::getline(saved, line));
