@@ -2,3 +2,4 @@
 # Copyright (c) 2026, Richard Thomson
 
 add_subdirectory(inews)
+add_subdirectory(nntplist)
