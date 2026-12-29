@@ -3,5 +3,6 @@
 
 add_subdirectory(config)
 add_subdirectory(libtrn)
+add_subdirectory(nntp)
 add_subdirectory(tool)
 add_subdirectory(util)

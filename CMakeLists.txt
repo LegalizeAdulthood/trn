@@ -92,7 +92,6 @@ vs_startup_project(trn)
 
 add_subdirectory(libs)
 add_subdirectory(inews)
-add_subdirectory(nntp)
 add_subdirectory(nntplist)
 add_subdirectory(parsedate)
 add_subdirectory(trn-artchk)
