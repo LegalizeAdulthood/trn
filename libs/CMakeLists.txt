@@ -2,3 +2,4 @@
 # Copyright (c) 2026, Richard Thomson
 
 add_subdirectory(config)
+add_subdirectory(libtrn)

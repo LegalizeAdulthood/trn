@@ -5,7 +5,7 @@ target_include_directories(inews-common PUBLIC include)
 target_folder(inews-common "Libraries")
 
 add_executable(inews inews.cpp)
-target_include_directories(inews PRIVATE ../libtrn/include)
+target_include_directories(inews PRIVATE "$<TARGET_PROPERTY:libtrn,INTERFACE_INCLUDE_DIRECTORIES>")
 target_link_libraries(inews PUBLIC nntp tool PRIVATE inews-common fmt::fmt)
 target_folder(inews "Tools")
 install(TARGETS inews DESTINATION ${CMAKE_INSTALL_BINDIR})
