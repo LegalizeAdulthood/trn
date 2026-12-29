@@ -116,7 +116,11 @@ int main(int argc, char **argv)
         for (int i = 2; i < argc; ++i)
         {
             const std::filesystem::path path = argv[i];
-            if (path.filename().string().find(".article.") == 0 || path.filename().string().find(".letter.") == 0)
+            const std::string           name = path.filename().string();
+            const std::string           parent = path.parent_path().filename().string();
+            if (name.find(".article.") == 0 || name.find(".letter.") == 0 ||
+                (name == "article" && parent.find("trn-pnews.") == 0) ||
+                (name == "letter" && parent.find("trn-rnmail.") == 0))
             {
                 std::string text = read_file(path);
                 write_file(directory / "editor-input", text);

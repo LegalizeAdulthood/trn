@@ -25,7 +25,8 @@ rnlib="@PRIVATE_LIB@"
 
 dotdir=${DOTDIR-${HOME-$LOGDIR}}
 tmpartcopy=$dotdir/.letter
-tmpart=$tmpartcopy.$$
+workdir=$(mktemp -d "${TMPDIR:-/tmp}/trn-rnmail.XXXXXXXX") || exit 1
+tmpart=$workdir/letter
 speller=$rnlib/Speller
 mail_sig=${MAILSIGNATURE-$dotdir/.mail_sig}
 
@@ -35,9 +36,29 @@ test -n "$pgp" && pgpprompt=" PGP,"
 pgpsearch='^-----BEGIN PGP (SIGNED|MESSAGE)'
 
 deadfile=${HOME-$LOGDIR}/dead.letter
-if test -d $deadfile ; then
+if test -d "$deadfile" ; then
 	deadfile=${deadfile}2
 fi
+
+save_recovery=no
+cleanup()
+{
+    if test "$save_recovery" = yes; then
+        cp "$tmpart" "$tmpartcopy"
+    fi
+    rm -rf -- "$workdir"
+}
+
+rescue()
+{
+    sleep 1
+    cat "$tmpart" >>"$deadfile"
+    echo "Message appended to $deadfile"
+    exit 0
+}
+
+trap cleanup 0
+trap 'exit 1' 1 2 15
 
 headerfile=""
 case $# in
@@ -103,7 +124,7 @@ EOH
     /*) orgname=`cat $orgname` ;;
     esac
 
-    sed -e '/^Reply-To: $/d' > $tmpart <<EOHeader
+    sed -e '/^Reply-To: $/d' > "$tmpart" <<EOHeader
 To: $to
 Subject: $title
 Organization: $orgname
@@ -115,12 +136,12 @@ EOHeader
 
     ;;
 *)
-    cat < $headerfile  > $tmpart
+    cat < "$headerfile" > "$tmpart"
     ;;
 esac
 
 # check for addresses in the .invalid TLD
-if egrep -i '^(To|Cc|Bcc): .*\.invalid([][()<>@,;:\\". ]|$)' $tmpart >/dev/null 2>&1; then
+if egrep -i '^(To|Cc|Bcc): .*\.invalid([][()<>@,;:\\". ]|$)' "$tmpart" >/dev/null 2>&1; then
     cat <<'EOM'
 
 At least one of the addresses you are about to mail is marked as an invalid
@@ -132,7 +153,7 @@ fi
 
 case "$FAST_RNMAIL" in
 y*) file=''
-    echo "" >> $tmpart
+    echo "" >> "$tmpart"
     state=edit
     ;;
 *)  file=h;;
@@ -152,11 +173,11 @@ want before you send off the message.
 EOH
 	;;
     '')
-	echo "" >> $tmpart
+	echo "" >> "$tmpart"
 	state=edit
 	;;
     *)
-	cat $file >>$tmpart
+	cat $file >>"$tmpart"
 	state=pgptest
 	;;
     esac
@@ -165,14 +186,13 @@ done
 echo ""
 
 if test -r $mail_sig; then
-    echo "-- " >> $tmpart
-    cat $mail_sig >> $tmpart
+    echo "-- " >> "$tmpart"
+    cat $mail_sig >> "$tmpart"
 fi
 
-rescue="sleep 1; cat $tmpart >>$deadfile ; echo Message appended to $deadfile ; exit 0"
-trap "cp $tmpart $tmpartcopy ; rm -f $tmpart*" 0
-trap "trap : 1; $rescue" 1
-trap "$rescue" 2
+save_recovery=yes
+trap 'trap : 1; rescue' 1
+trap rescue 2
 
 while : ; do
     case $state in
@@ -208,8 +228,8 @@ EOH
 	done
 	if test $state = edit ; then
 	    trap : 2
-	    ${VISUAL-${EDITOR-$defeditor}} $tmpart $oldart
-	    trap "$rescue" 2
+	    ${VISUAL-${EDITOR-$defeditor}} "$tmpart" $oldart
+	    trap rescue 2
 	    state=pgptest
 	fi
 	;;
@@ -230,11 +250,11 @@ EOH
 	    state=edit
 	    ;;
 	[lL]*)
-	    $pager $tmpart
+	    $pager "$tmpart"
 	    state=ask
 	    ;;
 	[cCiI]*|[sS][pP]*)
-	    $speller $tmpart
+	    $speller "$tmpart"
 	    state=pgptest
 	    ;;
 	[pP]*)
@@ -310,11 +330,11 @@ EOH
     pgptest)
 	state=ask
 	if test -n "$pgpprompt"; then
-	    ans=`egrep "$pgpsearch" $tmpart`
+	    ans=`egrep "$pgpsearch" "$tmpart"`
 	    case "$ans" in
 	    *SIGNED*)
-		$pgp +batchmode +verbose=0 -o $tmpart.tmp $tmpart
- 		rm -f $tmpart.tmp
+		$pgp +batchmode +verbose=0 -o "$tmpart.tmp" "$tmpart"
+		rm -f "$tmpart.tmp"
 		;;
 	    *MESSAGE*)
 		echo ""
@@ -329,63 +349,63 @@ EOH
 	;;
     pgpsign)
 	echo ""
-	ans=`egrep "$pgpsearch" $tmpart`
+	ans=`egrep "$pgpsearch" "$tmpart"`
 	if test "X$ans" != X; then
 	    echo "Article is already signed."
 	else
 	    echo "Preparing PGP signature:"
-	    sed -ne '1,/^[	 ]*$/ p' $tmpart > $tmpart.head
-	    sed -e '1,/^[	 ]*$/ d' $tmpart | $pgp +verbose=0 -fast >$tmpart.tmp
-	    if test -s $tmpart.tmp; then
-		cat $tmpart.head $tmpart.tmp >$tmpart
+	    sed -ne '1,/^[	 ]*$/ p' "$tmpart" > "$tmpart.head"
+	    sed -e '1,/^[	 ]*$/ d' "$tmpart" | $pgp +verbose=0 -fast >"$tmpart.tmp"
+	    if test -s "$tmpart.tmp"; then
+		cat "$tmpart.head" "$tmpart.tmp" >"$tmpart"
 		echo ""
 		echo "Article is now PGP-signed."
 	    fi
-	    rm -f $tmpart.tmp
+	    rm -f "$tmpart.tmp"
 	fi
 	state=ask
 	;;
     pgpencrypt|pgpboth)
 	echo ""
-	ans=`egrep "$pgpsearch" $tmpart`
+	ans=`egrep "$pgpsearch" "$tmpart"`
 	if test "X$ans" != X; then
 	    echo "Article is already signed or encoded."
 	else
-	    sed -ne '1,/^[	 ]*$/ p' $tmpart > $tmpart.head
-	    cc="`egrep -i '^((Bcc)|(Cc)|(To)):' $tmpart.head | sed -e 's/^Bcc://' -e 's/^Cc://' -e 's/^To://' -e 's/,/ /g'`"
+	    sed -ne '1,/^[	 ]*$/ p' "$tmpart" > "$tmpart.head"
+	    cc="`egrep -i '^((Bcc)|(Cc)|(To)):' "$tmpart.head" | sed -e 's/^Bcc://' -e 's/^Cc://' -e 's/^To://' -e 's/,/ /g'`"
 	    echo "Processing message with pgp (to $cc):"
-	    sed -e '1,/^[	 ]*$/ d' $tmpart | $pgp +verbose=0 -fat $pgpopt $cc >$tmpart.tmp
-	    if test -s $tmpart.tmp; then
-		cat $tmpart.head $tmpart.tmp >$tmpart
+	    sed -e '1,/^[	 ]*$/ d' "$tmpart" | $pgp +verbose=0 -fat $pgpopt $cc >"$tmpart.tmp"
+	    if test -s "$tmpart.tmp"; then
+		cat "$tmpart.head" "$tmpart.tmp" >"$tmpart"
 		echo ""
 		echo "Article has been processed."
 	    fi
-	    rm -f $tmpart.tmp
+	    rm -f "$tmpart.tmp"
 	fi
 	state=ask
         ;;
     pgpundo)
 	echo ""
-	ans=`egrep "$pgpsearch" $tmpart`
+	ans=`egrep "$pgpsearch" "$tmpart"`
 	if test "X$ans" != X; then
-	    sed -ne '1,/^[	 ]*$/ p' $tmpart > $tmpart.head
+	    sed -ne '1,/^[	 ]*$/ p' "$tmpart" > "$tmpart.head"
 	    case "$ans" in
 	    *SIGNED*)
-		sed -e '1,/^[	 ]*$/ d' $tmpart | $pgp +verbose=0 -f >$tmpart.tmp 2>/dev/null
+		sed -e '1,/^[	 ]*$/ d' "$tmpart" | $pgp +verbose=0 -f >"$tmpart.tmp" 2>/dev/null
 		;;
 	    *MESSAGE*)
-		sed -e '1,/^[	 ]*$/ d' $tmpart | $pgp +verbose=0 -f >$tmpart.tmp
+		sed -e '1,/^[	 ]*$/ d' "$tmpart" | $pgp +verbose=0 -f >"$tmpart.tmp"
 		;;
 	    esac
 	    echo ""
-	    if test -s $tmpart.tmp; then
-		cat $tmpart.head $tmpart.tmp >$tmpart
+	    if test -s "$tmpart.tmp"; then
+		cat "$tmpart.head" "$tmpart.tmp" >"$tmpart"
 		echo "PGP signature removed from article."
 	    else
 		echo "Article was not changed."
 		state=ask
 	    fi
-	    rm -f $tmpart.tmp
+	    rm -f "$tmpart.tmp"
 	else
 	    echo "Article is not PGP-processed."
 	fi
@@ -397,30 +417,30 @@ EOH
 	    read ans
 	    case $ans in
 	    ''|y*)
-		echo "-- " >> $tmpart
-		cat $dotdir/.signature >> $tmpart
+		echo "-- " >> "$tmpart"
+		cat $dotdir/.signature >> "$tmpart"
 		;;
 	    esac
 	fi
 	case $mailer in
 	*sendmail|*premail)
-	    $mailer -t <$tmpart
+	    $mailer -t <"$tmpart"
 	    ;;
 	*qmail-inject)
-	    $mailer <$tmpart
+	    $mailer <"$tmpart"
 	    ;;
 # but recmail does not know about Bcc, alas
 	*recmail)
-	    $mailer <$tmpart
+	    $mailer <"$tmpart"
 	    ;;
 	*)
-	    set X `sed <$tmpart -n -e '/^To:/{' -e 's/To: *//p' -e q -e '}'`
+	    set X `sed <"$tmpart" -n -e '/^To:/{' -e 's/To: *//p' -e q -e '}'`
 	    shift
-	    set X "$@" `sed <$tmpart -n -e '/^Cc:/{' -e 's/Cc: *//p' -e q -e '}'`
+	    set X "$@" `sed <"$tmpart" -n -e '/^Cc:/{' -e 's/Cc: *//p' -e q -e '}'`
 	    shift
-	    set X "$@" `sed <$tmpart -n -e '/^Bcc:/{' -e 's/Bcc: *//p' -e q -e '}'`
+	    set X "$@" `sed <"$tmpart" -n -e '/^Bcc:/{' -e 's/Bcc: *//p' -e q -e '}'`
 	    shift
-	    grep -v "^Bcc:"  <$tmpart | $mailer "$@"
+	    grep -v "^Bcc:"  <"$tmpart" | $mailer "$@"
 	    ;;
 	esac
 	case $? in
@@ -433,7 +453,7 @@ EOH
 	esac
 	;;
     rescue)
-	cat $tmpart >>$deadfile
+	cat "$tmpart" >>"$deadfile"
 	echo "Message appended to $deadfile"
 	echo "A copy may be temporarily found in $tmpartcopy"
 	exit
@@ -445,7 +465,7 @@ EOH
 	*)
 	    set X ${USER-${LOGNAME-`who am i`}} unknown
 	    shift
-	    ${REPLYSAVER-$rnlib/mbox.saver} $tmpart "." "." 0 0 Pnews $MAILRECORD "From $1 `LANG= date`"
+	    ${REPLYSAVER-$rnlib/mbox.saver} "$tmpart" "." "." 0 0 Pnews $MAILRECORD "From $1 `LANG= date`"
 	    if test $? -eq 0 ; then
 		echo "Message appended to $MAILRECORD"
 	    else
