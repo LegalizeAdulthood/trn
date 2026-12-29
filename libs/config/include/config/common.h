@@ -16,13 +16,6 @@
 
 #include <errno.h>
 #include <signal.h>
-#ifdef I_SYS_FILIO
-# include <sys/filio.h>
-#else
-# ifdef I_SYS_IOCTL
-#   include <sys/ioctl.h>
-# endif
-#endif
 #include <fcntl.h>
 
 #include "config/typedef.h"

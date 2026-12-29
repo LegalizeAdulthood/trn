@@ -10,10 +10,6 @@
 #include <termcap.h>
 #include <unistd.h>
 
-#ifdef u3b2
-#undef TIOCGWINSZ
-#endif
-
 namespace
 {
 
@@ -82,14 +78,11 @@ TermCapsStatus load_term_caps(TermCaps &caps)
 
     caps.lines = tgetnum("li");
     caps.columns = tgetnum("co");
-#ifdef TIOCGWINSZ
-    struct winsize size{};
-    if (ioctl(STDIN_FILENO, TIOCGWINSZ, &size) >= 0 && size.ws_row > 0 && size.ws_col > 0)
+    if (const TermSize size = get_term_size(TermSizeSource::STDIN); size.rows > 0 && size.columns > 0)
     {
-        caps.lines = size.ws_row;
-        caps.columns = size.ws_col;
+        caps.lines = size.rows;
+        caps.columns = size.columns;
     }
-#endif
 
     caps.auto_margin = tgetflag("am");
     caps.newline_glitch = tgetflag("xn");
@@ -103,20 +96,29 @@ TermCapsStatus load_term_caps(TermCaps &caps)
     {
         caps.carriage_return = tgetflag("nc") && !caps.up.empty() ? caps.up + '\r' : "\r";
     }
-#ifdef TIOCGWINSZ
-    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) >= 0)
+    const TermSize size = get_term_size(TermSizeSource::STDOUT);
+    if (size.rows > 0)
     {
-        if (size.ws_row > 0)
-        {
-            caps.lines = size.ws_row;
-        }
-        if (size.ws_col > 0)
-        {
-            caps.columns = size.ws_col;
-        }
+        caps.lines = size.rows;
+    }
+    if (size.columns > 0)
+    {
+        caps.columns = size.columns;
+    }
+    return TermCapsStatus::LOADED;
+}
+
+TermSize get_term_size([[maybe_unused]] TermSizeSource source)
+{
+#if defined(TIOCGWINSZ) && !defined(u3b2)
+    const int      fd = source == TermSizeSource::STDIN ? STDIN_FILENO : STDOUT_FILENO;
+    struct winsize size{};
+    if (ioctl(fd, TIOCGWINSZ, &size) >= 0)
+    {
+        return {size.ws_row, size.ws_col};
     }
 #endif
-    return TermCapsStatus::LOADED;
+    return {};
 }
 
 TermArrowKeys term_arrow_keys()

@@ -30,6 +30,11 @@ TermCapsStatus load_term_caps(TermCaps &caps)
     return TermCapsStatus::LOADED;
 }
 
+TermSize get_term_size(TermSizeSource)
+{
+    return {};
+}
+
 TermArrowKeys term_arrow_keys()
 {
     return {"\035\110", "\035\120", "\035\113", "\035\115"};

@@ -228,8 +228,6 @@ function(configure_trn)
     check_include_file(io.h         I_IO)
     check_include_file(pwd.h        I_PWD)
     check_include_file(strings.h    I_STRINGS)
-    check_include_file(sys/filio.h  I_SYS_FILIO)
-    check_include_file(sys/ioctl.h  I_SYS_IOCTL)
     check_include_file(unistd.h     I_UNISTD)
     check_include_file(windows.h    I_WINDOWS)
 

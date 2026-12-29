@@ -50,7 +50,21 @@ struct TermArrowKeys
     std::string right;
 };
 
+enum class TermSizeSource
+{
+    STDIN,
+    STDOUT
+};
+
+// A zero dimension is unavailable.
+struct TermSize
+{
+    int rows{};
+    int columns{};
+};
+
 TermCapsStatus load_term_caps(TermCaps &caps);
+TermSize       get_term_size(TermSizeSource source);
 TermArrowKeys  term_arrow_keys();
 std::string    tgoto_string(std::string_view sequence, int x, int y);
 void           put_term_sequence(const char *sequence, int lines, int (*output)(int));

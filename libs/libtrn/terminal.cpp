@@ -45,14 +45,6 @@
 #include <string_view>
 #include <vector>
 
-#ifdef I_SYS_IOCTL
-#include <sys/ioctl.h>
-#endif
-
-#ifdef u3b2
-#undef TIOCGWINSZ
-#endif
-
 #undef  USETITE         // use terminal init/exit sequences (not recommended)
 #undef  USEKSKE         // use keypad start/end sequences
 
@@ -2048,38 +2040,26 @@ static void line_col_calcs()
 }
 
 #ifdef SIGWINCH
-void winch_catcher(int dummy)
+void winch_catcher(int)
 {
     // Reset signal in case of System V dain bramage
     std::signal(SIGWINCH, winch_catcher);
 
-    // Come here if window size change signal received
-#ifdef TIOCGWINSZ
+    const TermSize size = get_term_size(TermSizeSource::STDIN);
+    if (size.rows <= 0 || size.columns <= 0 || (g_tc_LINES == size.rows && g_tc_COLS == size.columns))
     {
-        struct winsize ws;
-        if (ioctl(0, TIOCGWINSZ, &ws) >= 0 && ws.ws_row > 0 && ws.ws_col > 0)
-        {
-            if (g_tc_LINES != ws.ws_row || g_tc_COLS != ws.ws_col)
-            {
-                g_tc_LINES = ws.ws_row;
-                g_tc_COLS = ws.ws_col;
-                line_col_calcs();
-                set_env_var("LINES", std::to_string(g_tc_LINES));
-                set_env_var("COLUMNS", std::to_string(g_tc_COLS));
-                if (g_general_mode == 's' || g_mode == 'a' || g_mode == 'p')
-                {
-                    request_refresh();; // cause a refresh
-                                        // (defined only if TIOCSTI defined)
-                }
-            }
-        }
+        return;
     }
-#else
-    // Well, if SIGWINCH is defined, but TIOCGWINSZ isn't, there's
-    // almost certainly something wrong.  Figure it out for yourself,
-    // because I don't know how to deal with it :-)
-    ERROR!
-#endif
+
+    g_tc_LINES = size.rows;
+    g_tc_COLS = size.columns;
+    line_col_calcs();
+    set_env_var("LINES", std::to_string(g_tc_LINES));
+    set_env_var("COLUMNS", std::to_string(g_tc_COLS));
+    if (g_general_mode == 's' || g_mode == 'a' || g_mode == 'p')
+    {
+        request_refresh();
+    }
 }
 #endif
 

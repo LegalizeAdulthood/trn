@@ -14,6 +14,7 @@
 #include <trn/MouseInteraction.h>
 #include <trn/TermCapColors.h>
 
+#include <csignal>
 #include <functional>
 #include <string>
 #include <string_view>

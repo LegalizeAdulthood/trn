@@ -493,7 +493,7 @@ TEST_F(TerminalTest, pushStringExpandsInInputOrderWithMacroBits)
     EXPECT_EQ(static_cast<unsigned char>('\002' ^ 0200), static_cast<unsigned char>(command));
 }
 
-#if defined(PENDING) && defined(FIONREAD) && defined(I_UNISTD)
+#if defined(I_UNISTD) && !defined(_WIN32)
 TEST_F(TerminalTest, aFailedTerminalQueryDoesNotReportPendingInput)
 {
     const int saved_stdin = dup(0);

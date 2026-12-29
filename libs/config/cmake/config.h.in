@@ -13,16 +13,6 @@
  */
 #define DEFAULT_EDITOR "@DEFAULT_EDITOR@"
 
-/* I_SYS_IOCTL:
- *      This symbol, if defined, indicates that <sys/ioctl.h> is available.
- */
-/* I_SYS_FILIO:
- *      This symbol, if defined, indicates that <sys/filio.h> exists and
- *      should be included instead of <sys/ioctl.h>.
- */
-#cmakedefine I_SYS_IOCTL
-#cmakedefine I_SYS_FILIO
-
 /* I_UNISTD:
  *      This symbol, if defined, indicates to the C program that it should
  *      include <unistd.h>.
