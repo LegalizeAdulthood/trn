@@ -2,8 +2,8 @@
 
 # vcpkg Overlays
 
-The root vcpkg-configuration.json registers ports in this directory as
-overrides for the bundled vcpkg ports.
+The root vcpkg-configuration.json registers the fmt and strong-type
+overlays. The netbsd configure preset selects the OpenSSL overlay.
 
 ## fmt
 
@@ -28,10 +28,11 @@ thread ID causes crashes on NetBSD during thread initialization.
 thread-local-init.patch backports
 [OpenSSL PR 31172](https://github.com/openssl/openssl/pull/31172), removing
 the sentinel-based guard and arranging thread initialization before local
-storage initialization. The overlay applies this patch only on NetBSD;
-other platforms delegate to the bundled OpenSSL port.
+storage initialization. The NetBSD overlay also configures OpenSSL to find
+the native certificate directory under /etc/openssl.
 
-Remove this overlay when the bundled OpenSSL port includes the fix.
+Remove this overlay when the bundled port has both the thread
+initialization fix and the native certificate directory setting.
 
 ## strong-type
 

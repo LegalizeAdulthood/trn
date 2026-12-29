@@ -86,12 +86,12 @@ if(OPENSSL_NO_AUTOLOAD_CONFIG)
     vcpkg_list(APPEND CONFIGURE_OPTIONS no-autoload-config)
 endif()
 
-if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
-    include("${_trn_upstream_dir}/windows/portfile.cmake")
-    include("${_trn_upstream_dir}/install-pc-files.cmake")
-else()
-    include("${_trn_upstream_dir}/unix/portfile.cmake")
-endif()
+# Use NetBSD's native trust directory for both OpenSSL and package staging.
+file(READ "${_trn_upstream_dir}/unix/portfile.cmake" _trn_unix_portfile)
+string(REPLACE "/etc/ssl" "/etc/openssl" _trn_unix_portfile "${_trn_unix_portfile}")
+string(REPLACE [[${CMAKE_CURRENT_LIST_DIR}]] "${_trn_upstream_dir}/unix"
+    _trn_unix_portfile "${_trn_unix_portfile}")
+cmake_language(EVAL CODE "${_trn_unix_portfile}")
 
 file(INSTALL "${_trn_upstream_dir}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 

@@ -185,11 +185,11 @@ jobs:
             sh "${{steps.vc.outputs.setup-script}}" &&
             . "${{steps.vc.outputs.setup-env}}" &&
             cmake --version &&
-            cmake --workflow --preset ci-linux
+            cmake --workflow --preset ci-netbsd
             status=$?
             if [ "${status}" -ne 0 ]; then
-              cmake -DTRN_TEST_EXECUTABLE=../build-default/tests/trn-test \
-                -DTRN_TEST_LOG=../build-default/Testing/Temporary/LastTestsFailed.log \
+              cmake -DTRN_TEST_EXECUTABLE=../build-netbsd/tests/trn-test \
+                -DTRN_TEST_LOG=../build-netbsd/Testing/Temporary/LastTestsFailed.log \
                 -P cmake/ReportTestFailure.cmake
             fi
             echo "${status}" > build.status
