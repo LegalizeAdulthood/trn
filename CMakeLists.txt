@@ -51,47 +51,9 @@ else()
     endif()
 endif()
 
-set(trn_text_files
-    HACKERSGUIDE.txt
-    INIT.txt
-    LICENSE.txt
-)
-add_executable(trn main.cpp
-    "docs/AsyncPlan.md"
-    "INSTALL.md"
-    "ReadMe.md"
-    "docs/StructureFunctions.md"
-    vcpkg.json
-    ${trn_text_files}
-    cmake/Findpdcurses.cmake
-    cmake/FindBoostAsio.cmake
-)
-source_group("CMake Scripts" REGULAR_EXPRESSION "^.*\\.cmake$")
-source_group("VcPkg Files" FILES vcpkg.json)
-source_group("Text Files" FILES ${trn_text_files})
-source_group("Markdown Files" FILES
-    "docs/AsyncPlan.md"
-    "INSTALL.md"
-    "ReadMe.md"
-    "docs/StructureFunctions.md"
-)
-target_link_libraries(trn PUBLIC libtrn)
-install(TARGETS trn DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES
-    man/trn.1
-    man/Pnews.1
-    man/Rnmail.1
-    DESTINATION "${CMAKE_INSTALL_MANDIR}/man1")
-install(FILES
-    ReadMe.md
-    INSTALL.md
-    LICENSE.txt
-    HACKERSGUIDE.txt
-    DESTINATION ".")
-vs_startup_project(trn)
-
 add_subdirectory(libs)
 add_subdirectory(tools)
+vs_startup_project(trn)
 add_subdirectory(packaging)
 if(BUILD_TESTING)
     add_subdirectory(tests)
