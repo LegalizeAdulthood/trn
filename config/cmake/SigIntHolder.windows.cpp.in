@@ -3,6 +3,8 @@
 
 #include <config/SigIntHolder.h>
 
+#include <config/signal.h>
+
 #include <atomic>
 #include <csignal>
 #include <Windows.h>
@@ -64,4 +66,8 @@ void SigIntHolder::release() noexcept
         // Deliver through the CRT handler in this process.
         std::raise(SIGINT);
     }
+}
+
+void unblock_signal(int) noexcept
+{
 }

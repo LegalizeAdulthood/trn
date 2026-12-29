@@ -262,7 +262,6 @@ function(configure_trn)
     if(I_UNISTD)
         check_symbol_exists(rdchk "unistd.h" HAS_RDCHK)
     endif()
-    check_symbol_exists(sigblock "signal.h" HAS_SIGBLOCK)
     check_symbol_exists(sigprocmask "signal.h" HAS_SIGPROCMASK)
 
     # Determine method used for file descriptor I/O

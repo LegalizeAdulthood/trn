@@ -3,6 +3,8 @@
 
 #include <config/SigIntHolder.h>
 
+#include <config/signal.h>
+
 #include <signal.h>
 
 SigIntHolder::SigIntHolder()
@@ -21,8 +23,15 @@ void SigIntHolder::release() noexcept
         return;
     }
     m_active = false;
+    unblock_signal(SIGINT);
+}
+
+void unblock_signal(int signo) noexcept
+{
     sigset_t mask{};
     sigemptyset(&mask);
-    sigaddset(&mask, SIGINT);
-    sigprocmask(SIG_UNBLOCK, &mask, nullptr);
+    if (sigaddset(&mask, signo) == 0)
+    {
+        sigprocmask(SIG_UNBLOCK, &mask, nullptr);
+    }
 }

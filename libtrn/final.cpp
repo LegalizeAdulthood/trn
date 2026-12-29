@@ -7,6 +7,7 @@
 
 #include <config/common.h>
 #include <config/fdio.h>
+#include <config/signal.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
 #include <trn/bits.h>
@@ -34,12 +35,6 @@
 #include <system_error>
 
 namespace fs = std::filesystem;
-
-#ifdef HAS_SIGBLOCK
-#ifndef sigmask
-#define sigmask(m)      (1 << ((m)-1))
-#endif
-#endif
 
 bool g_panic{};       // we got hung up or something-- so leave tty alone
 bool g_doing_ng{};    // do we need to reconstitute current rc line?
@@ -131,10 +126,6 @@ void finalize(int status)
     }
     if (status < 0)
     {
-        std::signal(SIGILL, SIG_DFL);
-#ifdef HAS_SIGBLOCK
-        sigsetmask(sigblock(0) & ~(sigmask(SIGILL) | sigmask(SIGIOT)));
-#endif
         std::abort();
     }
 #ifdef RESTORE_ORIGDIR
@@ -220,9 +211,6 @@ void sig_catcher(int signo)
 #endif
     if (g_panic)
     {
-#ifdef HAS_SIGBLOCK
-        sigsetmask(sigblock(0) & ~(sigmask(SIGILL) | sigmask(SIGIOT)));
-#endif
         std::abort();
     }
     (void) std::signal(SIGILL, SIG_DFL);
@@ -296,9 +284,7 @@ void stop_catcher(int signo)
 #endif
         std::fflush(stdout);
         std::signal(signo, SIG_DFL); // enable stop
-#ifdef HAS_SIGBLOCK
-        sigsetmask(sigblock(0) & ~(1 << (signo-1)));
-#endif
+        unblock_signal(signo);
         kill(0,signo);          // and do the stop
         save_tty();
 #ifdef MAILCALL

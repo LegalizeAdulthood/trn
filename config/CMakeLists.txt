@@ -14,6 +14,7 @@ add_library(config
     include/config/msdos.h
     include/config/path_list.h
     include/config/shell.h
+    include/config/signal.h
     include/config/SigIntHolder.h
     include/config/typedef.h
     cmake/config.h.in

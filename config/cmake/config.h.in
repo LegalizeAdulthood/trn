@@ -15,12 +15,6 @@
  */
 #cmakedefine HAS_RDCHK
 
-/* HAS_SIGBLOCK:
- *      This symbol, if defined, indicates that the sigblock routine is
- *      available to block signal reception.
- */
-#cmakedefine HAS_SIGBLOCK
-
 /* DEFAULT_EDITOR:
  *      This symbol contains the full pathname of the default editor.
  */
