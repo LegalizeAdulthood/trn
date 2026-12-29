@@ -427,11 +427,6 @@
 //
 #define FORWARD_MSG_END "@FORWARD_MSG_END@"
 
-/* MSDOS:
- *      This is defined if this is an MSDOS system.
- */
-#cmakedefine MSDOS
-
 // Both terminal backends provide input polling.
 #define PENDING
 

@@ -128,12 +128,6 @@ void finalize(int status)
     {
         std::abort();
     }
-#ifdef RESTORE_ORIGDIR
-    if (!g_orig_dir.empty())
-    {
-        change_dir(g_orig_dir);
-    }
-#endif
     std::exit(status);
 }
 

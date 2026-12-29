@@ -5,7 +5,6 @@
 * Validate that all conditional compilation blocks correspond to a CMake
   option
 * Eliminate the push/pop macro garbage in the universal selector
-* Eliminate all MSDOS conditional branches
 * Review default setting of MAIL_FILE and entire "checking mail" mechanism
   on Windows
 * Review default setting of NEWS_LIB on Windows

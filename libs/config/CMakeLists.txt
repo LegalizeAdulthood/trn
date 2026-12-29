@@ -16,7 +16,6 @@ add_library(config
     include/config/get_domain_name.h
     include/config/get_local_hostname.h
     include/config/get_user_info.h
-    include/config/msdos.h
     include/config/path_list.h
     include/config/process.h
     include/config/shell.h

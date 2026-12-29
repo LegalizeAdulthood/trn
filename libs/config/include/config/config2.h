@@ -28,10 +28,6 @@
 #   define S_ISREG(m)  ( ((m) & S_IFMT) == S_IFREG )
 #endif
 
-#ifdef MSDOS
-#include "msdos.h"
-#endif
-
 // some handy defs
 
 using char_int = int;
