@@ -139,7 +139,7 @@ protected:
         return cursor;
     }
 
-    const char *interpolate(char *pattern, std::string_view stoppers = {})
+    const char *interpolate(const char *pattern, std::string_view stoppers = {})
     {
         const std::string_view input{pattern};
         const std::string_view cursor = interpolate(input, stoppers);
