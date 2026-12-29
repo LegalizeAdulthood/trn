@@ -19,17 +19,7 @@ diff=@DIFF_PROGRAM@
 ed=@ED_PROGRAM@
 spell="${SPELL_PROGRAM-@SPELL_PROGRAM@}"
 
-tmpdir="${TMPDIR-/tmp}"
-
-# get us some temporary files.
-hdrs=$tmpdir/sp$$hdr
-body=$tmpdir/sp$$body
-sig=$tmpdir/sp$$sig
-mine=$tmpdir/sp$$mine
-quoted=$tmpdir/sp$$quoted
-bad=$tmpdir/sp$$bad
-
-Cmdname=`basename $0`
+Cmdname=`basename "$0"`
 
 if test "X$1" = X; then
     echo "$Cmdname: insufficent arguments" >&2
@@ -37,18 +27,25 @@ if test "X$1" = X; then
     exit 1
 fi
 
-trap 'rm -f "$hdrs" "$body" "$body~" "$sig" "$mine" "$quoted" "$bad"' 0
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/trn-speller.XXXXXXXX") || exit 1
+trap 'rm -rf -- "$tmpdir"' 0
+hdrs=$tmpdir/hdr
+body=$tmpdir/body
+sig=$tmpdir/sig
+mine=$tmpdir/mine
+quoted=$tmpdir/quoted
+bad=$tmpdir/bad
 trap 'exit 1' 1 2 15
 status=0
 
 while test "X$1" != X; do
 
     # create the files, so that cat is quiet later..
-    >$hdrs
-    >$body
-    >$sig
-    >$mine
-    >$quoted
+    >"$hdrs"
+    >"$body"
+    >"$sig"
+    >"$mine"
+    >"$quoted"
 
     # tear the wanted headers out and toss them at body, leaving the 
     # the remainder to be put back in later.
@@ -94,27 +91,27 @@ while test "X$1" != X; do
                         }
                         next;
                     } 
-    ' Body=$body Hdrs=$hdrs Sig=$sig $1
+    ' Body="$body" Hdrs="$hdrs" Sig="$sig" "$1"
 
     # now rip out the quoted text from the article, so we only
     # spell check our own pristine prose..
 
     if test "X$QUOTECHARS" = X ; then
-        mv $body $mine
+        mv "$body" "$mine"
     else
-        sed -e "/^$QUOTECHARS/d" $body >$mine
-        $diff -e $mine $body > $quoted
+        sed -e "/^$QUOTECHARS/d" "$body" >"$mine"
+        $diff -e "$mine" "$body" > "$quoted"
     fi
 
     # OK, we've torn everything asunder, now lets spell check
     # the guts of the article...
 
     if test "X$ispell" = "Xnone"; then
-        "$spell" $ispell_options $mine > $bad
+        "$spell" $ispell_options "$mine" > "$bad"
         check_status=$?
-        if test $check_status -eq 0 && test -s $bad ; then
+        if test $check_status -eq 0 && test -s "$bad" ; then
             (echo ---- misspelled words -------------------------------------
-             cat $bad | pr -t -4
+             cat "$bad" | pr -t -4
              echo -----------------------------------------------------------
             ) | $pager
             check_status=$?
@@ -122,7 +119,7 @@ while test "X$1" != X; do
             echo 'No misspelled words.'
         fi
     else
-        "$ispell" $ispell_options $mine
+        "$ispell" $ispell_options "$mine"
         check_status=$?
     fi
 
@@ -136,14 +133,17 @@ while test "X$1" != X; do
     fi
 
     # resurrect the body of the article..
-    if test -s $quoted ; then
-        (cat $quoted; echo w $body; echo q) | $ed - $mine
-    else
-        mv $mine $body
+    if test -s "$quoted" ; then
+        if ! (cat "$quoted"; echo w; echo q) | $ed - "$mine"; then
+            echo "$Cmdname: could not restore quoted text, leaving message untouched"
+            status=1
+            shift
+            continue
+        fi
     fi
 
     # ..and re-assemble the article.
-    cat $hdrs $body $sig >$1 || status=1
+    cat "$hdrs" "$mine" "$sig" >"$1" || status=1
 
     # move to the next filename!
     shift
