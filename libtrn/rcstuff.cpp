@@ -46,6 +46,7 @@
 #include <cctype>
 #include <charconv>
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -53,6 +54,7 @@
 #include <iterator>
 #include <string>
 #include <string_view>
+#include <sys/stat.h>
 #include <system_error>
 #include <vector>
 
@@ -418,6 +420,20 @@ void unlock_newsrc(Newsrc *rp)
     }
 }
 
+static bool newsrc_backup_has_data(const fs::path &filename)
+{
+    std::error_code      error;
+    const std::uintmax_t size = fs::file_size(filename, error);
+    if (!error)
+    {
+        return size > 0;
+    }
+
+    // file_size may reject non-regular backups with a nonzero native size.
+    stat_t backup_stat{};
+    return stat(filename.string().c_str(), &backup_stat) >= 0 && backup_stat.st_size > 0;
+}
+
 bool open_newsrc(Newsrc *rp)
 {
     // make sure the .newsrc file exists
@@ -469,8 +485,7 @@ bool open_newsrc(Newsrc *rp)
             std::perror(rp->name.string().c_str());
             return false;
         }
-        if (newsrc_stat.st_size == 0 //
-            && stat(rp->old_name.string().c_str(), &newsrc_stat) >= 0 && newsrc_stat.st_size > 0)
+        if (newsrc_stat.st_size == 0 && newsrc_backup_has_data(rp->old_name))
         {
             fmt::print("Warning: {} is zero length but {} is not.\n", rp->name.generic_string(),
                        rp->old_name.generic_string());

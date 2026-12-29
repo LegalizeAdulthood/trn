@@ -49,6 +49,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <sys/stat.h>
 #include <system_error>
 #include <utility>
 #include <vector>
@@ -194,6 +195,32 @@ static void write_save_text(std::FILE *stream, std::string_view text)
     if (std::fwrite(text.data(), 1, text.size(), stream) != text.size())
     {
         throw std::system_error{std::make_error_code(std::errc::io_error)};
+    }
+}
+
+static fs::file_status save_file_status(const std::string &path)
+{
+    std::error_code       error;
+    const fs::file_status status = fs::status(path, error);
+    if (!error)
+    {
+        return status;
+    }
+
+    // The Windows filesystem backend can reject character devices such as NUL.
+    stat_t native{};
+    if (stat(path.c_str(), &native) != 0)
+    {
+        return status;
+    }
+    switch (native.st_mode & S_IFMT)
+    {
+    case S_IFDIR:
+        return fs::file_status{fs::file_type::directory};
+    case S_IFCHR:
+        return fs::file_status{fs::file_type::character};
+    default:
+        return fs::file_status{fs::file_type::unknown};
     }
 }
 
@@ -474,7 +501,6 @@ SaveResult save_article(std::string_view command)
     }
     else                        // normal save
     {
-        bool  there;
         bool  mailbox;
         const std::string savename = get_env_var("SAVENAME", SAVENAME);
 
@@ -508,12 +534,13 @@ SaveResult save_article(std::string_view command)
                 destination = save_directory;
             }
         }
-        stat_t save_dir_stat{};
-        for (int i = 0; (there = stat(destination.c_str(), &save_dir_stat) >= 0) && S_ISDIR(save_dir_stat.st_mode);
-             i++) // is it a directory?
+        fs::file_status status = save_file_status(destination);
+        for (int i = 0; fs::is_directory(status); ++i)
         {
             destination = (fs::path{destination} / file_exp(i ? "News" : savename)).generic_string();
+            status = save_file_status(destination);
         }
+        const bool there = fs::exists(status);
         make_dir(destination, MD_FILE);
         if (!file_ref(destination)) // relative path?
         {
@@ -582,7 +609,7 @@ reask_save:
                 }
             }
         }
-        else if (S_ISCHR(save_dir_stat.st_mode))
+        else if (fs::is_character_file(status))
         {
             mailbox = false;
         }

@@ -52,6 +52,7 @@
 #include <cstdio>
 #include <ctime>
 #include <string>
+#include <sys/stat.h>
 
 long g_our_pid{};
 

@@ -59,6 +59,7 @@
 #include <cstring>
 #include <string>
 #include <string_view>
+#include <sys/stat.h>
 
 ReadingNavigation g_nav{};
 int        g_check_count{};     // how many articles have we read in the current newsgroup since the last checkpoint?

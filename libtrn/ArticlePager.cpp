@@ -17,6 +17,7 @@
 #include <iterator>
 #include <string>
 #include <string_view>
+#include <sys/stat.h>
 #include <trn/art-internal.h>
 #include <trn/artio.h>
 #include <trn/artstate.h>

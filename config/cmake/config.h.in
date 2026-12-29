@@ -57,12 +57,6 @@
  */
 #define DEFAULT_EDITOR "@DEFAULT_EDITOR@"
 
-/* I_SYS_STAT:
- *      This symbol, if defined, indicates to the C program that it should
- *      include <sys/stat.h>.
- */
-#cmakedefine I_SYS_STAT
-
 /* I_SYS_IOCTL:
  *      This symbol, if defined, indicates that <sys/ioctl.h> exists and should
  *      be included. Otherwise, include <sgtty.h> or <termio.h>.

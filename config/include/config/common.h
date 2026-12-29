@@ -11,9 +11,6 @@
 #include <string>
 
 #include <sys/types.h>
-#ifdef I_SYS_STAT
-#include <sys/stat.h>
-#endif
 
 #include <ctype.h>
 
