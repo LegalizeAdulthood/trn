@@ -130,6 +130,10 @@ function(configure_trn_test_data)
     set(TRN_TEST_MIME_PDF_SECTION_PARAMS        "X-Foo=bar; Content-Disposition=${TRN_TEST_MIME_PDF_CONTENT_DISPOSITION}; X-Bar=foo")
     set(TRN_TEST_MIME_PDF_TEST_EXEC_COMMAND     "check-content-type '${TRN_TEST_MIME_PDF_CONTENT_TYPE}' ${TRN_TEST_MIME_PDF_DECODE_FILE} '${TRN_TEST_MIME_PDF_CONTENT_DISPOSITION}'")
 
+    # make_dir directory
+    set(TEST_MAKEDIR_BASE                       "${TRN_TEST_DATA_DIR}/make_dir")
+    make_dir("${TEST_MAKEDIR_BASE}")
+
     # Generate test data files.
     configure_file(cmake/test_access_file.in            "${TRN_TEST_TRN_DIR}/access")
     configure_file(cmake/test_access_file.in            "${TRN_TEST_RN_LIB_DIR}/access.def")
@@ -155,8 +159,5 @@ function(configure_trn_test_data)
     configure_file(cmake/test_config.h.in               include/tests/test_config.h)
     configure_file(cmake/test_data.cpp.in               test_data.cpp)
     configure_file(cmake/test_mime.h.in                 include/tests/test_mime.h)
-
-    set(TEST_MAKEDIR_BASE                   "${TRN_TEST_DATA_DIR}/make_dir")
-    configure_file(cmake/test_makedir.h.in  test_makedir.h @ONLY)
-    make_dir("${TEST_MAKEDIR_BASE}")
+    configure_file(cmake/test_makedir.h.in              include/tests/test_makedir.h @ONLY)
 endfunction()

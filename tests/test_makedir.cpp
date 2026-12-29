@@ -2,7 +2,7 @@
 
 #include <trn/util.h>
 //
-#include <test_makedir.h>
+#include <tests/test_makedir.h>
 
 #include <gtest/gtest.h>
 
