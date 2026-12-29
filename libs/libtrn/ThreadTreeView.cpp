@@ -110,7 +110,7 @@ void ThreadTreeView::find_depth(Article *article, int depth)
     max_depth = std::max(depth, max_depth);
     while (true)
     {
-        if (article == article)
+        if (article == this->article)
         {
             my_depth = depth;
             my_line = max_line;

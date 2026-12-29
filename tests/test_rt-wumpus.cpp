@@ -19,6 +19,7 @@
 #include <trn/smisc.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>
+#include <trn/ThreadTreeView.h>
 #include <trn/trn.h>
 #include <trn/univ.h>
 #include <trn/utf.h>
@@ -26,6 +27,9 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cstdio>
 #include <filesystem>
 #include <ostream>
@@ -150,6 +154,57 @@ protected:
     int         m_old_fire_is_out{};
     bool        m_old_erase_screen{};
 };
+
+struct TreeFocusCase
+{
+    const char *name;
+    std::size_t article;
+    int         depth;
+    int         line;
+    int         first_depth;
+    int         first_line;
+};
+
+void PrintTo(const TreeFocusCase &value, std::ostream *stream)
+{
+    *stream << value.name;
+}
+
+class ThreadTreeFocusTest : public TreeRenderingTest, public testing::WithParamInterface<TreeFocusCase>
+{
+protected:
+    void SetUp() override;
+
+    static constexpr std::size_t CHAIN_SIZE{9};
+
+    std::array<Article, CHAIN_SIZE + 8> m_articles{};
+    ThreadTreeView                      m_view;
+};
+
+void ThreadTreeFocusTest::SetUp()
+{
+    TreeRenderingTest::SetUp();
+    m_subject.m_thread = &m_articles[0];
+    for (Article &article : m_articles)
+    {
+        article.m_subj = &m_subject;
+        article.m_flags = AF_EXISTS | AF_CACHED | AF_UNREAD;
+    }
+    for (std::size_t i = 1; i < CHAIN_SIZE; ++i)
+    {
+        m_articles[i - 1].m_child1 = &m_articles[i];
+        m_articles[i].m_parent = &m_articles[i - 1];
+    }
+    m_articles[1].m_sibling = &m_articles[CHAIN_SIZE];
+    for (std::size_t i = CHAIN_SIZE; i < m_articles.size(); ++i)
+    {
+        m_articles[i].m_parent = &m_articles[0];
+        m_articles[i].m_sibling = i + 1 < m_articles.size() ? &m_articles[i + 1] : nullptr;
+    }
+    g_nav.current.art = &m_articles[GetParam().article];
+    g_nav.recent.art = nullptr;
+    g_max_tree_lines = 3;
+}
 
 class UnderPrintRenderingTest : public TreeRenderingTest
 {
@@ -456,6 +511,29 @@ class ThreadTreeUnavailableArticleTest : public ThreadTreeArticleTest, public te
 constexpr char BRANCH_TREE[]{"\n[1] Topic\n[2] Branch\n\n  <so>[1]<se>+-[<so>1<se>]\n     \\-[2]\n\n"};
 
 } // namespace
+
+TEST_P(ThreadTreeFocusTest, keepsTheCurrentArticleInTheClippedHeaderTreeWindow)
+{
+    m_view.init();
+
+    const TreeFocusCase &focus = GetParam();
+    EXPECT_EQ(focus.depth, m_view.my_depth);
+    EXPECT_EQ(focus.line, m_view.my_line);
+    EXPECT_EQ(focus.first_depth, m_view.first_depth);
+    EXPECT_EQ(focus.first_line, m_view.first_line);
+    EXPECT_TRUE(std::any_of(m_view.lines.begin(), m_view.lines.end(),
+                            [](const std::string &line) { return line.find('*') != std::string::npos; }));
+    const int x = g_tc_COLS - 1 - m_view.max_depth + (focus.depth - m_view.first_depth) * 5;
+    const int y = focus.line - m_view.first_line;
+    EXPECT_EQ(&m_articles[focus.article], m_view.get_artp(x, y));
+}
+
+INSTANTIATE_TEST_SUITE_P(FocusPositions, ThreadTreeFocusTest,
+                         testing::Values(TreeFocusCase{"Root", 0, 0, 0, 0, 0},
+                                         TreeFocusCase{"EarlyReply", 2, 2, 0, 0, 0},
+                                         TreeFocusCase{"DeepReply", 5, 5, 0, 2, 0},
+                                         TreeFocusCase{"MiddleSibling", 11, 1, 3, 0, 2}),
+                         [](const testing::TestParamInfo<TreeFocusCase> &info) { return info.param.name; });
 
 TEST_F(TreeRenderingTest, currentAndRecentArticlesAreMarked)
 {
