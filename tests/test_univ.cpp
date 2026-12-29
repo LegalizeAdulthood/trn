@@ -155,6 +155,42 @@ void UnivTest::TearDown()
     reset_test_newsgroups();
 }
 
+class UniversalTextFileLoadTest : public UnivTest
+{
+protected:
+    void SetUp() override;
+    void TearDown() override;
+
+    fs::path m_temp_dir;
+    fs::path m_selector_path;
+    fs::path m_help_path;
+};
+
+void UniversalTextFileLoadTest::SetUp()
+{
+    UnivTest::SetUp();
+    m_temp_dir = fs::path{TRN_TEST_TMP_DIR} / "UniversalTextFileLoadTest" /
+                 testing::UnitTest::GetInstance()->current_test_info()->name();
+    m_selector_path = m_temp_dir / "selector.univ";
+    m_help_path = m_temp_dir / "help.txt";
+    std::error_code error;
+    fs::create_directories(m_temp_dir, error);
+    ASSERT_FALSE(error) << error.message();
+    fs::copy_file(TRN_TEST_UNIV_TEXT_FILE, m_selector_path, fs::copy_options::overwrite_existing, error);
+    ASSERT_FALSE(error) << error.message();
+    std::ofstream help{m_help_path};
+    ASSERT_TRUE(help);
+    ASSERT_TRUE(help << "Help text.\n");
+}
+
+void UniversalTextFileLoadTest::TearDown()
+{
+    UnivTest::TearDown();
+    std::error_code error;
+    fs::remove_all(m_temp_dir, error);
+    EXPECT_FALSE(error) << error.message();
+}
+
 class UniversalListPositionTest : public UnivTest
 {
 protected:
@@ -345,18 +381,17 @@ TEST_F(UnivTest, fileLoadAllowsEscapedQuoteInDescription)
     fs::remove_all(temp_dir, error);
 }
 
-TEST_F(UnivTest, fileLoadCreatesTextFileItem)
+TEST_F(UniversalTextFileLoadTest, fileLoadCreatesTextFileItem)
 {
-    const fs::path selector_path{TRN_TEST_UNIV_TEXT_FILE};
-    const std::string file_name = selector_path.generic_string();
-    const std::string help_name = (selector_path.parent_path() / "help.txt").generic_string();
+    const std::string file_name = m_selector_path.generic_string();
 
     ASSERT_TRUE(univ_file_load(file_name, "Top", {}));
+
     UniversalItem *item = g_univ.first_item();
     ASSERT_NE(nullptr, item);
-    EXPECT_TRUE(std::holds_alternative<UniversalTextFile>(item->m_data));
+    ASSERT_TRUE(std::holds_alternative<UniversalTextFile>(item->m_data));
     EXPECT_EQ("Help", item->m_desc);
-    EXPECT_EQ(fs::path{file_exp(help_name)}, item->text_file().fname);
+    EXPECT_EQ(fs::path{file_exp(m_help_path.generic_string())}, item->text_file().fname);
 }
 
 TEST_F(UnivTest, fileLoadCreatesNumberedVirtualArticle)

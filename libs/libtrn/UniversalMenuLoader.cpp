@@ -399,21 +399,6 @@ void UniversalMenuLoader::do_line_ext1(std::string_view desc, std::string_view l
         break;
     }
 
-    case 't': // text file
-        line.remove_prefix(1);
-        if (line.empty())
-        {
-            break;
-        }
-        switch (line.front())
-        {
-        case '0': // test vector: "desc" $t0
-            line.remove_prefix(1);
-            univ_add_text_file(!desc.empty() ? desc : line, "/home/c/caadams/ztext");
-            break;
-        }
-        break;
-
     default:
         break;
     }
