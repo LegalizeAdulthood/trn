@@ -8,21 +8,13 @@
 #cmakedefine HAS_NEWS_ADMIN
 #define NEWS_ADMIN "@NEWS_ADMIN@"
 
-/* HAS_RDCHK:
- *      This symbol, if defined, indicates that the rdchk routine is available
- *      to find out if there is input pending on an IO channel.  Generally
- *      the routine is used only if FIONREAD and O_NDELAY aren't available.
- */
-#cmakedefine HAS_RDCHK
-
 /* DEFAULT_EDITOR:
  *      This symbol contains the full pathname of the default editor.
  */
 #define DEFAULT_EDITOR "@DEFAULT_EDITOR@"
 
 /* I_SYS_IOCTL:
- *      This symbol, if defined, indicates that <sys/ioctl.h> exists and should
- *      be included. Otherwise, include <sgtty.h> or <termio.h>.
+ *      This symbol, if defined, indicates that <sys/ioctl.h> is available.
  */
 /* I_SYS_FILIO:
  *      This symbol, if defined, indicates that <sys/filio.h> exists and
@@ -31,22 +23,13 @@
 #cmakedefine I_SYS_IOCTL
 #cmakedefine I_SYS_FILIO
 
-/* I_SGTTY:
- *      This symbol, if defined, indicates that <sgtty.h> exists and the
- *      terminal input path should keep sgtty-era newline normalization.
- */
-#cmakedefine I_SGTTY
-
 /* I_TERMCAP
  *      This symbol, if defined, indicates that <termcap.h> should be included.
  */
 #cmakedefine I_TERMCAP
 
 /* I_TERMIOS:
- *      This symbol, if defined, indicates that the program should include
- *      the POSIX <termios.h> rather than <sgtty.h> or <termio.h>.
- *      There are also differences in the ioctl() calls that depend on the
- *      value of this symbol.
+ *      This symbol, if defined, indicates that <termios.h> is available.
  */
 #cmakedefine I_TERMIOS
 
@@ -478,8 +461,8 @@
  */
 #cmakedefine MSDOS
 
-// The configured console backend provides input polling.
-#cmakedefine PENDING
+// Both terminal backends provide input polling.
+#define PENDING
 
 // USE_BUILTIN_TERMINAL_CAPABILITIES:
 //      This symbol, if defined, indicates that trn should use built-in

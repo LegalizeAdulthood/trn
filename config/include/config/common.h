@@ -27,9 +27,6 @@
 
 #ifdef I_TERMIOS
 #include <termios.h>
-#if !defined(O_NDELAY)
-#define O_NDELAY O_NONBLOCK // Posix-style non-blocking i/o
-#endif
 #endif
 
 #include "config/typedef.h"
@@ -44,12 +41,6 @@ enum
     MAX_FILENAME = 512,
     FINISH_CMD = 0177
 };
-
-// Things we can figure out ourselves
-
-#if !defined(PENDING) && (defined(FIONREAD) || defined(HAS_RDCHK) || defined(O_NDELAY))
-#   define PENDING
-#endif
 
 /* Valid substitutions for strings marked with % comment are:
  *      %a      Current article number

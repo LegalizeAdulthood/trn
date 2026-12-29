@@ -236,8 +236,6 @@ static int     s_left_cost{};
 static int     s_up_cost{};
 static bool    s_got_a_char{}; // true if we got a char since eating
 
-static TerminalInputPoll s_input_poll;
-
 #ifdef SIGALRM
 static void alarm_catcher(int signo);
 #endif
@@ -330,12 +328,6 @@ void term_set(TermCapScratchBuffer &tcbuf)
 #ifdef TIOCGWINSZ
     struct winsize winsize;
 #endif
-
-    if (!s_input_poll.initialize())
-    {
-        fmt::print("Can't open /dev/tty\n");
-        finalize(1);
-    }
 
     // get all that good termcap stuff
 
@@ -879,17 +871,7 @@ bool finput_pending(bool check_term)
             return true;
         }
     }
-    if (!check_term)
-    {
-        return false;
-    }
-    char                      byte{};
-    const TerminalInputStatus status = s_input_poll.poll(byte);
-    if (status == TerminalInputStatus::BYTE_READ)
-    {
-        g_pushback.push(byte);
-    }
-    return status != TerminalInputStatus::NOT_READY;
+    return check_term && terminal_input_pending();
 }
 
 // input the 2nd and succeeding characters of a multi-character command
@@ -1450,12 +1432,6 @@ got_canonical:
         times = 0;
         goto tryagain;
     }
-#ifdef I_SGTTY
-    if (*whatbuf == '\r')
-    {
-        *whatbuf = '\n';
-    }
-#endif
     if (mark_finished)
     {
         whatbuf[1] = FINISH_CMD;         // tell finish_command to work

@@ -18,12 +18,7 @@ int read_terminal_input(char *buffer, int size)
     return _read(0, buffer, static_cast<unsigned int>(size));
 }
 
-bool TerminalInputPoll::initialize()
+bool terminal_input_pending()
 {
-    return true;
-}
-
-TerminalInputStatus TerminalInputPoll::poll(char &) const
-{
-    return _kbhit() ? TerminalInputStatus::READY : TerminalInputStatus::NOT_READY;
+    return _kbhit() != 0;
 }
