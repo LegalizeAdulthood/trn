@@ -91,7 +91,7 @@ install(FILES
 vs_startup_project(trn)
 
 add_subdirectory(libs)
-add_subdirectory(inews)
+add_subdirectory(tools)
 add_subdirectory(nntplist)
 add_subdirectory(trn-artchk)
 add_subdirectory(packaging)
