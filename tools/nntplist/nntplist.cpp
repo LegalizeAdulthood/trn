@@ -9,26 +9,107 @@
 #include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
-#include <tool/util3.h>
 #include <util/env.h>
 #include <util/util2.h>
 #include <wildmat/wildmat.h>
 
 #include <fmt/format.h>
 
+#include <cerrno>
 #include <charconv>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <string_view>
+#include <system_error>
+#include <utility>
 
 static void usage();
 
 static std::string s_server_name;
 std::string g_nntp_auth_file;
 
+namespace
+{
+
+namespace fs = std::filesystem;
+
+class StagedOutput
+{
+public:
+    ~StagedOutput();
+    std::FILE *open(const fs::path &destination);
+    bool       close();
+    bool       publish(const fs::path &destination);
+
+private:
+    fs::path                                           m_path;
+    std::unique_ptr<std::FILE, decltype(&std::fclose)> m_file{nullptr, std::fclose};
+};
+
+StagedOutput::~StagedOutput()
+{
+    m_file.reset();
+    if (!m_path.empty())
+    {
+        std::error_code error;
+        fs::remove(m_path, error);
+    }
+}
+
+std::FILE *StagedOutput::open(const fs::path &destination)
+{
+    for (unsigned sequence = 0;; ++sequence)
+    {
+        fs::path path = destination;
+        path += fmt::format(".trn-refresh.{}", sequence);
+        m_file.reset(std::fopen(path.string().c_str(), "wx"));
+        if (m_file)
+        {
+            m_path = std::move(path);
+            return m_file.get();
+        }
+        if (errno != EEXIST)
+        {
+            return nullptr;
+        }
+    }
+}
+
+bool StagedOutput::close()
+{
+    const bool write_failed = std::fflush(m_file.get()) != 0 || std::ferror(m_file.get());
+    const bool close_failed = std::fclose(m_file.release()) != 0;
+    return !write_failed && !close_failed;
+}
+
+bool StagedOutput::publish(const fs::path &destination)
+{
+    using fs::perms;
+    constexpr perms read_write = perms::owner_read | perms::owner_write | perms::group_read | perms::group_write |
+                                 perms::others_read | perms::others_write;
+    std::error_code error;
+    const perms     permissions = fs::status(destination, error).permissions();
+    if (!error && permissions != perms::unknown)
+    {
+        fs::permissions(m_path, permissions & read_write, error);
+    }
+    fs::rename(m_path, destination, error);
+    if (error)
+    {
+        return false;
+    }
+    m_path.clear();
+    return true;
+}
+
+} // namespace
+
 int main(int argc, char *argv[])
+try
 {
     std::string_view action;
     std::string_view wildarg;
@@ -136,10 +217,11 @@ int main(int argc, char *argv[])
             return 1;
         }
     }
+    StagedOutput replacement;
     std::FILE *out_fp = stdout;
     if (output_path)
     {
-        out_fp = std::fopen(output_path, "w");
+        out_fp = replacement.open(output_path);
         if (!out_fp)
         {
             std::perror(output_path);
@@ -152,7 +234,7 @@ int main(int argc, char *argv[])
         if (init_nntp() < 0 //
             || nntp_connect(s_server_name, false) <= 0)
         {
-            std::exit(1);
+            return 1;
         }
         std::string command{"LIST"};
         if (!action.empty())
@@ -167,7 +249,7 @@ int main(int argc, char *argv[])
         }
         if (g_nntp.command(command) <= 0)
         {
-            std::exit(1);
+            return 1;
         }
         SigIntHolder holder;
         if (g_nntp.check() <= 0)
@@ -176,22 +258,26 @@ int main(int argc, char *argv[])
                        action.empty() ? std::string_view{"active"} : action);
             fmt::print(stderr, "Server said: {}\n", g_nntp.ser_line);
             holder.release();
-            finalize(1);
+            g_nntp.close(true);
+            cleanup_nntp();
+            return 1;
         }
         std::string line;
-        line.reserve(NNTP_STRLEN);
-        while (g_nntp.gets(line, NNTP_STRLEN) == NGSR_FULL_LINE)
+        NntpListRowStatus result;
+        while ((result = g_nntp.read_list_row(line)) == NntpListRowStatus::RECORD)
         {
-            if (g_nntp.at_list_end(line))
-            {
-                break;
-            }
             fmt::print(out_fp, "{}\n", line);
         }
 
         holder.release();
-        g_nntp.close(true);
+        const bool complete = result == NntpListRowStatus::TERMINATOR;
+        g_nntp.close(complete);
         cleanup_nntp();
+        if (!complete)
+        {
+            fmt::print(stderr, "nntplist: Incomplete reply from server.\n");
+            return 1;
+        }
     }
     else
     {
@@ -199,7 +285,7 @@ int main(int argc, char *argv[])
         if (!input)
         {
             fmt::print(stderr, "Unable to open `{}'.\n", local_file);
-            std::exit(1);
+            return 1;
         }
         std::string line;
         while (std::getline(input, line))
@@ -219,8 +305,31 @@ int main(int argc, char *argv[])
                 fmt::print(out_fp, "\n");
             }
         }
+        if (input.bad() || !input.eof())
+        {
+            fmt::print(stderr, "Unable to read `{}'.\n", local_file);
+            return 1;
+        }
+    }
+    if (output_path)
+    {
+        if (!replacement.close())
+        {
+            fmt::print(stderr, "Unable to write `{}'.\n", output_path);
+            return 1;
+        }
+        if (!replacement.publish(output_path))
+        {
+            fmt::print(stderr, "Unable to replace `{}'.\n", output_path);
+            return 1;
+        }
     }
     return 0;
+}
+catch (const std::system_error &error)
+{
+    fmt::print(stderr, "nntplist: {}\n", error.what());
+    return 1;
 }
 
 static void usage()

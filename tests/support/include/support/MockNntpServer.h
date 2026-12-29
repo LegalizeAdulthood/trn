@@ -20,6 +20,7 @@ public:
     void expect_capabilities(std::vector<std::string> lines);
     void expect_group(std::string group_name, long count, long first, long last);
     void expect_head(long article_number, std::vector<std::string> lines);
+    void expect_incomplete_list(std::string row);
     void expect_list(std::vector<std::string> lines);
     void expect_listgroup(std::vector<long> article_numbers);
     void expect_mode_reader();

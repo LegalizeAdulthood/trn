@@ -6,5 +6,6 @@
 #define TRN_TEST_PROCESS_TOOL R"trn($<TARGET_FILE:pnews-test-tool>)trn"
 #define TRN_TEST_RNMAIL R"trn(@TRN_TEST_RNMAIL@)trn"
 #define TRN_TEST_PNEWS R"trn(@TRN_TEST_PNEWS@)trn"
+#define TRN_TEST_NNTPLIST R"trn($<TARGET_FILE:nntplist>)trn"
 
 #endif

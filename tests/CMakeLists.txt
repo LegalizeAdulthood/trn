@@ -35,6 +35,7 @@ add_executable(trn-test
     test_NewsgroupSearchContext.cpp
     test_NewsrcCheckpoint.cpp
     test_NntpCapabilities.cpp
+    test_NntpList.cpp
     test_NntpSession.cpp
     test_OptionEditSession.cpp
     test_ReadingNavigation.cpp
@@ -161,7 +162,7 @@ target_include_directories(trn-test PRIVATE
     "${CMAKE_CURRENT_BINARY_DIR}/include")
 target_link_libraries(trn-test PRIVATE test-support GTest::gmock_main)
 target_link_libraries(trn-test PRIVATE OpenSSL::SSL)
-add_dependencies(trn-test pnews-test-tool)
+add_dependencies(trn-test pnews-test-tool nntplist)
 target_parallel_build(trn-test)
 target_folder(trn-test "Tests")
 gtest_discover_tests(trn-test PROPERTIES LABELS trn)

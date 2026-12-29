@@ -84,6 +84,7 @@ struct MockNntpServer::ExpectedCommand
     std::vector<std::string> response_lines;
     bool                     starttls{};
     bool                     handshake_failure{};
+    bool                     close_after_reply{};
 };
 
 struct MockNntpServer::Impl
@@ -133,6 +134,12 @@ void MockNntpServer::expect_head(long article_number, std::vector<std::string> l
         "HEAD " + std::to_string(article_number),
         multiline_response("221 " + std::to_string(article_number) + " <message@example.test> header follows",
                            std::move(lines)));
+}
+
+void MockNntpServer::expect_incomplete_list(std::string row)
+{
+    std::lock_guard guard{m_impl->mutex};
+    m_impl->expected_commands.push_back({"LIST", {"215 list follows", std::move(row)}, false, false, true});
 }
 
 void MockNntpServer::expect_list(std::vector<std::string> lines)
@@ -493,6 +500,11 @@ void MockNntpServer::run()
             return;
         }
         consume_expected_command();
+        if (expected.close_after_reply)
+        {
+            socket->close(ec);
+            return;
+        }
     }
 }
 
