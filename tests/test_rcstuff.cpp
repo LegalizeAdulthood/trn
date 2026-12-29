@@ -6,6 +6,7 @@
 #include <support/MockNNTPConnection.h>
 #include <tests/test_config.h>
 
+#include <config/file_access.h>
 #include <config/terminal_mode.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
@@ -23,8 +24,10 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -586,6 +589,45 @@ TEST_F(NewsrcRotationTest, foreignLockStopsActivationAndKeepsTheLockFile)
 
     EXPECT_EQ((std::vector<std::string>{"9100", "foreign-host"}), read_lines(lock_path));
     EXPECT_FALSE(fs::exists(newsrc.name));
+}
+
+TEST_F(NewsrcRotationTest, competingClaimsKeepTheWinningOwner)
+{
+    const fs::path active_path = m_output_dir / "active";
+    std::ofstream{active_path} << "comp.lang.apl 0000000003 0000000001 y\n";
+    m_data_source.m_news_id = active_path.generic_string();
+    Newsrc newsrc = make_newsrc();
+    newsrc.flags = RF_NONE;
+    Multirc catalog{};
+    catalog.m_first = &newsrc;
+    std::ofstream{newsrc.name} << "comp.lang.apl: 1\n";
+    const std::string lock_path = newsrc.name.generic_string() + ".LOCK";
+
+    EXPECT_EXIT(
+        {
+            g_bizarre = false;
+            g_tmp_dir = m_output_dir.generic_string();
+            g_head_name.clear();
+            g_pushback.push('\n');
+            std::promise<void>              start;
+            std::future<void>               ready = start.get_future();
+            std::future<WriteNewFileResult> peer =
+                std::async(std::launch::async,
+                           [&]
+                           {
+                               ready.wait();
+                               return write_new_file(lock_path.c_str(), "9100\nforeign-host\n");
+                           });
+
+            start.set_value();
+            const bool               opened = catalog.use_multirc();
+            const WriteNewFileResult expected = opened ? WriteNewFileResult::EXISTS : WriteNewFileResult::WRITTEN;
+            std::exit(peer.get() == expected ? 0 : 2);
+        },
+        testing::ExitedWithCode(0), ".*");
+
+    EXPECT_THAT(read_lines(lock_path), testing::AnyOf(testing::ElementsAre(std::to_string(g_our_pid), g_local_host),
+                                                      testing::ElementsAre("9100", "foreign-host")));
 }
 
 TEST_F(NewsrcRotationTest, invalidPidKeepsTheLockFile)

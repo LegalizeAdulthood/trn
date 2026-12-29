@@ -8,6 +8,7 @@
 #include <internal/rcstuff-internal.h>
 
 #include <config/common.h>
+#include <config/file_access.h>
 #include <config/process.h>
 #include <config/terminal_mode.h>
 #include <nntp/nntpclient.h>
@@ -107,8 +108,40 @@ static bool lock_newsrc(Newsrc *rp)
 
     const std::string lock_path = rp->lock_name.string();
     std::string       runninghost;
-    if (std::FILE *fp = std::fopen(lock_path.c_str(), "r"))
+    for (;;)
     {
+        std::FILE *fp = std::fopen(lock_path.c_str(), "r");
+        if (fp == nullptr)
+        {
+            const int       open_error = errno;
+            std::error_code error;
+            if (open_error != ENOENT || fs::is_symlink(fs::symlink_status(rp->lock_name, error)))
+            {
+                fmt::print("Can't read {}\n", rp->lock_name.generic_string());
+                rp->lock_name.clear();
+                return false;
+            }
+
+            const std::string        contents = fmt::format("{}\n{}\n", g_our_pid, g_local_host);
+            const WriteNewFileResult result = write_new_file(lock_path.c_str(), contents);
+            if (result == WriteNewFileResult::EXISTS)
+            {
+                continue;
+            }
+            if (result == WriteNewFileResult::WRITTEN)
+            {
+                return true;
+            }
+            if (result == WriteNewFileResult::WRITE_FAILED)
+            {
+                fs::remove(rp->lock_name, error);
+            }
+            fmt::print("Can't create {}\n", rp->lock_name.generic_string());
+            rp->lock_name.clear();
+            sig_catcher(0);
+            return false;
+        }
+
         const std::string pid_line = get_a_line(fp);
         const char *const pid_end = pid_line.data() + pid_line.size();
         const char *const pid_begin =
@@ -128,17 +161,7 @@ static bool lock_newsrc(Newsrc *rp)
         {
             runninghost.pop_back();
         }
-    }
-    else
-    {
-        const int       open_error = errno;
-        std::error_code error;
-        if (open_error != ENOENT || fs::symlink_status(rp->lock_name, error).type() != fs::file_type::not_found)
-        {
-            fmt::print("Can't read {}\n", rp->lock_name.generic_string());
-            rp->lock_name.clear();
-            return false;
-        }
+        break;
     }
     if (processnum)
     {
