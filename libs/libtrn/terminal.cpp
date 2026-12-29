@@ -37,6 +37,7 @@
 #include <cctype>
 #include <cerrno>
 #include <charconv>
+#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
@@ -47,6 +48,8 @@
 
 #undef  USETITE         // use terminal init/exit sequences (not recommended)
 #undef  USEKSKE         // use keypad start/end sequences
+
+static int read_input_with_idle_checks(char *buffer, int size);
 
 char          g_erase_char{}; // rubout character
 char          g_kill_char{};  // line delete character
@@ -70,7 +73,7 @@ ArticleLine   g_init_lines{};                     // -i
 MouseInteraction    g_mouse;
 MinorMode     g_mode{MM_INITIALIZING};            // current state of trn
 GeneralMode   g_general_mode{GM_INIT};            // general mode of trn
-TerminalInputReader g_terminal_input_reader{read_terminal_input};
+TerminalInputReader g_terminal_input_reader{read_input_with_idle_checks};
 
 bool  g_tc_GT{};              // hardware tabs
 std::string_view g_tc_BC;         // backspace character
@@ -169,9 +172,6 @@ static int     s_left_cost{};
 static int     s_up_cost{};
 static bool    s_got_a_char{}; // true if we got a char since eating
 
-#ifdef SIGALRM
-static void alarm_catcher(int signo);
-#endif
 static std::size_t edit_buffer(std::string &buffer, std::size_t cursor,
                                std::string_view command, bool &quote_one);
 static void    install_macro(std::string_view sequence, std::string_view definition,
@@ -976,17 +976,19 @@ void settle_down()
     eat_typeahead();
 }
 
-static bool s_ignore_eintr = false;
-
-#ifdef SIGALRM
-static void alarm_catcher(int signo)
+static int read_input_with_idle_checks(char *buffer, int size)
 {
-    s_ignore_eintr = true;
-    check_data_sources();
-    std::signal(SIGALRM, alarm_catcher);
-    (void) alarm(DATASRC_ALARM_SECS);
+    constexpr std::chrono::seconds interval{DATASRC_IDLE_CHECK_SECS};
+    for (;;)
+    {
+        const TerminalInputResult result = read_terminal_input(buffer, size, interval);
+        if (!result.timed_out)
+        {
+            return result.count;
+        }
+        check_data_sources();
+    }
 }
-#endif
 
 // Read a character from the terminal, with multi-character pushback.
 
@@ -1089,21 +1091,12 @@ static std::size_t get_cmd_into(char *whatbuf, bool allow_macros, bool mark_fini
 {
     int times = 0;                      // loop detector
 
-    if (!input_pending())
-    {
-#ifdef SIGALRM
-        std::signal(SIGALRM, alarm_catcher);
-        (void) alarm(DATASRC_ALARM_SECS);
-#endif
-    }
-
 tryagain:
     KeyMap *curmap = s_top_map;
     while (true)
     {
         g_int_count = 0;
         errno = 0;
-        s_ignore_eintr = false;
         if (read_tty(whatbuf, 1) < 0)
         {
             if (!errno)
@@ -1112,13 +1105,6 @@ tryagain:
             }
             if (errno == EINTR)
             {
-                if (s_ignore_eintr)
-                {
-                    continue;
-                }
-#ifdef SIGALRM
-                (void) alarm(0);
-#endif
                 return 0;
             }
             std::perror(s_read_err);
@@ -1178,9 +1164,6 @@ got_canonical:
     {
         whatbuf[1] = FINISH_CMD;         // tell finish_command to work
     }
-#ifdef SIGALRM
-    (void) alarm(0);
-#endif
     return mark_finished ? 2 : 1;
 }
 

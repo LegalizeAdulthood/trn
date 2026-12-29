@@ -32,7 +32,7 @@ enum
                      // that differ by more than this.
     MAX_NG = 9,      // Maximum number of groups to offer.
 
-    DATASRC_ALARM_SECS = (5 * 60)
+    DATASRC_IDLE_CHECK_SECS = (5 * 60)
 };
 
 extern std::vector<DataSource> g_data_sources;     // all data sources

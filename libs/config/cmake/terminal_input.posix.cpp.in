@@ -3,12 +3,23 @@
 
 #include <config/terminal_input.h>
 
+#include <ctime>
 #include <sys/ioctl.h>
+#include <sys/select.h>
 #include <unistd.h>
 
-int read_terminal_input(char *buffer, int size)
+TerminalInputResult read_terminal_input(char *buffer, int size, std::chrono::seconds timeout)
 {
-    return static_cast<int>(read(STDIN_FILENO, buffer, size));
+    fd_set input;
+    FD_ZERO(&input);
+    FD_SET(STDIN_FILENO, &input);
+    const timespec wait{static_cast<std::time_t>(timeout.count()), 0};
+    const int      ready = pselect(STDIN_FILENO + 1, &input, nullptr, nullptr, &wait, nullptr);
+    if (ready <= 0)
+    {
+        return {ready, ready == 0};
+    }
+    return {static_cast<int>(read(STDIN_FILENO, buffer, size))};
 }
 
 bool terminal_input_pending()
