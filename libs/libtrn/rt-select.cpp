@@ -3229,6 +3229,7 @@ static DisplayState option_commands(char_int ch)
             break;
         }
         std::string_view pattern{search_command};
+        pattern.remove_prefix(1);
         while (!pattern.empty() && pattern.front() == ' ')
         {
             pattern.remove_prefix(1);

@@ -13,6 +13,7 @@
 #include <trn/artsrch.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
+#include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/intrp.h>
@@ -1912,6 +1913,100 @@ char SelectorOptionTest::run_option_session(std::string_view commands)
     g_in_ng = true;
     g_cache.ptr(ArticleNum{4})->m_flags &= ~AF_DEL;
     return run_article_session(commands);
+}
+
+class SelectorOptionSearchTest : public SelectorOptionTest
+{
+protected:
+    void         SetUp() override;
+    void         TearDown() override;
+    DisplayState search_and_inspect(std::string_view commands);
+    void         expect_search_output(DisplayState result, std::string_view text);
+
+private:
+    CompiledRegex m_old_compex{g_opt_compex};
+};
+
+void SelectorOptionSearchTest::SetUp()
+{
+    SelectorOptionTest::SetUp();
+    g_opt_compex.init_compex();
+}
+
+void SelectorOptionSearchTest::TearDown()
+{
+    g_opt_compex = std::move(m_old_compex);
+    SelectorOptionTest::TearDown();
+}
+
+DisplayState SelectorOptionSearchTest::search_and_inspect(std::string_view commands)
+{
+    return dispatch('&', "\n" + std::string(commands) + ".\nq");
+}
+
+void SelectorOptionSearchTest::expect_search_output(DisplayState result, std::string_view text)
+{
+    EXPECT_EQ(DS_RESTART, result);
+    EXPECT_NE(std::string::npos, m_output.find(text));
+    expect_next_command('q');
+}
+
+class SelectorOptionSearchPatternTest : public SelectorOptionSearchTest,
+                                        public testing::WithParamInterface<const char *>
+{
+};
+
+TEST_P(SelectorOptionSearchPatternTest, searchesOptionNamesWithoutTheCommandPrefix)
+{
+    const DisplayState result = search_and_inspect(std::string("/") + GetParam() + "\n");
+
+    expect_search_output(result, "Change `Use Threads'");
+}
+
+INSTANTIATE_TEST_SUITE_P(PlainMixedCaseAndLeadingSpaces, SelectorOptionSearchPatternTest,
+                         testing::Values("threads", "ThReAdS", "   threads"));
+
+TEST_F(SelectorOptionSearchTest, blankPatternFindsTheNextMatchOfThePreviousSearch)
+{
+    const DisplayState result = search_and_inspect("/threads\n/\n");
+
+    expect_search_output(result, "Change `Old Mthreads Database'");
+}
+
+TEST_F(SelectorOptionSearchTest, wrapsFromTheLastOptionToAnEarlierMatchingOption)
+{
+    const DisplayState result = search_and_inspect("/^Verbose scoring$\n/threads\n");
+
+    expect_search_output(result, "Change `Use Threads'");
+}
+
+class SelectorOptionSearchCancelTest : public SelectorOptionSearchTest, public testing::WithParamInterface<char>
+{
+};
+
+TEST_P(SelectorOptionSearchCancelTest, cancelledSearchPreservesThePreviousPatternAndPosition)
+{
+    const std::string commands = std::string("/threads\n/") + GetParam() + "/\n";
+
+    const DisplayState result = search_and_inspect(commands);
+
+    expect_search_output(result, "Change `Old Mthreads Database'");
+}
+
+INSTANTIATE_TEST_SUITE_P(EraseAndKill, SelectorOptionSearchCancelTest, testing::Values(Ctl('_'), Ctl('u')));
+
+TEST_F(SelectorOptionSearchTest, blankPatternWithoutSearchHistoryReportsAnError)
+{
+    const DisplayState result = dispatch('&', "\n/\nq");
+
+    expect_search_output(result, "Null search string");
+}
+
+TEST_F(SelectorOptionSearchTest, malformedPatternReportsTheCompilerDiagnostic)
+{
+    const DisplayState result = dispatch('&', "\n/[\nq");
+
+    expect_search_output(result, "Missing ]");
 }
 
 class SelectorInlineOptionTest : public SelectorOptionTest, public testing::WithParamInterface<const char *>
