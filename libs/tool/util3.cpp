@@ -61,7 +61,7 @@ int nntp_handle_nested_lists()
 std::string get_auth_user()
 {
     extern std::string    g_nntp_auth_file;
-    const AuthCredentials credentials = read_auth_file(g_nntp_auth_file);
+    const AuthCredentials credentials = read_auth_file(get_env_var(NNTP_AUTH_FILE_ENV, g_nntp_auth_file));
 
     s_nntp_password = credentials.password;
     return credentials.user;

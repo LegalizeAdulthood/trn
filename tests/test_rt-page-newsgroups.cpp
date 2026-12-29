@@ -4,7 +4,6 @@
 #include <trn/rt-page.h>
 
 #include <config/common.h>
-#include <config/fdio.h>
 #include <trn/addng.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
@@ -26,12 +25,9 @@
 
 #include "support/NewsgroupPageState.h"
 #include <mock_env.h>
+#include <support/test_descriptors.h>
 
 #include <gtest/gtest.h>
-
-#ifdef I_UNISTD
-#include <unistd.h>
-#endif
 
 #include <algorithm>
 #include <array>
@@ -802,14 +798,10 @@ private:
 void NewsgroupSelectorCatchupRetryTest::SetUp()
 {
     NewsgroupSelectorNumericCatchupStateTest::SetUp();
-#ifdef I_UNISTD
-    ASSERT_EQ(0, pipe(m_input.data()));
-#else
-    ASSERT_EQ(0, _pipe(m_input.data(), 4096, _O_BINARY));
-#endif
-    m_saved_stdin = dup(fileno(stdin));
+    ASSERT_EQ(0, trn::testing::make_test_pipe(m_input.data()));
+    m_saved_stdin = trn::testing::duplicate_descriptor(trn::testing::stream_descriptor(stdin));
     ASSERT_GE(m_saved_stdin, 0);
-    ASSERT_GE(dup2(m_input[0], fileno(stdin)), 0);
+    ASSERT_GE(trn::testing::redirect_descriptor(m_input[0], trn::testing::stream_descriptor(stdin)), 0);
     std::clearerr(stdin);
     g_allow_typeahead = true;
     ASSERT_EQ('Q', read_tty_char());
@@ -820,15 +812,15 @@ void NewsgroupSelectorCatchupRetryTest::TearDown()
 {
     if (m_saved_stdin >= 0)
     {
-        EXPECT_GE(dup2(m_saved_stdin, fileno(stdin)), 0);
-        close(m_saved_stdin);
+        EXPECT_GE(trn::testing::redirect_descriptor(m_saved_stdin, trn::testing::stream_descriptor(stdin)), 0);
+        trn::testing::close_descriptor(m_saved_stdin);
         std::clearerr(stdin);
     }
     for (int fd : m_input)
     {
         if (fd >= 0)
         {
-            close(fd);
+            trn::testing::close_descriptor(fd);
         }
     }
     g_allow_typeahead = m_old_typeahead;
@@ -837,8 +829,8 @@ void NewsgroupSelectorCatchupRetryTest::TearDown()
 
 void NewsgroupSelectorCatchupRetryTest::set_answers(std::string_view answers)
 {
-    ASSERT_EQ(static_cast<int>(answers.size()), write(m_input[1], answers.data(), answers.size()));
-    close(m_input[1]);
+    ASSERT_EQ(static_cast<std::ptrdiff_t>(answers.size()), trn::testing::write_descriptor(m_input[1], answers));
+    trn::testing::close_descriptor(m_input[1]);
     m_input[1] = -1;
 }
 

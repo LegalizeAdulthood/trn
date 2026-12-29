@@ -6,7 +6,7 @@
 #include <trn/BackPageCache.h>
 
 #include <config/common.h>
-#include <config/fdio.h>
+#include <config/file_access.h>
 #include <trn/final.h>
 #include <util/util2.h>
 
@@ -14,7 +14,6 @@
 
 #include <algorithm>
 #include <cstdio>
-#include <fcntl.h>
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -25,12 +24,7 @@ void BackPageCache::init()
 {
     final();
     const std::string vary_name = file_exp(VARYNAME);
-    close(creat(vary_name.c_str(), 0600));
-    int open_flags = O_RDWR;
-#ifdef _WIN32
-    open_flags |= _O_BINARY;
-#endif
-    vary_fd = open(vary_name.c_str(), open_flags);
+    vary_fd = open_private_binary_file(vary_name.c_str());
     std::error_code error;
     fs::remove(vary_name, error);
     if (vary_fd < 0)
@@ -44,7 +38,7 @@ void BackPageCache::final()
 {
     if (vary_fd >= 0)
     {
-        close(vary_fd);
+        close_file_descriptor(vary_fd);
         vary_fd = -1;
     }
     old_offset = -1;
@@ -79,13 +73,11 @@ ArticlePosition BackPageCache::vary_read(ArticleLine index)
         if (old_offset >= 0)
         {
 #ifndef lint
-            (void) lseek(vary_fd, old_offset, 0);
-            write(vary_fd, (char *) vary_buf, sizeof(vary_buf));
+            write_file_at(vary_fd, old_offset, vary_buf, sizeof(vary_buf));
 #endif // lint
         }
 #ifndef lint
-        (void) lseek(vary_fd, offset, 0);
-        read(vary_fd, (char *) vary_buf, sizeof(vary_buf));
+        read_file_at(vary_fd, offset, vary_buf, sizeof(vary_buf));
 #endif // lint
         old_offset = offset;
     }
@@ -123,13 +115,11 @@ void BackPageCache::vary_write(ArticleLine index, ArticlePosition value)
         if (old_offset >= 0)
         {
 #ifndef lint
-            (void) lseek(vary_fd, old_offset, 0);
-            write(vary_fd, (char *) vary_buf, sizeof(vary_buf));
+            write_file_at(vary_fd, old_offset, vary_buf, sizeof(vary_buf));
 #endif // lint
         }
 #ifndef lint
-        (void) lseek(vary_fd, offset, 0);
-        read(vary_fd, (char *) vary_buf, sizeof(vary_buf));
+        read_file_at(vary_fd, offset, vary_buf, sizeof(vary_buf));
 #endif // lint
         old_offset = offset;
     }

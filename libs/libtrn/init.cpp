@@ -6,6 +6,7 @@
 #include <trn/init.h>
 
 #include <config/common.h>
+#include <config/process.h>
 #include <nntp/nntpinit.h>
 #include <trn/addng.h>
 #include <trn/art.h>
@@ -45,10 +46,6 @@
 
 #include <fmt/format.h>
 
-#ifdef _WIN32
-#include <process.h>
-#endif
-
 #include <cstdio>
 #include <ctime>
 #include <string>
@@ -74,7 +71,7 @@ static void news_news_check();
 ///
 bool initialize(int argc, char *argv[])
 {
-    g_our_pid = (long)getpid();
+    g_our_pid = get_process_id();
 
     // init terminal
 

@@ -8,6 +8,7 @@
 #include <cctype>
 #include <config/common.h>
 #include <config/env.h>
+#include <config/file_access.h>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -114,7 +115,7 @@ DoArticleResult ArticlePager::do_article(std::string &article_command)
     else
     {
         stat_t art_stat{};
-        if (fstat(fileno(g_art_input.fp), &art_stat)) // get article file stats
+        if (stat_stream(g_art_input.fp, art_stat)) // get article file stats
         {
             return DA_CLEAN;
         }

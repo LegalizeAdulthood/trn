@@ -10,11 +10,18 @@ get_target_property(TRN_TEST_WINDOWS_NORM_SAVER data TRN_GENERATED_NORM_SAVER_FI
 get_target_property(TRN_TEST_WINDOWS_MBOX_SAVER data TRN_GENERATED_MBOX_SAVER_FILE)
 configure_trn_test_data()
 
+if(WIN32)
+    set(test_descriptors_source support/test_descriptors.windows.cpp)
+else()
+    set(test_descriptors_source support/test_descriptors.posix.cpp)
+endif()
+
 add_executable(trn-test
     MockNNTPConnection.h
     mock_env.h
     support/MockEnvironment.cpp
     support/MockEnvironment.h
+    support/test_descriptors.h ${test_descriptors_source}
     headers/test_MockEnvironment.cpp
     support/MockNntpServer.cpp
     support/MockNntpServer.h

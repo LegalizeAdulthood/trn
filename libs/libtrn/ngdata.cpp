@@ -7,7 +7,7 @@
 
 #include <config/common.h>
 #include <config/env.h>
-#include <config/fdio.h>
+#include <config/file_access.h>
 #include <config/string_case_compare.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
@@ -124,9 +124,9 @@ int access_newsgroup()
     }
     else
     {
-        if (eaccess(g_newsgroup_dir, 5))                 // directory read protected?
+        if (!can_access(g_newsgroup_dir, FileAccess::READ_DIRECTORY))
         {
-            if (eaccess(g_newsgroup_dir, 0))
+            if (!can_access(g_newsgroup_dir, FileAccess::EXISTS))
             {
                 if (g_verbose)
                 {
@@ -202,7 +202,8 @@ void grow_newsgroup(ArticleNum new_last)
             ++g_last_art;
             Article *const article = g_cache.ptr(g_last_art);
             article->m_flags |= AF_EXISTS | AF_UNREAD;
-            if (!(g_data_source->m_flags & DF_REMOTE) && eaccess(std::to_string(g_last_art.value_of()), 0))
+            if (!(g_data_source->m_flags & DF_REMOTE) &&
+                !can_access(std::to_string(g_last_art.value_of()), FileAccess::EXISTS))
             {
                 article->one_missing();
             }

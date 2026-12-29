@@ -1,0 +1,97 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/file_access.h>
+
+#include <config/config.h>
+
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+bool can_access(const std::filesystem::path &path, FileAccess access_mode)
+{
+    int mode;
+    switch (access_mode)
+    {
+    case FileAccess::EXISTS:
+        mode = F_OK;
+        break;
+    case FileAccess::WRITE:
+        mode = W_OK;
+        break;
+    case FileAccess::READ_DIRECTORY:
+        mode = R_OK | X_OK;
+        break;
+    default:
+        return false;
+    }
+    return access(path.c_str(), mode) == 0;
+}
+
+WriteNewFileResult write_new_file(const char *path, std::string_view contents)
+{
+    const int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (fd < 0)
+    {
+        return errno == EEXIST ? WriteNewFileResult::EXISTS : WriteNewFileResult::OPEN_FAILED;
+    }
+    const ssize_t written = write(fd, contents.data(), contents.size());
+    const int     closed = close(fd);
+    if (written < 0 || static_cast<std::size_t>(written) != contents.size() || closed != 0)
+    {
+        return WriteNewFileResult::WRITE_FAILED;
+    }
+    return WriteNewFileResult::WRITTEN;
+}
+
+int stat_stream(std::FILE *stream, stat_t &status)
+{
+    return fstat(fileno(stream), &status);
+}
+
+void set_private_file_permissions([[maybe_unused]] const char *path)
+{
+#ifdef SET_ARTICLE_TEMP_FILE_PERMISSIONS
+    (void) chmod(path, 0600);
+#endif
+}
+
+void copy_file_owner_and_permissions([[maybe_unused]] const char *source, [[maybe_unused]] const char *destination)
+{
+#ifdef PRESERVE_NEWSRC_FILE_PERMISSIONS
+    struct stat permissions{};
+    if (stat(source, &permissions) == 0)
+    {
+        (void) chmod(destination, permissions.st_mode & 0666);
+        (void) chown(destination, permissions.st_uid, permissions.st_gid);
+    }
+#endif
+}
+
+int open_private_binary_file(const char *path)
+{
+    return open(path, O_RDWR | O_CREAT | O_TRUNC, 0600);
+}
+
+void close_file_descriptor(int descriptor)
+{
+    (void) close(descriptor);
+}
+
+void read_file_at(int descriptor, long offset, void *buffer, std::size_t size)
+{
+    if (lseek(descriptor, offset, SEEK_SET) >= 0)
+    {
+        (void) read(descriptor, buffer, size);
+    }
+}
+
+void write_file_at(int descriptor, long offset, const void *buffer, std::size_t size)
+{
+    if (lseek(descriptor, offset, SEEK_SET) >= 0)
+    {
+        (void) write(descriptor, buffer, size);
+    }
+}

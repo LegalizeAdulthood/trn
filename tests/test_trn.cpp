@@ -54,17 +54,13 @@
 #include <trn/util.h>
 #include <util/env.h>
 
-#include <config/fdio.h>
 #include <config/get_user_info.h>
 
 #ifdef _WIN32
 #include <share.h>
 #endif
 
-#ifdef I_UNISTD
-#include <unistd.h>
-#endif
-
+#include <support/test_descriptors.h>
 #include <test_config.h>
 #include <test_process_config.h>
 
@@ -1933,8 +1929,8 @@ void InputNewsgroupConfirmationTest::TearDown()
 {
     if (m_saved_stdin >= 0)
     {
-        EXPECT_GE(dup2(m_saved_stdin, fileno(stdin)), 0);
-        close(m_saved_stdin);
+        EXPECT_GE(trn::testing::redirect_descriptor(m_saved_stdin, trn::testing::stream_descriptor(stdin)), 0);
+        trn::testing::close_descriptor(m_saved_stdin);
         std::clearerr(stdin);
     }
     g_allow_typeahead = m_old_allow_typeahead;
@@ -1982,9 +1978,11 @@ void InputNewsgroupConfirmationTest::prompt_answer(std::string_view answer)
     std::ofstream{input_file} << answer;
     std::FILE *fp = std::fopen(input_file.string().c_str(), "r");
     ASSERT_NE(nullptr, fp);
-    m_saved_stdin = dup(fileno(stdin));
+    m_saved_stdin = trn::testing::duplicate_descriptor(trn::testing::stream_descriptor(stdin));
     EXPECT_GE(m_saved_stdin, 0);
-    EXPECT_GE(dup2(fileno(fp), fileno(stdin)), 0);
+    EXPECT_GE(
+        trn::testing::redirect_descriptor(trn::testing::stream_descriptor(fp), trn::testing::stream_descriptor(stdin)),
+        0);
     std::fclose(fp);
     std::clearerr(stdin);
     g_allow_typeahead = true;
@@ -9517,9 +9515,11 @@ void NewsgroupSelectorDelegatedErrorSessionTest::SetUp()
     std::ofstream{input_file} << "RqQ";
     std::FILE *input = std::fopen(input_file.string().c_str(), "r");
     ASSERT_NE(nullptr, input);
-    m_saved_stdin = dup(fileno(stdin));
+    m_saved_stdin = trn::testing::duplicate_descriptor(trn::testing::stream_descriptor(stdin));
     ASSERT_GE(m_saved_stdin, 0);
-    EXPECT_GE(dup2(fileno(input), fileno(stdin)), 0);
+    EXPECT_GE(trn::testing::redirect_descriptor(trn::testing::stream_descriptor(input),
+                                                trn::testing::stream_descriptor(stdin)),
+              0);
     std::fclose(input);
     std::clearerr(stdin);
     g_allow_typeahead = true;
@@ -9529,8 +9529,8 @@ void NewsgroupSelectorDelegatedErrorSessionTest::TearDown()
 {
     if (m_saved_stdin >= 0)
     {
-        EXPECT_GE(dup2(m_saved_stdin, fileno(stdin)), 0);
-        close(m_saved_stdin);
+        EXPECT_GE(trn::testing::redirect_descriptor(m_saved_stdin, trn::testing::stream_descriptor(stdin)), 0);
+        trn::testing::close_descriptor(m_saved_stdin);
         std::clearerr(stdin);
     }
     g_allow_typeahead = m_old_allow_typeahead;
@@ -11138,8 +11138,8 @@ void ResponseArticleTest::TearDown()
 {
     if (m_saved_stdin >= 0)
     {
-        EXPECT_GE(dup2(m_saved_stdin, fileno(stdin)), 0);
-        close(m_saved_stdin);
+        EXPECT_GE(trn::testing::redirect_descriptor(m_saved_stdin, trn::testing::stream_descriptor(stdin)), 0);
+        trn::testing::close_descriptor(m_saved_stdin);
         std::clearerr(stdin);
     }
     g_head_name = m_old_head_name;
@@ -11485,9 +11485,11 @@ void ResponseArticleTest::prompt_answers(std::string_view input)
     std::ofstream{prompt_input} << input;
     std::FILE *fp = std::fopen(prompt_input.string().c_str(), "r");
     ASSERT_NE(nullptr, fp);
-    m_saved_stdin = dup(fileno(stdin));
+    m_saved_stdin = trn::testing::duplicate_descriptor(trn::testing::stream_descriptor(stdin));
     EXPECT_GE(m_saved_stdin, 0);
-    EXPECT_GE(dup2(fileno(fp), fileno(stdin)), 0);
+    EXPECT_GE(
+        trn::testing::redirect_descriptor(trn::testing::stream_descriptor(fp), trn::testing::stream_descriptor(stdin)),
+        0);
     std::fclose(fp);
     std::clearerr(stdin);
 }

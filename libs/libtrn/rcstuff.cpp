@@ -9,6 +9,7 @@
 
 #include <config/common.h>
 #include <config/env.h>
+#include <config/file_access.h>
 #include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
 #include <trn/autosub.h>
@@ -482,7 +483,7 @@ bool open_newsrc(Newsrc *rp)
     {
         // File exists; if zero length and backup isn't, complain
         stat_t newsrc_stat{};
-        if (fstat(fileno(rcfp), &newsrc_stat) < 0)
+        if (stat_stream(rcfp, newsrc_stat) < 0)
         {
             std::perror(rp->name.string().c_str());
             return false;
@@ -1276,14 +1277,7 @@ bool write_newsrcs(Multirc *mptr)
             total_success = false;
             continue;
         }
-#ifdef PRESERVE_NEWSRC_FILE_PERMISSIONS
-        stat_t perms;
-        if (stat(rp->name.string().c_str(), &perms) >= 0) // preserve permissions
-        {
-            chmod(rp->new_name.string().c_str(), perms.st_mode & 0666);
-            chown(rp->new_name.string().c_str(), perms.st_uid, perms.st_gid);
-        }
-#endif
+        copy_file_owner_and_permissions(rp->name.string().c_str(), rp->new_name.string().c_str());
         // write out each line
 
         for (NewsgroupData *np = g_ng_order.first(); np; np = newsgroup_next(np))

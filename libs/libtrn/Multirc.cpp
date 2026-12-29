@@ -12,6 +12,7 @@
 #include <chrono>
 #include <config/common.h>
 #include <config/env.h>
+#include <config/process.h>
 #include <config/string_case_compare.h>
 #include <cstddef>
 #include <cstdio>
@@ -191,7 +192,7 @@ static bool lock_newsrc(Newsrc *rp)
             term_down(2);
             return false;
         }
-        if (kill(processnum, 0) != 0)
+        if (!can_signal_process(processnum))
         {
             // Process is apparently gone
             std::this_thread::sleep_for(std::chrono::seconds{2});

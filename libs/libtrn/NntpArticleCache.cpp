@@ -6,6 +6,7 @@
 
 #include <charconv>
 #include <config/common.h>
+#include <config/file_access.h>
 #include <config/string_case_compare.h>
 #include <cstdio>
 #include <ctime>
@@ -57,7 +58,7 @@ void NntpArticleCache::body(ArticleNum art_num)
         }
         g_art_input.fp = std::fopen(artname.c_str(), "rb");
         stat_t art_stat{};
-        if (g_art_input.fp && fstat(fileno(g_art_input.fp), &art_stat) == 0)
+        if (g_art_input.fp && stat_stream(g_art_input.fp, art_stat) == 0)
         {
             body_end = ArticlePosition{art_stat.st_size};
         }
@@ -70,9 +71,7 @@ void NntpArticleCache::body(ArticleNum art_num)
         fmt::print(stderr, "\nUnable to write temporary file: '{}'.\n", artname);
         finalize(1);
     }
-#ifdef SET_ARTICLE_TEMP_FILE_PERMISSIONS
-    chmod(artname.c_str(), 0600);
-#endif
+    set_private_file_permissions(artname.c_str());
     if (g_nntp.command(
             fmt::format("{} {}", g_parsed_header.parsed_art == art_num ? "BODY" : "ARTICLE", art_num.value_of())) <= 0)
     {

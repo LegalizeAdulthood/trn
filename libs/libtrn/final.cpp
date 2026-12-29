@@ -6,7 +6,7 @@
 #include <trn/final.h>
 
 #include <config/common.h>
-#include <config/fdio.h>
+#include <config/process.h>
 #include <config/signal.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
@@ -145,7 +145,7 @@ void int_catcher(int dummy)
 #ifdef DEBUG
     if (g_debug)
     {
-        write(2,"int_catcher\n",12);
+        write_signal_message("int_catcher\n");
     }
 #endif
     if (!g_waiting)
@@ -154,10 +154,10 @@ void int_catcher(int dummy)
         {
             if (g_int_count == 3 || g_int_count > 5)
             {
-                write(2,"\nBye-bye.\n",10);
+                write_signal_message("\nBye-bye.\n");
                 sig_catcher(0);         // emulate the other signals
             }
-            write(2,"\n(Interrupt -- one more to kill trn)\n",37);
+            write_signal_message("\n(Interrupt -- one more to kill trn)\n");
         }
     }
 }
@@ -279,13 +279,13 @@ void stop_catcher(int signo)
 #ifdef DEBUG
         if (g_debug)
         {
-            write(2,"stop_catcher\n",13);
+            write_signal_message("stop_catcher\n");
         }
 #endif
         std::fflush(stdout);
         std::signal(signo, SIG_DFL); // enable stop
         unblock_signal(signo);
-        kill(0,signo);          // and do the stop
+        signal_process_group(signo);
         save_tty();
 #ifdef MAILCALL
         g_mail_count = 0;                    // force recheck

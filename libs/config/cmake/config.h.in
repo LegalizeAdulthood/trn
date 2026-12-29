@@ -13,12 +13,6 @@
  */
 #define DEFAULT_EDITOR "@DEFAULT_EDITOR@"
 
-/* I_UNISTD:
- *      This symbol, if defined, indicates to the C program that it should
- *      include <unistd.h>.
- */
-#cmakedefine I_UNISTD
-
 /* MAIL_FILE:
  *      This symbol contains the interpretable name of the mail spool file
  *      for the current user.  The program must be prepared to substitute

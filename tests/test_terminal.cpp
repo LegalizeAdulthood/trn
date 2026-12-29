@@ -14,10 +14,7 @@
 #include <trn/univ.h>
 #include <trn/util.h>
 
-#ifdef I_UNISTD
-#include <unistd.h>
-#endif
-
+#include <support/test_descriptors.h>
 #include <test_config.h>
 
 #include <gtest/gtest.h>
@@ -493,19 +490,19 @@ TEST_F(TerminalTest, pushStringExpandsInInputOrderWithMacroBits)
     EXPECT_EQ(static_cast<unsigned char>('\002' ^ 0200), static_cast<unsigned char>(command));
 }
 
-#if defined(I_UNISTD) && !defined(_WIN32)
+#ifndef _WIN32
 TEST_F(TerminalTest, aFailedTerminalQueryDoesNotReportPendingInput)
 {
-    const int saved_stdin = dup(0);
+    const int saved_stdin = trn::testing::duplicate_descriptor(0);
     ASSERT_GE(saved_stdin, 0);
-    EXPECT_EQ(0, close(0));
+    EXPECT_EQ(0, trn::testing::close_descriptor(0));
 
     const bool pending = input_pending();
 
     EXPECT_FALSE(pending);
 
-    EXPECT_EQ(0, dup2(saved_stdin, 0));
-    EXPECT_EQ(0, close(saved_stdin));
+    EXPECT_EQ(0, trn::testing::redirect_descriptor(saved_stdin, 0));
+    EXPECT_EQ(0, trn::testing::close_descriptor(saved_stdin));
 }
 #endif
 

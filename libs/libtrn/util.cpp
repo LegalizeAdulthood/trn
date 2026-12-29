@@ -7,7 +7,8 @@
 
 #include <config/common.h>
 #include <config/env.h>
-#include <config/fdio.h>
+#include <config/file_access.h>
+#include <config/process.h>
 #include <config/shell.h>
 #include <nntp/nntpclient.h>
 #include <trn/CompiledRegex.h>
@@ -32,8 +33,8 @@
 #endif
 
 #include <algorithm>
-#include <charconv>
 #include <cctype>
+#include <charconv>
 #include <chrono>
 #include <csignal>
 #include <cstdio>
@@ -42,6 +43,7 @@
 #include <ctime>
 #include <filesystem>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -80,9 +82,45 @@ void util_final()
 
 // launch a shell command
 
+static std::string create_shell_auth_file(const DataSource &source)
+{
+    if (g_nntp_auth_file.empty() || source.m_auth_user.empty())
+    {
+        return {};
+    }
+    std::string contents = source.m_auth_user + '\n';
+    if (!source.m_auth_pass.empty())
+    {
+        contents += source.m_auth_pass + '\n';
+    }
+
+    const long pid = get_process_id();
+    for (unsigned attempt = 0;; ++attempt)
+    {
+        std::string              path = fmt::format("{}.{}.{}", g_nntp_auth_file, pid, attempt);
+        const WriteNewFileResult result = write_new_file(path.c_str(), contents);
+        if (result == WriteNewFileResult::EXISTS)
+        {
+            continue;
+        }
+        if (result == WriteNewFileResult::WRITTEN)
+        {
+            return path;
+        }
+        if (result == WriteNewFileResult::WRITE_FAILED)
+        {
+            std::error_code error;
+            fs::remove(path, error);
+        }
+        return {};
+    }
+}
+
 int do_shell(std::string_view shell, std::string_view cmd)
 {
     const std::string command_text{cmd};
+    std::string                auth_file;
+    std::optional<std::string> previous_auth_file;
 
     g_mouse.off();
 
@@ -102,20 +140,14 @@ int do_shell(std::string_view shell, std::string_view cmd)
         {
             unset_env_var(s_nntp_force_auth_env);
         }
-        if (!g_data_source->m_auth_user.empty())
+        auth_file = create_shell_auth_file(*g_data_source);
+        if (!auth_file.empty())
         {
-            int fd = open(g_nntp_auth_file.c_str(), O_WRONLY | O_CREAT, 0600);
-            if (fd >= 0)
+            if (const char *previous = std::getenv(NNTP_AUTH_FILE_ENV))
             {
-                write(fd, g_data_source->m_auth_user.c_str(), g_data_source->m_auth_user.size());
-                write(fd, "\n", 1);
-                if (!g_data_source->m_auth_pass.empty())
-                {
-                    write(fd, g_data_source->m_auth_pass.c_str(), g_data_source->m_auth_pass.size());
-                    write(fd, "\n", 1);
-                }
-                close(fd);
+                previous_auth_file = previous;
             }
+            set_env_var(NNTP_AUTH_FILE_ENV, auth_file);
         }
         if (g_nntp.link.port_number)
         {
@@ -175,20 +207,20 @@ int do_shell(std::string_view shell, std::string_view cmd)
     std::signal(SIGTTOU, stop_catcher);
     std::signal(SIGTTIN, stop_catcher);
 #endif
-    if (g_data_source && !g_data_source->m_auth_user.empty())
+    if (!auth_file.empty())
     {
         std::error_code error;
-        fs::remove(g_nntp_auth_file, error);
+        fs::remove(auth_file, error);
+        if (previous_auth_file)
+        {
+            set_env_var(NNTP_AUTH_FILE_ENV, *previous_auth_file);
+        }
+        else
+        {
+            unset_env_var(NNTP_AUTH_FILE_ENV);
+        }
     }
     return ret;
-}
-
-int eaccess(const fs::path &filename, int mod)
-{
-#ifdef _WIN32
-    mod &= 6; // The CRT supports read/write checks, without an execute bit.
-#endif
-    return access(filename.string().c_str(), mod);
 }
 
 //

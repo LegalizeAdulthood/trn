@@ -29,14 +29,7 @@
 #include <trn/univ.h>
 #include <trn/util.h>
 
-#include <config/fdio.h>
-
-#ifdef I_UNISTD
-#include <unistd.h>
-#else
-#include <fcntl.h>
-#endif
-
+#include <support/test_descriptors.h>
 #include <test_config.h>
 #include <test_process_config.h>
 
@@ -4271,16 +4264,11 @@ private:
 void SelectorNumericPromptState::SetUp()
 {
     SelectorInputTest::SetUp();
-#ifdef I_UNISTD
-    ASSERT_EQ(0, pipe(m_input_pipe.data()));
-    ASSERT_EQ(0, pipe(m_output_pipe.data()));
-#else
-    ASSERT_EQ(0, _pipe(m_input_pipe.data(), 4096, _O_BINARY));
-    ASSERT_EQ(0, _pipe(m_output_pipe.data(), 4096, _O_BINARY));
-#endif
-    m_saved_stdin = dup(fileno(stdin));
+    ASSERT_EQ(0, trn::testing::make_test_pipe(m_input_pipe.data()));
+    ASSERT_EQ(0, trn::testing::make_test_pipe(m_output_pipe.data()));
+    m_saved_stdin = trn::testing::duplicate_descriptor(trn::testing::stream_descriptor(stdin));
     ASSERT_GE(m_saved_stdin, 0);
-    ASSERT_GE(dup2(m_input_pipe[0], fileno(stdin)), 0);
+    ASSERT_GE(trn::testing::redirect_descriptor(m_input_pipe[0], trn::testing::stream_descriptor(stdin)), 0);
     std::clearerr(stdin);
     g_allow_typeahead = true;
     g_can_home = true;
@@ -4295,15 +4283,15 @@ void SelectorNumericPromptState::TearDown()
 {
     if (m_saved_stdin >= 0)
     {
-        EXPECT_GE(dup2(m_saved_stdin, fileno(stdin)), 0);
-        close(m_saved_stdin);
+        EXPECT_GE(trn::testing::redirect_descriptor(m_saved_stdin, trn::testing::stream_descriptor(stdin)), 0);
+        trn::testing::close_descriptor(m_saved_stdin);
         std::clearerr(stdin);
     }
     for (int fd : {m_input_pipe[0], m_input_pipe[1], m_output_pipe[0], m_output_pipe[1]})
     {
         if (fd >= 0)
         {
-            close(fd);
+            trn::testing::close_descriptor(fd);
         }
     }
     g_allow_typeahead = m_old_allow_typeahead;
@@ -4317,7 +4305,7 @@ void SelectorNumericPromptState::TearDown()
 void SelectorNumericPromptState::read_output(const std::vector<PromptReply> &replies)
 {
     char ch;
-    while (read(m_output_pipe[0], &ch, 1) == 1)
+    while (trn::testing::read_descriptor(m_output_pipe[0], ch))
     {
         m_output += ch;
         if (m_answers < replies.size() && m_output.size() >= replies[m_answers].first.size() &&
@@ -4329,7 +4317,8 @@ void SelectorNumericPromptState::read_output(const std::vector<PromptReply> &rep
             {
                 key ^= 0200;
             }
-            m_write_failed |= write(m_input_pipe[1], input.data(), input.size()) != static_cast<int>(input.size());
+            m_write_failed |=
+                trn::testing::write_descriptor(m_input_pipe[1], input) != static_cast<std::ptrdiff_t>(input.size());
             ++m_answers;
         }
     }
@@ -4339,16 +4328,16 @@ char SelectorNumericPromptState::answer_after_prompt(std::string_view commands, 
 {
     push_string(commands, 0200);
     std::fflush(stdout);
-    const int saved_stdout = dup(fileno(stdout));
+    const int saved_stdout = trn::testing::duplicate_descriptor(trn::testing::stream_descriptor(stdout));
     EXPECT_GE(saved_stdout, 0);
-    EXPECT_GE(dup2(m_output_pipe[1], fileno(stdout)), 0);
-    close(m_output_pipe[1]);
+    EXPECT_GE(trn::testing::redirect_descriptor(m_output_pipe[1], trn::testing::stream_descriptor(stdout)), 0);
+    trn::testing::close_descriptor(m_output_pipe[1]);
     m_output_pipe[1] = -1;
     std::thread responder(&SelectorNumericPromptState::read_output, this, std::cref(replies));
     const char  result = g_sel_session.input();
     std::fflush(stdout);
-    EXPECT_GE(dup2(saved_stdout, fileno(stdout)), 0);
-    close(saved_stdout);
+    EXPECT_GE(trn::testing::redirect_descriptor(saved_stdout, trn::testing::stream_descriptor(stdout)), 0);
+    trn::testing::close_descriptor(saved_stdout);
     responder.join();
     EXPECT_FALSE(m_write_failed);
     EXPECT_EQ(replies.size(), m_answers);

@@ -1,0 +1,26 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/process.h>
+
+#include <io.h>
+#include <process.h>
+
+long get_process_id() noexcept
+{
+    return static_cast<long>(_getpid());
+}
+
+bool can_signal_process(long) noexcept
+{
+    return false;
+}
+
+void signal_process_group(int) noexcept
+{
+}
+
+void write_signal_message(std::string_view message) noexcept
+{
+    (void) _write(2, message.data(), static_cast<unsigned int>(message.size()));
+}

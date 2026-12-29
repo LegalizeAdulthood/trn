@@ -7,7 +7,7 @@
 
 #include <config/common.h>
 #include <config/env.h>
-#include <config/fdio.h>
+#include <config/file_access.h>
 #include <config/string_case_compare.h>
 #include <trn/art.h>
 #include <trn/artio.h>
@@ -1490,7 +1490,7 @@ void cwd_check()
         fmt::print("Cannot determine current working directory!\n");
         finalize(1);
     }
-    if (eaccess(save_dir, 2))
+    if (!can_access(save_dir, FileAccess::WRITE))
     {
         if (g_verbose)
         {

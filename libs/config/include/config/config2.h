@@ -6,10 +6,6 @@
 
 #include <config/config.h>
 
-#ifdef I_UNISTD
-#   include <unistd.h>
-#endif
-
 #include <stdlib.h>
 
 #ifdef USE_DEBUGGING_MALLOC

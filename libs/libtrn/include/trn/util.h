@@ -39,7 +39,6 @@ class IniSectionValues;
 void        util_init();
 void        util_final();
 int         do_shell(std::string_view shell, std::string_view cmd);
-int         eaccess(const std::filesystem::path &filename, int mode);
 std::string trn_getwd();
 std::string get_a_line(std::FILE *fp);
 bool        make_dir(const std::filesystem::path &dirname, MakeDirNameType nametype);

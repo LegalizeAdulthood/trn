@@ -1,0 +1,90 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/file_access.h>
+
+#include <config/config.h>
+
+#include <cerrno>
+#include <fcntl.h>
+#include <io.h>
+#include <sys/stat.h>
+
+bool can_access(const std::filesystem::path &path, FileAccess access_mode)
+{
+    int mode;
+    switch (access_mode)
+    {
+    case FileAccess::EXISTS:
+        mode = 0;
+        break;
+    case FileAccess::WRITE:
+        mode = 2;
+        break;
+    case FileAccess::READ_DIRECTORY:
+        // Actual directory search access is checked when entering the directory.
+        mode = 4;
+        break;
+    default:
+        return false;
+    }
+    return _access(path.string().c_str(), mode) == 0;
+}
+
+WriteNewFileResult write_new_file(const char *path, std::string_view contents)
+{
+    const int fd = _open(path, _O_WRONLY | _O_CREAT | _O_EXCL, 0600);
+    if (fd < 0)
+    {
+        return errno == EEXIST ? WriteNewFileResult::EXISTS : WriteNewFileResult::OPEN_FAILED;
+    }
+    const int written = _write(fd, contents.data(), static_cast<unsigned int>(contents.size()));
+    const int closed = _close(fd);
+    if (written < 0 || static_cast<std::size_t>(written) != contents.size() || closed != 0)
+    {
+        return WriteNewFileResult::WRITE_FAILED;
+    }
+    return WriteNewFileResult::WRITTEN;
+}
+
+int stat_stream(std::FILE *stream, stat_t &status)
+{
+    return fstat(_fileno(stream), &status);
+}
+
+void set_private_file_permissions([[maybe_unused]] const char *path)
+{
+#ifdef SET_ARTICLE_TEMP_FILE_PERMISSIONS
+    (void) _chmod(path, 0600);
+#endif
+}
+
+void copy_file_owner_and_permissions(const char *, const char *)
+{
+}
+
+int open_private_binary_file(const char *path)
+{
+    return _open(path, _O_RDWR | _O_CREAT | _O_TRUNC | _O_BINARY, 0600);
+}
+
+void close_file_descriptor(int descriptor)
+{
+    (void) _close(descriptor);
+}
+
+void read_file_at(int descriptor, long offset, void *buffer, std::size_t size)
+{
+    if (_lseek(descriptor, offset, SEEK_SET) >= 0)
+    {
+        (void) _read(descriptor, buffer, static_cast<unsigned int>(size));
+    }
+}
+
+void write_file_at(int descriptor, long offset, const void *buffer, std::size_t size)
+{
+    if (_lseek(descriptor, offset, SEEK_SET) >= 0)
+    {
+        (void) _write(descriptor, buffer, static_cast<unsigned int>(size));
+    }
+}

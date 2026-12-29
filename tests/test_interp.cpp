@@ -52,6 +52,7 @@
 #include "support/MockNntpServer.h"
 #include "support/YencFixture.h"
 #include <mock_env.h>
+#include <support/test_descriptors.h>
 #include <test_config.h>
 
 #include <gtest/gtest.h>
@@ -72,12 +73,6 @@
 #include <system_error>
 #include <tuple>
 #include <vector>
-
-#ifdef _WIN32
-#include <io.h>
-#else
-#include <unistd.h>
-#endif
 
 using namespace testing;
 
@@ -2524,9 +2519,11 @@ void InterruptedPagerInputTest::SetUp()
     ASSERT_NE(nullptr, input);
     EXPECT_NE(EOF, std::fputc('q', input));
     std::rewind(input);
-    m_stdin = dup(fileno(stdin));
+    m_stdin = trn::testing::duplicate_descriptor(trn::testing::stream_descriptor(stdin));
     EXPECT_GE(m_stdin, 0);
-    EXPECT_GE(dup2(fileno(input), fileno(stdin)), 0);
+    EXPECT_GE(trn::testing::redirect_descriptor(trn::testing::stream_descriptor(input),
+                                                trn::testing::stream_descriptor(stdin)),
+              0);
     std::fclose(input);
     std::clearerr(stdin);
     std::ostringstream body;
@@ -2552,8 +2549,8 @@ void InterruptedPagerInputTest::TearDown()
 {
     if (m_stdin >= 0)
     {
-        EXPECT_GE(dup2(m_stdin, fileno(stdin)), 0);
-        EXPECT_EQ(0, close(m_stdin));
+        EXPECT_GE(trn::testing::redirect_descriptor(m_stdin, trn::testing::stream_descriptor(stdin)), 0);
+        EXPECT_EQ(0, trn::testing::close_descriptor(m_stdin));
         std::clearerr(stdin);
     }
     PagerArticleTest::TearDown();

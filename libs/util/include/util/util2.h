@@ -18,6 +18,8 @@ struct AuthCredentials
     std::string password;
 };
 
+inline constexpr char NNTP_AUTH_FILE_ENV[] = "TRN_NNTP_AUTH_FILE";
+
 AuthCredentials read_auth_file(const std::filesystem::path &file);
 
 #endif
