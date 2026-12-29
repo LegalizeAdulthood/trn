@@ -5,8 +5,6 @@
 #ifndef TRN_FINAL_H
 #define TRN_FINAL_H
 
-#include <config/config.h>
-
 #include <signal.h>
 
 // cleanup status for fast exits
@@ -18,10 +16,10 @@ extern bool g_bos_on_stop; // set when handling the stop signal would leave the 
 
 void final_init();
 [[noreturn]] void finalize(int status);
-Signal_t int_catcher(int dummy);
-Signal_t sig_catcher(int signo);
+void              int_catcher(int dummy);
+void              sig_catcher(int signo);
 #ifdef SIGTSTP
-Signal_t stop_catcher(int signo);
+void stop_catcher(int signo);
 #endif
 
 #endif

@@ -177,11 +177,6 @@ enum
 #   define MBOX_CHAR 'F'     // how to recognize a mailbox by 1st char
 #endif
 
-#ifdef NORM_SIG
-#   define sigset signal
-#   define sigignore(sig) signal(sig,SIG_IGN)
-#endif
-
 // some dependencies among options
 
 #ifdef NDEBUG

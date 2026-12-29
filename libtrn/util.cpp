@@ -35,6 +35,7 @@
 #include <charconv>
 #include <cctype>
 #include <chrono>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -86,9 +87,9 @@ int do_shell(std::string_view shell, std::string_view cmd)
     g_mouse.off();
 
 #ifdef SIGTSTP
-    sigset(SIGTSTP,SIG_DFL);
-    sigset(SIGTTOU,SIG_DFL);
-    sigset(SIGTTIN,SIG_DFL);
+    std::signal(SIGTSTP, SIG_DFL);
+    std::signal(SIGTTOU, SIG_DFL);
+    std::signal(SIGTTIN, SIG_DFL);
 #endif
     if (g_data_source && (g_data_source->m_flags & DF_REMOTE))
     {
@@ -165,14 +166,14 @@ int do_shell(std::string_view shell, std::string_view cmd)
     termlib_init();
     g_mouse.check();
     g_waiting = false;
-    sigset(SIGINT,int_catcher);
+    std::signal(SIGINT, int_catcher);
 #ifdef SIGQUIT
-    sigset(SIGQUIT,SIG_DFL);
+    std::signal(SIGQUIT, SIG_DFL);
 #endif
 #ifdef SIGTSTP
-    sigset(SIGTSTP,stop_catcher);
-    sigset(SIGTTOU,stop_catcher);
-    sigset(SIGTTIN,stop_catcher);
+    std::signal(SIGTSTP, stop_catcher);
+    std::signal(SIGTTOU, stop_catcher);
+    std::signal(SIGTTIN, stop_catcher);
 #endif
     if (g_data_source && !g_data_source->m_auth_user.empty())
     {

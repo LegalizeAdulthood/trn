@@ -27,6 +27,7 @@
 #include <fmt/format.h>
 
 #include <cerrno>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -45,30 +46,30 @@ bool g_doing_ng{};    // do we need to reconstitute current rc line?
 char g_int_count{};   // how many interrupts we've had
 bool g_bos_on_stop{}; // set when handling the stop signal would leave the screen a mess
 
-static Signal_t pipe_catcher(int signo);
+static void pipe_catcher(int signo);
 
 void final_init()
 {
 #ifdef SIGTSTP
-    sigset(SIGTSTP, stop_catcher);      // job control signals
-    sigset(SIGTTOU, stop_catcher);      // job control signals
-    sigset(SIGTTIN, stop_catcher);      // job control signals
+    std::signal(SIGTSTP, stop_catcher); // job control signals
+    std::signal(SIGTTOU, stop_catcher); // job control signals
+    std::signal(SIGTTIN, stop_catcher); // job control signals
 #endif
 
-    sigset(SIGINT, int_catcher);        // always catch interrupts
+    std::signal(SIGINT, int_catcher); // always catch interrupts
 #ifdef SIGHUP
-    sigset(SIGHUP, sig_catcher);        // and hangups
+    std::signal(SIGHUP, sig_catcher); // and hangups
 #endif
 #ifdef SIGWINCH
-    sigset(SIGWINCH, winch_catcher);
+    std::signal(SIGWINCH, winch_catcher);
 #endif
 #ifdef SIGPIPE
-    sigset(SIGPIPE,pipe_catcher);
+    std::signal(SIGPIPE, pipe_catcher);
 #endif
 
 #ifndef lint
 #ifdef SIGEMT
-    sigignore(SIGEMT);          // Ignore EMT signals from old [t]rn's
+    std::signal(SIGEMT, SIG_IGN); // Ignore EMT signals from old [t]rn's
 #endif
 #endif
 
@@ -77,24 +78,24 @@ void final_init()
     if (g_debug & DEB_COREDUMPSOK)
         return;
 #endif
-    sigset(SIGILL, sig_catcher);
+    std::signal(SIGILL, sig_catcher);
 #ifdef SIGTRAP
-    sigset(SIGTRAP, sig_catcher);
+    std::signal(SIGTRAP, sig_catcher);
 #endif
-    sigset(SIGFPE, sig_catcher);
+    std::signal(SIGFPE, sig_catcher);
 #ifdef SIGBUS
-    sigset(SIGBUS, sig_catcher);
+    std::signal(SIGBUS, sig_catcher);
 #endif
-    sigset(SIGSEGV, sig_catcher);
+    std::signal(SIGSEGV, sig_catcher);
 #ifdef SIGSYS
-    sigset(SIGSYS, sig_catcher);
+    std::signal(SIGSYS, sig_catcher);
 #endif
-    sigset(SIGTERM, sig_catcher);
+    std::signal(SIGTERM, sig_catcher);
 #ifdef SIGXCPU
-    sigset(SIGXCPU, sig_catcher);
+    std::signal(SIGXCPU, sig_catcher);
 #endif
 #ifdef SIGXFSZ
-    sigset(SIGXFSZ, sig_catcher);
+    std::signal(SIGXFSZ, sig_catcher);
 #endif
 }
 
@@ -130,7 +131,7 @@ void finalize(int status)
     }
     if (status < 0)
     {
-        sigset(SIGILL,SIG_DFL);
+        std::signal(SIGILL, SIG_DFL);
 #ifdef HAS_SIGBLOCK
         sigsetmask(sigblock(0) & ~(sigmask(SIGILL) | sigmask(SIGIOT)));
 #endif
@@ -147,9 +148,9 @@ void finalize(int status)
 
 // come here on interrupt
 
-Signal_t int_catcher(int dummy)
+void int_catcher(int dummy)
 {
-    sigset(SIGINT,int_catcher);
+    std::signal(SIGINT, int_catcher);
 #ifdef DEBUG
     if (g_debug)
     {
@@ -172,7 +173,7 @@ Signal_t int_catcher(int dummy)
 
 // come here on signal other than interrupt, stop, or cont
 
-Signal_t sig_catcher(int signo)
+void sig_catcher(int signo)
 {
     static const char *signame[]{"",
                                  "HUP",
@@ -224,7 +225,7 @@ Signal_t sig_catcher(int signo)
 #endif
         std::abort();
     }
-    (void) sigset(SIGILL,SIG_DFL);
+    (void) std::signal(SIGILL, SIG_DFL);
     g_panic = true;                     // disable terminal I/O
     if (g_doing_ng)                     // need we reconstitute rc line?
     {
@@ -263,18 +264,18 @@ Signal_t sig_catcher(int signo)
     finalize(1);                                // and blow up
 }
 
-static Signal_t pipe_catcher(int signo)
+static void pipe_catcher(int signo)
 {
 #ifdef SIGPIPE
     ;// TODO: we lost the current nntp connection
-    sigset(SIGPIPE,pipe_catcher);
+    std::signal(SIGPIPE, pipe_catcher);
 #endif
 }
 
 // come here on stop signal
 
 #ifdef SIGTSTP
-Signal_t stop_catcher(int signo)
+void stop_catcher(int signo)
 {
     if (!g_waiting)
     {
@@ -294,7 +295,7 @@ Signal_t stop_catcher(int signo)
         }
 #endif
         std::fflush(stdout);
-        sigset(signo,SIG_DFL);  // enable stop
+        std::signal(signo, SIG_DFL); // enable stop
 #ifdef HAS_SIGBLOCK
         sigsetmask(sigblock(0) & ~(1 << (signo-1)));
 #endif
@@ -317,6 +318,6 @@ Signal_t stop_catcher(int signo)
         }
         g_mouse.check();
     }
-    sigset(signo,stop_catcher); // disable the stop
+    std::signal(signo, stop_catcher); // disable the stop
 }
 #endif

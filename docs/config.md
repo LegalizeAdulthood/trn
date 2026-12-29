@@ -15,9 +15,9 @@
 ## Common-Only Config Library Surface
 
 Scope: this audit excludes declarations whose only job is platform
-discovery or platform adaptation: `HAS_*`, `I_*`, `Signal_t`, `MSDOS`,
-signal and wait glue, vfork glue, fdio headers, pipe wrappers, and the
-generated environment implementation choice. It includes symbols that are
+discovery or platform adaptation: `HAS_*`, `I_*`, `MSDOS`, signal and wait
+glue, vfork glue, fdio headers, pipe wrappers, and the generated
+environment implementation choice. It includes symbols that are
 configurable but are not platform probes. These are common because
 `common.h` is common, not because they describe the host platform.
 

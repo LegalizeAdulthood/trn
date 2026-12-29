@@ -814,10 +814,6 @@ int main()
         set(HAS_NEWS_ADMIN ON)
         set(NEWS_ADMIN "root")
     endif()
-    set(NORM_SIG ON)
-    # TODO: Does any modern platform return non-void from a signal handler?
-    # This seems like a pre-POSIX coping strategy.
-    set(SIGNAL_T "void")
     option(DEBUG "Compile with debug logging enabled." ON)
 
     configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/config.h.in" include/config/config.h)

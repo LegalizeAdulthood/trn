@@ -207,7 +207,7 @@ void clear();
 void home_cursor();
 void goto_xy(int to_col, int to_line);
 #ifdef SIGWINCH
-Signal_t winch_catcher(int);
+void winch_catcher(int);
 #endif
 void  termlib_init();
 void  termlib_reset();

@@ -40,6 +40,7 @@
 #include <cctype>
 #include <cerrno>
 #include <charconv>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -240,7 +241,7 @@ static int     s_up_cost{};
 static bool    s_got_a_char{}; // true if we got a char since eating
 
 #ifdef SIGALRM
-static Signal_t alarm_catcher(int signo);
+static void alarm_catcher(int signo);
 #endif
 #ifdef PENDING
 #if !defined(FIONREAD) && !defined(HAS_RDCHK) && !defined(USE_CONIO_TERMINAL_INPUT)
@@ -1288,11 +1289,11 @@ void settle_down()
 static bool s_ignore_eintr = false;
 
 #ifdef SIGALRM
-static Signal_t alarm_catcher(int signo)
+static void alarm_catcher(int signo)
 {
     s_ignore_eintr = true;
     check_data_sources();
-    sigset(SIGALRM,alarm_catcher);
+    std::signal(SIGALRM, alarm_catcher);
     (void) alarm(DATASRC_ALARM_SECS);
 }
 #endif
@@ -1446,7 +1447,7 @@ static std::size_t get_cmd_into(char *whatbuf, bool allow_macros, bool mark_fini
     if (!input_pending())
     {
 #ifdef SIGALRM
-        sigset(SIGALRM,alarm_catcher);
+        std::signal(SIGALRM, alarm_catcher);
         (void) alarm(DATASRC_ALARM_SECS);
 #endif
     }
@@ -2400,10 +2401,10 @@ static void line_col_calcs()
 }
 
 #ifdef SIGWINCH
-Signal_t winch_catcher(int dummy)
+void winch_catcher(int dummy)
 {
     // Reset signal in case of System V dain bramage
-    sigset(SIGWINCH, winch_catcher);
+    std::signal(SIGWINCH, winch_catcher);
 
     // Come here if window size change signal received
 #ifdef TIOCGWINSZ

@@ -8,12 +8,6 @@
 #cmakedefine HAS_NEWS_ADMIN
 #define NEWS_ADMIN "@NEWS_ADMIN@"
 
-/* NORM_SIG:
- *      This symbol, if defined, indicates that normal signal handling routines
- *      should be used, as opposed to the ones in 4.1bsd (sigset, etc.).
- */
-#cmakedefine NORM_SIG
-
 /* HAS_RDCHK:
  *      This symbol, if defined, indicates that the rdchk routine is available
  *      to find out if there is input pending on an IO channel.  Generally
@@ -32,14 +26,6 @@
  *      available to hold signals.
  */
 #cmakedefine HAS_SIGHOLD
-
-/* Signal_t:
- *      This symbol's value is either "void" or "int", corresponding to the
- *      appropriate return type of a signal handler.  Thus, you can declare
- *      a signal handler using "Signal_t (*handler)()", and define the
- *      handler using "Signal_t handler(sig)".
- */
-#define Signal_t @SIGNAL_T@     // Signal handler's return type
 
 /* DEFAULT_EDITOR:
  *      This symbol contains the full pathname of the default editor.
