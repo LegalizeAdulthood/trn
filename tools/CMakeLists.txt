@@ -3,3 +3,4 @@
 
 add_subdirectory(inews)
 add_subdirectory(nntplist)
+add_subdirectory(trn-artchk)

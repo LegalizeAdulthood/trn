@@ -92,7 +92,6 @@ vs_startup_project(trn)
 
 add_subdirectory(libs)
 add_subdirectory(tools)
-add_subdirectory(trn-artchk)
 add_subdirectory(packaging)
 if(BUILD_TESTING)
     add_subdirectory(tests)
