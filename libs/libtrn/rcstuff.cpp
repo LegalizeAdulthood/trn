@@ -502,12 +502,7 @@ bool open_newsrc(Newsrc *rp)
             term_down(2);
             return false;
         }
-        // unlink backup file name and backup current name
-        std::error_code error;
-        fs::remove(rp->old_name, error);
-        error.clear();
-        fs::copy_file(rp->name, rp->old_name, fs::copy_options::overwrite_existing, error);
-        if (error)
+        if (!rp->refresh_backup())
         {
             fmt::print("Can't copy backup ({}) from .newsrc ({})\n", rp->old_name.string(), rp->name.string());
             finalize(1);

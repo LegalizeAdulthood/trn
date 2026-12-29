@@ -25,6 +25,7 @@ DECLARE_FLAGS_ENUM(NewsrcFlags, int);
 struct Newsrc
 {
     void mark_changed();
+    bool refresh_backup() const;
 
     Newsrc               *next;
     DataSource           *data_source;

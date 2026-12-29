@@ -455,6 +455,17 @@ TEST_F(NewsrcRotationTest, missingBackupRetainsPendingChanges)
     EXPECT_FALSE(fs::exists(newsrc.name));
 }
 
+TEST_F(NewsrcRotationTest, aFailedBackupCopyPreservesTheExistingBackup)
+{
+    const Newsrc newsrc = make_newsrc();
+    std::ofstream{newsrc.old_name} << "comp.lang.apl: 1\n";
+
+    const bool copied = newsrc.refresh_backup();
+
+    EXPECT_FALSE(copied);
+    EXPECT_EQ((std::vector<std::string>{"comp.lang.apl: 1"}), read_lines(newsrc.old_name));
+}
+
 TEST_F(NewsrcRotationTest, useMultircRefreshesBackupFile)
 {
     const fs::path active_path = m_output_dir / "active";
