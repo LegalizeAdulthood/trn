@@ -65,7 +65,7 @@ protected:
 
     fs::path last_file() const
     {
-        return file_exp(LASTNAME);
+        return file_exp(LAST_RUN_FILE);
     }
 
     fs::path temp_file() const

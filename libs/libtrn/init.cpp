@@ -179,7 +179,7 @@ bool initialize(int argc, char *argv[])
 
 static void news_news_check()
 {
-    const std::string newsnewsname = file_exp(NEWSNEWSNAME);
+    const std::string newsnewsname = file_exp(NEWS_NEWS_FILE);
     stat_t            news_news_stat{};
     if (stat(newsnewsname.c_str(), &news_news_stat) == 0 &&
         news_news_stat.st_mtime > static_cast<std::time_t>(g_last_run.time))

@@ -173,7 +173,7 @@ protected:
         add_art_num(&m_data_source, art_num, "comp.lang.apl");
     }
 
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
     void remove_article(ArticleNum art_num)
     {
         sub_art_num(&m_data_source, art_num, "comp.lang.apl");
@@ -374,7 +374,7 @@ TEST_F(AddArtNumTest, appendsAfterLastReadRange)
     EXPECT_EQ(ArticleUnread{9}, m_group.m_to_read);
 }
 
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
 TEST_F(AddArtNumTest, removesTrailingSingleton)
 {
     set_numbers("1-3,5");

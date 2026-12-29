@@ -111,10 +111,10 @@ static bool lock_newsrc(Newsrc *rp)
         return true;
     }
 
-    const std::string rcname = file_exp(RCNAME);
+    const std::string rcname = file_exp(NEWSRC_FILE);
     if (rp->name == rcname)
     {
-        rp->lock_name = file_exp(LOCKNAME);
+        rp->lock_name = file_exp(NEWSRC_LOCK_FILE);
     }
     else
     {

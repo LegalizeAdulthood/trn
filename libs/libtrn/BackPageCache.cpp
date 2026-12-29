@@ -23,7 +23,7 @@ namespace fs = std::filesystem;
 void BackPageCache::init()
 {
     final();
-    const std::string vary_name = file_exp(VARYNAME);
+    const std::string vary_name = file_exp(VIRTUAL_ARRAY_FILE);
     vary_fd = open_private_binary_file(vary_name.c_str());
     std::error_code error;
     fs::remove(vary_name, error);

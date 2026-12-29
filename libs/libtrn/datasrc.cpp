@@ -101,8 +101,8 @@ void data_source_init()
         new_data_source("default", config);
     }
 
-    g_trn_access_text = read_data_sources(TRNACCESS);
-    std::string default_access_text = read_data_sources(DEFACCESS);
+    g_trn_access_text = read_data_sources(TRN_ACCESS_FILE);
+    std::string default_access_text = read_data_sources(DEFAULT_ACCESS_FILE);
     if (g_trn_access_text.empty())
     {
         g_trn_access_text = std::move(default_access_text);

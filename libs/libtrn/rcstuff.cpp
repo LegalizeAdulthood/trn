@@ -216,7 +216,7 @@ static Multirc *rcstuff_init_data()
 
     if (!g_trn_access_text.empty())
     {
-        IniDocument      document{g_trn_access_text, TRNACCESS};
+        IniDocument      document{g_trn_access_text, TRN_ACCESS_FILE};
         IniSectionValues values;
         for (const IniSection section : document)
         {
@@ -325,7 +325,7 @@ static Newsrc *new_newsrc(const RcGroupConfig &config)
     std::string newsrc{config.newsrc()};
     if (newsrc.empty())
     {
-        newsrc = get_env_var("NEWSRC", RCNAME);
+        newsrc = get_env_var("NEWSRC", NEWSRC_FILE);
     }
 
     const std::string_view add_ok = config.add_groups();

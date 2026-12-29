@@ -242,7 +242,7 @@ int add_art_num(DataSource *dp, ArticleNum art_num, std::string_view newsgroup_n
 
 // delete an article number from a newsgroup, if it is there
 
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
 void sub_art_num(DataSource *dp, ArticleNum art_num, std::string_view newsgroup_name)
 {
     if (!art_num)

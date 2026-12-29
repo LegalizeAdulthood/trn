@@ -363,9 +363,9 @@ static void mac_init()
         arrow_macros();
     }
     std::FILE *macros;
-    if (!g_use_threads || (macros = std::fopen(file_exp(get_env_var("TRNMACRO", TRNMACRO)).c_str(), "r")) == nullptr)
+    if (!g_use_threads || (macros = std::fopen(file_exp(get_env_var("TRNMACRO", TRN_MACRO)).c_str(), "r")) == nullptr)
     {
-        macros = std::fopen(file_exp(get_env_var("RNMACRO", RNMACRO)).c_str(), "r");
+        macros = std::fopen(file_exp(get_env_var("RNMACRO", RN_MACRO)).c_str(), "r");
     }
     if (macros)
     {

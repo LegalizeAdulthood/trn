@@ -460,7 +460,7 @@ void one_less_art_num(ArticleNum art_num)
     }
 }
 
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
 void note_chase_xref()
 {
     s_chase_count++;
@@ -553,7 +553,7 @@ static bool check_chase(Article &article, int until_key)
             return true;
         }
     }
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
     if (article.m_flags & AF_M_CHASE)
     {
         chase_xref(article.article_num(), false);
@@ -669,7 +669,7 @@ static int chase_xref(ArticleNum art_num, bool mark_read)
                 {
                     g_cache.ptr(x)->one_less(); // take care of old C newses
                 }
-# ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
                 else
                 {
                     g_cache.ptr(x)->one_more();
@@ -685,7 +685,7 @@ static int chase_xref(ArticleNum art_num, bool mark_read)
                         break;
                     }
                 }
-# ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
                 else
                 {
                     sub_art_num(g_data_source,x,group_name);

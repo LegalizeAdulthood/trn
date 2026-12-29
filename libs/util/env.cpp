@@ -140,7 +140,7 @@ static void env_init2()
         g_home_dir = "/";
     }
     g_dot_dir = get_environment_value("DOTDIR", g_home_dir);
-    g_trn_dir = file_exp(get_environment_value("TRNDIR", TRNDIR));
+    g_trn_dir = file_exp(get_environment_value("TRNDIR", TRN_DIR));
     g_lib = file_exp(NEWS_LIB);
     g_rn_lib = file_exp(PRIVATE_LIB);
 }
@@ -165,7 +165,7 @@ static bool set_user_name()
     }
 
     env_init2(); // Resolve the startup directories before opening the name file.
-    if (std::ifstream input{file_exp(FULLNAMEFILE)}; !std::getline(input, g_real_name) || g_real_name.empty())
+    if (std::ifstream input{file_exp(FULL_NAME_FILE)}; !std::getline(input, g_real_name) || g_real_name.empty())
     {
         g_real_name = std::move(info.real_name);
     }

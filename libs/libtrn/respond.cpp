@@ -340,7 +340,7 @@ SaveResult save_article(std::string_view command)
 
         if (!file_ref(destination)) // relative path?
         {
-            std::string save_directory = file_exp(get_env_var("SAVEDIR", SAVEDIR));
+            std::string save_directory = file_exp(get_env_var("SAVEDIR", SAVE_DIR));
             save_directory.reserve(LINE_BUF_LEN);
             if (make_dir(save_directory, MD_DIR)) // ensure directory exists
             {
@@ -502,7 +502,7 @@ SaveResult save_article(std::string_view command)
     else                        // normal save
     {
         bool  mailbox;
-        const std::string savename = get_env_var("SAVENAME", SAVENAME);
+        const std::string savename = get_env_var("SAVENAME", SAVE_NAME);
 
         if (!command_text.empty() && command_text.front() == '-') // if they are confused, skip - also
         {
@@ -520,7 +520,7 @@ SaveResult save_article(std::string_view command)
         std::string destination = file_exp(skip_response_spaces(command_text));
         if (!file_ref(destination))
         {
-            std::string save_directory = file_exp(get_env_var("SAVEDIR", SAVEDIR));
+            std::string save_directory = file_exp(get_env_var("SAVEDIR", SAVE_DIR));
             if (make_dir(save_directory, MD_DIR)) // ensure directory exists
             {
                 save_directory = g_priv_dir;

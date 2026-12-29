@@ -18,7 +18,7 @@ bool set_first_art(std::string_view s);
 void bits_to_rc();
 void find_existing_articles();
 void one_less_art_num(ArticleNum art_num);
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
 void note_chase_xref();
 #endif
 void mark_missing_articles();

@@ -527,7 +527,7 @@ TEST_F(AutoSaveNameOptionTest, optionValueReportsNoForPrivateSaveDirectory)
 
 TEST_F(AutoSaveNameOptionTest, optionValueFallsBackToCompiledSaveDirectory)
 {
-    const bool uses_category_save_directory = std::string_view{SAVEDIR} == "%p/%c";
+    const bool uses_category_save_directory = std::string_view{SAVE_DIR} == "%p/%c";
 
     EXPECT_EQ(yes_or_no(uses_category_save_directory), option_value(OI_AUTO_SAVE_NAME));
 }

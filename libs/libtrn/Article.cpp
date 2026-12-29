@@ -325,7 +325,7 @@ void Article::one_missing()
 void Article::unmark_as_read()
 {
     one_more();
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
     if (has_xrefs() && !(m_flags & AF_M_CHASE))
     {
         m_flags |= AF_M_CHASE;

@@ -26,40 +26,40 @@
  */
 #define MBOX_CHAR '@MBOX_CHAR@'
 
-/* FULLNAMEFILE:
+/* FULL_NAME_FILE:
  *      A nonempty first line in this file overrides the account's full name.
  */
-#define FULLNAMEFILE "@FULLNAMEFILE@"
+#define FULL_NAME_FILE "@FULL_NAME_FILE@"
 
-// TRNDIR:
+// TRN_DIR:
 //      This symbol contains the user's private trn directory.
 //
-#define TRNDIR "@TRNDIR@"
+#define TRN_DIR "@TRN_DIR@"
 
-// TRNMACRO:
+// TRN_MACRO:
 //      This symbol contains the macro file for trn mode.
 //
-#define TRNMACRO "@TRNMACRO@"
+#define TRN_MACRO "@TRN_MACRO@"
 
-// RNMACRO:
+// RN_MACRO:
 //      This symbol contains the macro file for rn mode.
 //
-#define RNMACRO "@RNMACRO@"
+#define RN_MACRO "@RN_MACRO@"
 
-// RCNAME:
+// NEWSRC_FILE:
 //      This symbol contains the default newsrc file path.
 //
-#define RCNAME "@RCNAME@"
+#define NEWSRC_FILE "@NEWSRC_FILE@"
 
-// LOCKNAME:
+// NEWSRC_LOCK_FILE:
 //      This symbol contains the newsrc lock file path.
 //
-#define LOCKNAME "@LOCKNAME@"
+#define NEWSRC_LOCK_FILE "@NEWSRC_LOCK_FILE@"
 
-// LASTNAME:
+// LAST_RUN_FILE:
 //      This symbol contains the last-run state file path.
 //
-#define LASTNAME "@LASTNAME@"
+#define LAST_RUN_FILE "@LAST_RUN_FILE@"
 
 // SIGNATURE_FILE:
 //      This symbol contains the signature file path.
@@ -216,11 +216,11 @@
  */
 #define POSTING_HOST_MATCH_SEGMENTS @POSTING_HOST_MATCH_SEGMENTS@
 
-/* MCHASE:
+/* MARK_XREFS_UNREAD:
  *      This symbol, if defined, causes unmarking an article to also unmark
  *      cross-referenced articles in other newsgroups.
  */
-#cmakedefine MCHASE
+#cmakedefine MARK_XREFS_UNREAD
 
 /* PRIVATE_LIB:
  *      This symbol contains the name of the private library for this package.
@@ -235,47 +235,47 @@
 //
 #define GLOBAL_INIT "@GLOBAL_INIT@"
 
-// DEFACCESS:
+// DEFAULT_ACCESS_FILE:
 //      trn's default access list
 //
-#define DEFACCESS "@DEFACCESS@"
+#define DEFAULT_ACCESS_FILE "@DEFAULT_ACCESS_FILE@"
 
-// TRNACCESS:
+// TRN_ACCESS_FILE:
 //      trn's access list
 //
-#define TRNACCESS "@TRNACCESS@"
+#define TRN_ACCESS_FILE "@TRN_ACCESS_FILE@"
 
-// NEWSNEWSNAME:
+// NEWS_NEWS_FILE:
 //      a motd-like file for trn
 //
-#define NEWSNEWSNAME "@NEWSNEWSNAME@"
+#define NEWS_NEWS_FILE "@NEWS_NEWS_FILE@"
 
 // OV_FILE_NAME:
 //      The name to append to the directory name to read an overview file.
 //
 #define OV_FILE_NAME "@OV_FILE_NAME@"
 
-// VARYNAME:
+// VIRTUAL_ARRAY_FILE:
 //      virtual array file name template
 //
-#define VARYNAME "@VARYNAME@"
+#define VIRTUAL_ARRAY_FILE "@VIRTUAL_ARRAY_FILE@"
 
-// HEADNAME:
+// POST_HEADER_FILE:
 //      file to pass header to followup article poster
 //
-#define HEADNAME "@HEADNAME@"
+#define POST_HEADER_FILE "@POST_HEADER_FILE@"
 
-// SAVEDIR:
+// SAVE_DIR:
 //      The name of the directory to save to, if the save command does not
 //      specify a directory name.
 //
-#define SAVEDIR "@SAVEDIR@"
+#define SAVE_DIR "@SAVE_DIR@"
 
-// SAVENAME:
+// SAVE_NAME:
 //      The name of the file to save to, if the save command contains only
 //      a directory name.
 //
-#define SAVENAME "@SAVENAME@"
+#define SAVE_NAME "@SAVE_NAME@"
 
 // KILL_GLOBAL:
 //      Where to find the KILL file to apply to every newsgroup.  See

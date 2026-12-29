@@ -440,7 +440,7 @@ TEST_F(FileExpansionTest, expandsDotDirectory)
 TEST_F(EnvInitTest, readsRealNameFromFullnameFile)
 {
     g_dot_dir = m_home.generic_string();
-    std::ofstream{file_exp(FULLNAMEFILE)} << "Casey Writer\nIgnored second line\n";
+    std::ofstream{file_exp(FULL_NAME_FILE)} << "Casey Writer\nIgnored second line\n";
     g_dot_dir.clear();
     expect_basic_environment("5");
 
@@ -454,7 +454,7 @@ TEST_F(EnvInitTest, usesAccountNameWhenFullnameOverrideIsRemoved)
     expect_basic_environment("5");
     (void) env_init(true);
     const std::string account_name = g_real_name;
-    const std::string override_path = file_exp(FULLNAMEFILE);
+    const std::string override_path = file_exp(FULL_NAME_FILE);
     const std::string override_name = account_name + " (posting name)";
     std::ofstream{override_path} << override_name << '\n';
     expect_basic_environment("5");

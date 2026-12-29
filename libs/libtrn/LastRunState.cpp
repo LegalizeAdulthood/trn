@@ -23,7 +23,7 @@ namespace fs = std::filesystem;
 
 void LastRunState::init()
 {
-    file = file_exp(LASTNAME);
+    file = file_exp(LAST_RUN_FILE);
 
     start_time = (long) std::time(nullptr);
     read();

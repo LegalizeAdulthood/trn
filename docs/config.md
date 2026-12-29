@@ -64,8 +64,8 @@ These are compile-time product choices, not platform probes:
 - `MAIL_CALL`: mail polling.
 - `NO_FIREWORKS`: conservative terminal repaint behavior.
 - `TILDE_NAME`: tilde-login expansion.
-- `MCHASE`: generated xref-unmarking option used by article and newsrc
-  logic.
+- `MARK_XREFS_UNREAD`: generated xref-unmarking option used by article and
+  newsrc logic.
 - `VALIDATE_XREF_SITE`: optional xref validation.
 - `USE_FTP`: URL ftpgrab support.
 - `REPLYTO_POSTER_CHECKING`: posting identity check behavior.
@@ -84,13 +84,13 @@ or message templates. They are runtime policy, not platform discovery:
   `HAS_LOCAL_SPOOL`, `NEWS_LIB`, `PRIVATE_LIB`, `ACTIVE`,
   `ACTIVE_TIMES`, `GROUP_DESC`, `SUBSCRIPTIONS`, `NEWS_SPOOL`,
   `OVERVIEW_DIR`, `OVERVIEW_FMT`, and `EXTRA_INEWS`.
-- User-state files: `TRNDIR`, `TRNMACRO`, `RNMACRO`, `FULLNAMEFILE`,
-  `RCNAME`, `LOCKNAME`, `LASTNAME`, `SIGNATURE_FILE`, and
+- User-state files: `TRN_DIR`, `TRN_MACRO`, `RN_MACRO`, `FULL_NAME_FILE`,
+  `NEWSRC_FILE`, `NEWSRC_LOCK_FILE`, `LAST_RUN_FILE`, `SIGNATURE_FILE`, and
   `NNTP_AUTH_FILE`.
-- trn data files: `GLOBAL_INIT`, `DEFACCESS`, `TRNACCESS`,
-  `NEWSNEWSNAME`, and `MIMECAP`.
-- Article and save paths: `OV_FILE_NAME`, `VARYNAME`, `HEADNAME`,
-  `MAIL_FILE`, `SAVEDIR`, and `SAVENAME`.
+- trn data files: `GLOBAL_INIT`, `DEFAULT_ACCESS_FILE`, `TRN_ACCESS_FILE`,
+  `NEWS_NEWS_FILE`, and `MIMECAP`.
+- Article and save paths: `OV_FILE_NAME`, `VIRTUAL_ARRAY_FILE`,
+  `POST_HEADER_FILE`, `MAIL_FILE`, `SAVE_DIR`, and `SAVE_NAME`.
 - UI and formatting defaults: `SELECTION_CHARS`, `UNSUBSCRIBED_CHAR`,
   `MBOX_CHAR`, `LOCALTIME_FMT`, `YOU_SAID`, `ATTRIBUTION`,
   `FORWARD_MSG`, and `FORWARD_MSG_END`.

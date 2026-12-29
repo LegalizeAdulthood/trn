@@ -125,7 +125,7 @@ Untested: `EXTRA_INEWS`.
 
 ### Account And Site Identity
 
-- `FULLNAMEFILE`: full-name override, defaulting to `.fullname` in the
+- `FULL_NAME_FILE`: full-name override, defaulting to `.fullname` in the
   dot directory. A nonempty first line overrides the account's full name.
 - `ORG_NAME`, `IGNORE_ORG`, and `POSTING_HOSTNAME`: organization and
   posting-host defaults.
@@ -146,15 +146,16 @@ Untested: `ORG_NAME`, `IGNORE_ORG`, and `POSTING_HOSTNAME`.
 
 ### User State And Data Files
 
-- `TRNDIR`, `TRNMACRO`, `RNMACRO`, `RCNAME`, `LOCKNAME`, `LASTNAME`,
-  `SIGNATURE_FILE`, and `NNTP_AUTH_FILE`: user state paths.
-- `GLOBAL_INIT`, `DEFACCESS`, `TRNACCESS`, and `NEWSNEWSNAME`: trn data
-  file paths.
+- `TRN_DIR`, `TRN_MACRO`, `RN_MACRO`, `NEWSRC_FILE`, `NEWSRC_LOCK_FILE`,
+  `LAST_RUN_FILE`, `SIGNATURE_FILE`, and `NNTP_AUTH_FILE`: user state
+  paths.
+- `GLOBAL_INIT`, `DEFAULT_ACCESS_FILE`, `TRN_ACCESS_FILE`, and
+  `NEWS_NEWS_FILE`: trn data file paths.
 - `MIMECAP`: system mimecap path appended after user mimecap files.
-- `OV_FILE_NAME`, `VARYNAME`, and `HEADNAME`: article-side path
-  templates.
+- `OV_FILE_NAME`, `VIRTUAL_ARRAY_FILE`, and `POST_HEADER_FILE`:
+  article-side path templates.
 - `MAIL_FILE`: mail spool path template.
-- `SAVEDIR`, `SAVENAME`, and `TRN_MAKE_SAVE_DIRECTORIES`: save-file
+- `SAVE_DIR`, `SAVE_NAME`, and `TRN_MAKE_SAVE_DIRECTORIES`: save-file
   layout.
 - `KILL_GLOBAL`, `KILL_LOCAL`, and `KILL_THREADS`: memorized-command
   paths.
@@ -199,7 +200,7 @@ Untested: `PREF_SHELL`.
 - `LOCALTIME_FMT`: local-time display format.
 - `MAIL_CALL`, `NO_FIREWORKS`, `TILDE_NAME`, `VALIDATE_XREF_SITE`, and
   `USE_FTP`: retained runtime feature policy.
-- `TRN_MARK_XREFS_UNREAD`: generated `MCHASE` xref-unmarking policy.
+- `MARK_XREFS_UNREAD`: mark cross-referenced articles unread together.
 - `THREAD_INIT` and `SELECT_INIT`: startup mode defaults.
 - `DEBUG`: compile debug logging support.
 
@@ -207,8 +208,8 @@ Coverage: `ConfigCMakeTest.unsubscribedCharAcceptsSingleCharacter`,
 `ConfigCMakeTest.unsubscribedCharRejectsEmpty`,
 `ConfigCMakeTest.unsubscribedCharRejectsMultipleCharacters`,
 `SelectorPageTest.outputSelectorUsesConfiguredCharacterOrder`, and
-`tests/test_bits.cpp` plus `tests/test_rcln.cpp` when `MCHASE` is
-enabled.
+`tests/test_bits.cpp` plus `tests/test_rcln.cpp` when
+`MARK_XREFS_UNREAD` is enabled.
 Untested: `MBOX_CHAR`, `THREAD_INIT`, `SELECT_INIT`, and `DEBUG`.
 
 ## Install

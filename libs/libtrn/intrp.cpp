@@ -96,7 +96,7 @@ void interp_init()
 
     // name of header file (%h)
 
-    g_head_name = file_exp(HEADNAME);
+    g_head_name = file_exp(POST_HEADER_FILE);
 
     g_host_name = host_match_name(g_p_host_name, POSTING_HOST_MATCH_SEGMENTS);
 }

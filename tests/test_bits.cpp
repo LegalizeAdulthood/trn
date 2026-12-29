@@ -505,7 +505,7 @@ TEST_F(XrefChaseTest, markAsReadChasesXrefToOtherGroup)
     EXPECT_EQ(ArticleUnread{5}, m_target_group.m_to_read);
 }
 
-#ifdef MCHASE
+#ifdef MARK_XREFS_UNREAD
 TEST_F(XrefChaseTest, unmarkAsReadChasesXrefToOtherGroup)
 {
     configure_group(m_target_group, "comp.lang.cpp", "1-5", ArticleUnread{5});
