@@ -2,15 +2,10 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/NewsgroupSearchContext.h>
 
-#include <algorithm>
-#include <cctype>
 #include <config/common.h>
-#include <cstdio>
-#include <fmt/format.h>
-#include <string>
-#include <string_view>
 #include <trn/addng.h>
 #include <trn/CompiledRegex.h>
 #include <trn/final.h>
@@ -23,6 +18,14 @@
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
 #include <trn/terminal.h>
+
+#include <fmt/format.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <string>
+#include <string_view>
 
 void NewsgroupSearchContext::init()
 {

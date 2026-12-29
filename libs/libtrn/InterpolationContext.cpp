@@ -2,23 +2,15 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/InterpolationContext.h>
 
 #include "intrp-private.h"
 
-#include <cctype>
 #include <config/common.h>
 #include <config/env.h>
 #include <config/pipe_io.h>
-#include <cstdio>
-#include <cstdlib>
-#include <filesystem>
-#include <fmt/format.h>
-#include <fmt/printf.h>
-#include <fstream>
-#include <optional>
-#include <string>
-#include <string_view>
+#include <config/terminal_mode.h>
 #include <trn/artio.h>
 #include <trn/artsrch.h>
 #include <trn/bits.h>
@@ -35,12 +27,23 @@
 #include <trn/respond.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
-#include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/util.h>
 #include <util/env.h>
 #include <util/util2.h>
+
+#include <fmt/format.h>
+#include <fmt/printf.h>
+
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 
 namespace fs = std::filesystem;

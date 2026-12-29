@@ -8,7 +8,6 @@
 #include <config/common.h>
 #include <config/env.h>
 #include <config/file_access.h>
-#include <config/string_case_compare.h>
 #include <trn/art.h>
 #include <trn/artio.h>
 #include <trn/artsrch.h>
@@ -22,7 +21,6 @@
 #include <trn/head.h>
 #include <trn/IniDocument.h>
 #include <trn/IniSectionValues.h>
-#include <trn/init.h>
 #include <trn/intrp.h>
 #include <trn/mime.h>
 #include <trn/ng.h>
@@ -31,7 +29,6 @@
 #include <trn/only.h>
 #include <trn/OptionApplier.h>
 #include <trn/OptionCatalog.h>
-#include <trn/OptionDraft.h>
 #include <trn/respond.h>
 #include <trn/rt-page.h>
 #include <trn/rt-select.h>
@@ -41,7 +38,6 @@
 #include <trn/scan.h>
 #include <trn/scanart.h>
 #include <trn/scorefile.h>
-#include <trn/string-algos.h>
 #include <trn/sw.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>

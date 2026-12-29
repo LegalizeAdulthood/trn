@@ -8,7 +8,6 @@
 #include <config/config2.h>
 #include <trn/addng.h>
 
-#include <string>
 #include <string_view>
 
 // Internal entry points for testing purposes.

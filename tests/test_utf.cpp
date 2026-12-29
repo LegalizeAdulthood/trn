@@ -4,13 +4,13 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/utf.h>
-
 #include <config/common.h>
 #include <trn/cache.h>
 #include <trn/charsubst.h>
+#include <trn/CharSubstitution.h>
 #include <trn/IniSection.h>
 #include <trn/trn.h>
+#include <trn/utf.h>
 
 #include <gtest/gtest.h>
 

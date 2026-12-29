@@ -2,13 +2,9 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/MouseInteraction.h>
 
-#include <config/common.h>
-#include <cstdio>
-#include <fmt/format.h>
-#include <string>
-#include <string_view>
 #include <trn/art.h>
 #include <trn/color.h>
 #include <trn/intrp.h>
@@ -16,7 +12,12 @@
 #include <trn/size_cast.h>
 #include <trn/terminal.h>
 #include <trn/util.h>
-#include <util/util2.h>
+
+#include <fmt/format.h>
+
+#include <cstdio>
+#include <string>
+#include <string_view>
 
 struct MouseButtonDisplay
 {

@@ -18,6 +18,7 @@
 #include <trn/head.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
+#include <trn/PreserveArticleBuffer.h>
 #include <trn/rt-select.h>
 #include <trn/rthread.h>
 #include <trn/string-algos.h>

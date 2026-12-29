@@ -5,12 +5,12 @@
 #ifndef TRN_DATA_SOURCE_CONFIG_H
 #define TRN_DATA_SOURCE_CONFIG_H
 
-class IniSchema;
-class IniSectionValues;
-
 #include <optional>
 #include <string>
 #include <string_view>
+
+class IniSchema;
+class IniSectionValues;
 
 enum class DataSourceConfigField
 {

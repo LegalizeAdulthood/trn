@@ -16,16 +16,4 @@
 
 #include <trn/charsubst.h>
 
-#include <config/config2.h>
-#include <trn/IniSection.h>
-#include <trn/trn.h>
-#include <trn/utf.h>
-
-#include <algorithm>
-#include <charconv>
-#include <iterator>
-#include <string>
-#include <string_view>
-#include <system_error>
-
 SubstitutionSettings g_subst;

@@ -19,8 +19,6 @@
 #include <trn/score.h>
 #include <trn/sdisp.h>
 #include <trn/size_cast.h>
-#include <trn/sorder.h>
-#include <trn/spage.h>
 
 bool g_sa_mode_zoom{};      // true if in "zoom" (display only selected) mode
 int  g_sa_scan_context{-1}; // contains the scan-context number for the current article scan

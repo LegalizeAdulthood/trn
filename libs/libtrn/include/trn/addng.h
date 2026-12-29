@@ -6,16 +6,12 @@
 #ifndef TRN_ADDNG_H
 #define TRN_ADDNG_H
 
-#include <config/typedef.h>
-#include <trn/AddGroup.h>
 #include <trn/AddGroupTable.h>
-#include <trn/enum-flags.h>
 
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
-#include <vector>
 
 extern AddGroupTable g_add_groups;
 extern bool      g_quick_start;      // -q

@@ -1,8 +1,10 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/final.h>
+#include <test_config.h>
 
+#include <config/terminal_mode.h>
+#include <trn/final.h>
 #include <trn/init.h>
 #include <trn/intrp.h>
 #include <trn/kfile.h>
@@ -10,8 +12,6 @@
 #include <trn/rcstuff.h>
 #include <trn/terminal.h>
 #include <util/env-internal.h>
-
-#include <test_config.h>
 
 #include <gtest/gtest.h>
 

@@ -9,7 +9,6 @@
 #define TRN_HASH_H
 
 #include <trn/HashLookupCursor.h>
-#include <trn/HashTable.h>
 
 extern HashLookupCursor g_hash_cursor;
 

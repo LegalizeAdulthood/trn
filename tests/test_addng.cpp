@@ -1,8 +1,10 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/addng-internal.h>
+#include "MockNNTPConnection.h"
+#include <test_config.h>
 
+#include <trn/addng-internal.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/hash.h>
@@ -12,15 +14,10 @@
 #include <trn/rt-page.h>
 #include <trn/rt-select.h>
 #include <trn/search.h>
-#include <trn/smisc.h>
 #include <trn/terminal.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-
-#include <test_config.h>
-
-#include "MockNNTPConnection.h"
 
 #include <array>
 #include <cerrno>
@@ -28,7 +25,6 @@
 #include <fstream>
 #include <initializer_list>
 #include <memory>
-#include <ostream>
 #include <string>
 #include <string_view>
 #include <system_error>

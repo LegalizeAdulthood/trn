@@ -28,19 +28,9 @@
 
 #include <trn/color.h>
 
-#include <config/common.h>
-#include <config/string_case_compare.h>
-#include <trn/final.h>
 #include <trn/terminal.h>
 
-#include <fmt/format.h>
-
-#include <algorithm>
-#include <cctype>
-#include <cstdio>
 #include <string>
-#include <string_view>
-
 
 //
 // Object properties.

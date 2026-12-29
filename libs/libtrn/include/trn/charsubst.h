@@ -15,18 +15,7 @@
 #ifndef TRN_CHARSUBST_H
 #define TRN_CHARSUBST_H
 
-#include <config/config2.h>
-
-#include <trn/CharSubstitution.h>
 #include <trn/SubstitutionSettings.h>
-#include <trn/UnicodeSubstitutionProfile.h>
-#include <trn/utf.h>
-
-#include <optional>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
 
 extern SubstitutionSettings g_subst;
 

@@ -1,20 +1,21 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/sw.h>
+#include <test_config.h>
 
 #include <config/env.h>
 #include <trn/datasrc.h>
+#include <trn/head.h>
+#include <trn/HeaderTypes.h>
 #include <trn/init.h>
 #include <trn/ng.h>
 #include <trn/opt.h>
 #include <trn/rcstuff.h>
 #include <trn/rt-page.h>
 #include <trn/rt-select.h>
+#include <trn/sw.h>
 #include <trn/terminal.h>
 #include <trn/util.h>
-
-#include <test_config.h>
 
 #include <gtest/gtest.h>
 

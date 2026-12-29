@@ -11,17 +11,17 @@
 
 #include <string>
 
-enum : bool
-{
-    PRESERVE_PAGE = false,
-    FILL_LAST_PAGE = true
-};
-
 struct Article;
 struct Multirc;
 struct NewsgroupData;
 struct Subject;
 struct UniversalItem;
+
+enum : bool
+{
+    PRESERVE_PAGE = false,
+    FILL_LAST_PAGE = true
+};
 
 enum
 {

@@ -6,12 +6,9 @@
 #define TRN_RT_WUMPUS_H
 
 #include <config/typedef.h>
-#include <trn/addng.h>
 #include <trn/ThreadTreeView.h>
 
-#include <string>
 #include <string_view>
-#include <vector>
 
 extern ThreadTreeView g_tree_view;
 

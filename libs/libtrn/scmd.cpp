@@ -6,7 +6,7 @@
 // This file is Copyright 1993 by Clifford A. Adams
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/scmd-internal.h>
+#include <trn/scmd.h>
 
 #include <config/common.h>
 #include <trn/final.h>
@@ -16,10 +16,9 @@
 #include <trn/sacmd.h> // sa_docmd
 #include <trn/samain.h>
 #include <trn/scan.h>
+#include <trn/scmd-internal.h>
 #include <trn/sdisp.h>
 #include <trn/smisc.h>
-#include <trn/sorder.h>
-#include <trn/spage.h>
 #include <trn/terminal.h>
 #include <trn/univ.h>
 

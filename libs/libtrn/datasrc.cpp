@@ -8,24 +8,16 @@
 
 #include <config/common.h>
 #include <config/env.h>
-#include <config/fdio.h>
 #include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
-#include <trn/ActiveRecordEditor.h>
 #include <trn/DataSourceConfig.h>
 #include <trn/edit_dist.h>
 #include <trn/file-contents.h>
-#include <trn/hash.h>
 #include <trn/IniDocument.h>
 #include <trn/IniSectionValues.h>
-#include <trn/moderators.h>
 #include <trn/ngdata.h>
-#include <trn/nntp.h>
 #include <trn/rcstuff.h>
-#include <trn/rt-ov.h>
-#include <trn/rt-util.h>
 #include <trn/smisc.h>
-#include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/univ.h>
@@ -39,7 +31,6 @@
 #include <cctype>
 #include <charconv>
 #include <cstdio>
-#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <optional>
@@ -47,7 +38,6 @@
 #include <string>
 #include <string_view>
 #include <sys/stat.h>
-#include <system_error>
 #include <utility>
 #include <vector>
 

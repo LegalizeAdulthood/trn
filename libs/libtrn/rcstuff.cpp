@@ -20,8 +20,6 @@
 #include <trn/hash.h>
 #include <trn/IniDocument.h>
 #include <trn/IniSectionValues.h>
-#include <trn/init.h>
-#include <trn/last.h>
 #include <trn/NewsrcCheckpoint.h>
 #include <trn/ngdata.h>
 #include <trn/nntp.h>
@@ -37,7 +35,6 @@
 #include <trn/trn.h>
 #include <trn/univ.h>
 #include <trn/util.h>
-#include <util/env.h>
 #include <util/util2.h>
 
 #include <fmt/format.h>
@@ -50,8 +47,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <filesystem>
 #include <iterator>
 #include <string>

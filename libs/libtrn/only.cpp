@@ -7,16 +7,13 @@
 
 #include <config/common.h>
 #include <trn/CompiledRegex.h>
-#include <trn/final.h>
 #include <trn/ngdata.h>
-#include <trn/ngsrch.h>
 #include <trn/trn.h>
 #include <trn/util.h>
 
 #include <fmt/format.h>
 
 #include <string>
-#include <string_view>
 
 NewsgroupRestrictions g_only;
 char g_empty_only_char{'o'};

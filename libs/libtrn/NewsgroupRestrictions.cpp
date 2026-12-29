@@ -2,19 +2,20 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/NewsgroupRestrictions.h>
 
 #include <config/common.h>
-#include <fmt/format.h>
-#include <string>
-#include <string_view>
 #include <trn/CompiledRegex.h>
 #include <trn/final.h>
 #include <trn/ngdata.h>
 #include <trn/ngsrch.h>
-#include <trn/only.h>
-#include <trn/trn.h>
 #include <trn/util.h>
+
+#include <fmt/format.h>
+
+#include <string>
+#include <string_view>
 
 void NewsgroupRestrictions::set_to_do(std::string_view pat)
 {

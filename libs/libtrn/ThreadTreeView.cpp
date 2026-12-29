@@ -2,37 +2,23 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/ThreadTreeView.h>
 
 #include "rt-wumpus-private.h"
 
-#include <algorithm>
-#include <cctype>
 #include <config/common.h>
-#include <cstddef>
-#include <cstdio>
-#include <fmt/format.h>
-#include <limits>
-#include <string>
-#include <string_view>
-#include <trn/artio.h>
-#include <trn/artstate.h>
-#include <trn/backpage.h>
 #include <trn/cache.h>
-#include <trn/charsubst.h>
-#include <trn/color.h>
-#include <trn/head.h>
 #include <trn/ng.h>
-#include <trn/ngdata.h>
-#include <trn/rt-select.h>
 #include <trn/rt-wumpus.h>
-#include <trn/rthread.h>
-#include <trn/string-algos.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>
-#include <trn/trn.h>
-#include <trn/utf.h>
 #include <trn/util.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstddef>
+#include <cstdio>
 #include <vector>
 
 // Prepare tree display for inclusion in the article header.

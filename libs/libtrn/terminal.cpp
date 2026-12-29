@@ -17,13 +17,11 @@
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/help.h>
-#include <trn/init.h>
 #include <trn/intrp.h>
 #include <trn/ng.h>
 #include <trn/opt.h>
 #include <trn/rt-select.h>
 #include <trn/sdisp.h>
-#include <trn/size_cast.h>
 #include <trn/string-algos.h>
 #include <trn/trn.h>
 #include <trn/univ.h>
@@ -40,8 +38,6 @@
 #include <chrono>
 #include <csignal>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <string>
 #include <string_view>
 #include <vector>

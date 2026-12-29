@@ -6,8 +6,6 @@
 #define TRN_OPT_H
 
 #include <trn/CompiledRegex.h>
-#include <trn/enum-flags.h>
-#include <trn/head.h>
 #include <trn/OptionEditSession.h>
 
 #include <filesystem>

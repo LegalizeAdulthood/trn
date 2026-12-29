@@ -14,12 +14,10 @@
 
 #include <fmt/format.h>
 
-#include <algorithm>
 #include <charconv>
 #include <cstdio>
 #include <string>
 #include <string_view>
-#include <system_error>
 
 // returns new string or empty string to abort.
 std::string sc_easy_append()

@@ -7,7 +7,6 @@
 
 #include <config/config2.h>
 #include <trn/addng.h>
-#include <trn/enum-flags.h>
 #include <trn/help.h>
 #include <trn/rcstuff.h>
 #include <trn/SelectorPolicy.h>

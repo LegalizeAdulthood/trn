@@ -10,7 +10,6 @@
 #include "config/string_case_compare.h"
 #include "trn/art.h"
 #include "trn/artio.h"
-#include "trn/artstate.h"
 #include "trn/change_dir.h"
 #include "trn/final.h"
 #include "trn/head.h"

@@ -11,7 +11,6 @@
 #include "utf-internal.h"
 
 #include <config/common.h>
-#include <config/string_case_compare.h>
 
 #include <cstdio>
 #include <cstdlib>

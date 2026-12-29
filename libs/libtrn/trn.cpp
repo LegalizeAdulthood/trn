@@ -55,25 +55,21 @@
 #include <trn/ngdata.h>
 #include <trn/ngsrch.h>
 #include <trn/ngstuff.h>
-#include <trn/nntp.h>
 #include <trn/only.h>
 #include <trn/opt.h>
 #include <trn/patchlevel.h>
 #include <trn/rcln.h>
 #include <trn/rcstuff.h>
 #include <trn/rt-select.h>
-#include <trn/string-algos.h>
 #include <trn/smisc.h>
 #include <trn/sw.h>
 #include <trn/terminal.h>
 #include <trn/univ.h>
-#include <trn/utf.h>
 #include <trn/util.h>
 #include <util/util2.h>
 
 #include <fmt/format.h>
 
-#include <algorithm>
 #include <cctype>
 #include <charconv>
 #include <ctime>
@@ -82,7 +78,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <system_error>
 
 std::string g_newsgroup_name;                             // name of current newsgroup
 std::string g_newsgroup_dir;                              // same thing in directory name form

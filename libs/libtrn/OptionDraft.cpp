@@ -2,6 +2,7 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/OptionDraft.h>
 
 OptionDraft::OptionDraft(std::size_t limit) :

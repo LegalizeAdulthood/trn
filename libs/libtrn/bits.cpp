@@ -14,19 +14,15 @@
 #include <trn/final.h>
 #include <trn/head.h>
 #include <trn/kfile.h>
-#include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/nntp.h>
 #include <trn/rcln.h>
-#include <trn/rcstuff.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
-#include <trn/util.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 
@@ -42,7 +38,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 
 int g_dm_count{};

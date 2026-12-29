@@ -11,12 +11,9 @@
 #include <trn/ScoreRuleCompiler.h>
 #include <trn/ScoreRules.h>
 
-#include <array>
 #include <cstddef>
 #include <filesystem>
-#include <string>
 #include <string_view>
-#include <vector>
 
 class CompiledRegex;
 

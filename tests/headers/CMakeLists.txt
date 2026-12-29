@@ -2,7 +2,6 @@ add_executable(trn-headers-test
     test_ActiveRecordEditor.cpp
     test_addng-internal.cpp
     test_addng.cpp
-    test_art-internal.cpp
     test_art.cpp
     test_artio.cpp
     test_artsrch.cpp
@@ -97,7 +96,6 @@ add_executable(trn-headers-test
     test_intrp.cpp
     test_kfile.cpp
     test_last.cpp
-    test_mime-internal.cpp
     test_mime.cpp
     test_ng-internal.cpp
     test_ng.cpp
@@ -156,7 +154,6 @@ add_executable(trn-headers-test
     test_SearchPattern.cpp
     test_smisc.cpp
     test_sorder.cpp
-    test_spage.cpp
     test_SourceCheckpoint.cpp
     test_string-algos.cpp
     test_sw.cpp

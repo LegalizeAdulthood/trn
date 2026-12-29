@@ -10,8 +10,8 @@
 #include <trn/scanart.h>
 
 #include <config/common.h>
-#include <trn/artstate.h>  // for g_reread
-#include <trn/ng.h>        // variable m_target.m_number, the next article to read.
+#include <trn/artstate.h> // for g_reread
+#include <trn/ng.h>       // variable m_target.m_number, the next article to read.
 #include <trn/ngdata.h>
 #include <trn/rt-select.h> // g_sel.selected_only
 #include <trn/samain.h>

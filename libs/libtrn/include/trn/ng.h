@@ -6,7 +6,6 @@
 #define TRN_NG_H
 
 #include <config/common.h>
-#include <config/config2.h>
 #include <config/typedef.h>
 #include <trn/ReadingNavigation.h>
 

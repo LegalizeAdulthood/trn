@@ -10,11 +10,11 @@
 #include <config/file_access.h>
 #include <config/process.h>
 #include <config/shell.h>
+#include <config/terminal_mode.h>
 #include <nntp/nntpclient.h>
 #include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
-#include <trn/IniDocument.h>
 #include <trn/IniSchema.h>
 #include <trn/IniSection.h>
 #include <trn/IniSectionValues.h>
@@ -38,8 +38,6 @@
 #include <chrono>
 #include <csignal>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <iterator>

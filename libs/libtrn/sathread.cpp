@@ -8,13 +8,9 @@
 
 #include <config/common.h>
 #include <trn/cache.h>
-#include <trn/sadesc.h> // sa_desc_subject()
 #include <trn/samisc.h>
 #include <trn/scan.h>
-#include <trn/sorder.h>
-
-#include <string>
-#include <unordered_map>
+#include <trn/scanart.h>
 
 ArticleScanThreads g_sa_threads;
 

@@ -3,7 +3,7 @@
 #ifndef TRN_SCMD_INTERNAL_H
 #define TRN_SCMD_INTERNAL_H
 
-#include <trn/scmd.h>
+#include <config/config2.h>
 
 #include <string_view>
 

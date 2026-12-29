@@ -7,7 +7,6 @@
 #include <config/common.h>
 #include <trn/final.h>
 #include <trn/ngstuff.h>
-#include <trn/rcstuff.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
 #include <trn/terminal.h>

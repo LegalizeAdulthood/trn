@@ -2,40 +2,19 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/SelectorPolicy.h>
 
-#include <algorithm>
-#include <cctype>
 #include <config/common.h>
-#include <config/env.h>
-#include <cstdio>
-#include <cstring>
-#include <fmt/format.h>
-#include <iterator>
-#include <string>
-#include <string_view>
-#include <trn/addng.h>
-#include <trn/cache.h>
-#include <trn/color.h>
 #include <trn/datasrc.h>
 #include <trn/ngdata.h>
-#include <trn/only.h>
-#include <trn/opt.h>
-#include <trn/OptionCatalog.h>
-#include <trn/rcln.h>
-#include <trn/rcstuff.h>
-#include <trn/rt-page.h>
-#include <trn/rt-select.h>
-#include <trn/rt-util.h>
-#include <trn/rthread.h>
-#include <trn/string-algos.h>
-#include <trn/Subject.h>
-#include <trn/terminal.h>
-#include <trn/trn.h>
-#include <trn/univ.h>
-#include <trn/utf.h>
-#include <trn/util.h>
-#include <variant>
+
+#include <fmt/format.h>
+
+#include <cctype>
+#include <cstdio>
+#include <string>
+#include <string_view>
 
 /// @brief Returns a string describing the current sort order.
 ///

@@ -6,8 +6,6 @@
 // This file Copyright 1992, 1993 by Clifford A. Adams
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/scorefile-internal.h>
-
 #include "scorefile-private.h"
 
 #include <config/common.h>
@@ -17,15 +15,13 @@
 #include <trn/CompiledRegex.h> // regex matches
 #include <trn/head.h>
 #include <trn/ng.h>
-#include <trn/ngdata.h>
 #include <trn/rt-util.h>
-#include <trn/score.h>  // shared stuff...
+#include <trn/score.h> // shared stuff...
+#include <trn/scorefile-internal.h>
 #include <trn/size_cast.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h> // finish_command()
-#include <trn/url.h>
 #include <trn/util.h>
-#include <util/env.h> // get_val
 #include <util/util2.h>
 
 #include <fmt/format.h>
@@ -33,14 +29,11 @@
 #include <cctype>
 #include <charconv>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <utility>
 #include <vector>
 
 namespace fs = std::filesystem;

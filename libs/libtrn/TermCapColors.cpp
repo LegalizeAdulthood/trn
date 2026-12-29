@@ -2,9 +2,9 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/TermCapColors.h>
 
-#include <config/config.h>
 #include <trn/final.h>
 
 #include <fmt/format.h>

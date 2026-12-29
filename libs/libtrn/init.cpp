@@ -5,7 +5,6 @@
 
 #include <trn/init.h>
 
-#include <config/common.h>
 #include <config/process.h>
 #include <nntp/nntpinit.h>
 #include <trn/addng.h>

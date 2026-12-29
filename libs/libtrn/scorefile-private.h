@@ -5,6 +5,10 @@
 #ifndef TRN_SCOREFILE_PRIVATE_H
 #define TRN_SCOREFILE_PRIVATE_H
 
+#include <filesystem>
+#include <string>
+#include <string_view>
+
 // list of score array markers (in g_header_rules.type field of score entry)
 // entry is a file marker.  Score is the file level
 enum
@@ -16,10 +20,6 @@ enum
     SF_NEW_AUTHOR = -4,
     SF_REPLY = -5
 };
-
-#include <filesystem>
-#include <string>
-#include <string_view>
 
 bool sf_default_url_get(std::string_view url, const std::filesystem::path &outfile);
 

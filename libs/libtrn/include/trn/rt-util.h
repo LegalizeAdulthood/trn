@@ -5,7 +5,6 @@
 #ifndef TRN_RT_UTIL_H
 #define TRN_RT_UTIL_H
 
-#include <config/typedef.h>
 #include <trn/BulkCommandStatus.h>
 #include <trn/ProgressDisplay.h>
 

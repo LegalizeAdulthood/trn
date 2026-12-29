@@ -9,7 +9,6 @@
 #include <trn/head.h>
 
 #include <functional>
-#include <string>
 #include <string_view>
 
 extern ArticleSearchContext   g_art_search;

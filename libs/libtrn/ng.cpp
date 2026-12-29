@@ -29,7 +29,6 @@
 #include <trn/ngdata.h>
 #include <trn/ngstuff.h>
 #include <trn/nntp.h>
-#include <trn/rcln.h>
 #include <trn/rcstuff.h>
 #include <trn/ReadingNavigation.h>
 #include <trn/respond.h>
@@ -40,13 +39,11 @@
 #include <trn/scanart.h>
 #include <trn/score.h>
 #include <trn/smisc.h>
-#include <trn/string-algos.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/univ.h>
 #include <trn/util.h>
-#include <util/env.h>
 #include <util/util2.h>
 
 #include <fmt/format.h>
@@ -56,7 +53,6 @@
 #include <cctype>
 #include <charconv>
 #include <cstdio>
-#include <cstring>
 #include <string>
 #include <string_view>
 #include <sys/stat.h>

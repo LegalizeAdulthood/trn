@@ -1,11 +1,19 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/intrp.h>
 
+#include "MockNNTPConnection.h"
+#include "support/MockNntpServer.h"
+#include "support/YencFixture.h"
+#include <mock_env.h>
+#include <support/test_descriptors.h>
+#include <test_config.h>
+
 #include <config/common.h>
+#include <config/terminal_mode.h>
 #include <nntp/nntpinit.h>
 #include <trn/addng.h>
-#include <trn/art-internal.h>
 #include <trn/art.h>
 #include <trn/artio.h>
 #include <trn/artsrch.h>
@@ -47,13 +55,6 @@
 #include <trn/util.h>
 #include <util/env-internal.h>
 #include <util/util2.h>
-
-#include "MockNNTPConnection.h"
-#include "support/MockNntpServer.h"
-#include "support/YencFixture.h"
-#include <mock_env.h>
-#include <support/test_descriptors.h>
-#include <test_config.h>
 
 #include <gtest/gtest.h>
 

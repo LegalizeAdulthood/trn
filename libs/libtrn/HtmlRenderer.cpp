@@ -6,34 +6,23 @@
 
 #include "mime-private.h"
 
-#include <algorithm>
-#include <cctype>
-#include <charconv>
 #include <config/common.h>
-#include <config/env.h>
-#include <config/path_list.h>
 #include <config/string_case_compare.h>
-#include <cstdio>
-#include <fmt/format.h>
-#include <fstream>
-#include <string>
-#include <string_view>
-#include <trn/art.h>
 #include <trn/artio.h>
-#include <trn/artstate.h>
-#include <trn/decode.h>
 #include <trn/head.h>
-#include <trn/mime-internal.h>
 #include <trn/ng.h>
-#include <trn/respond.h>
 #include <trn/size_cast.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/utf.h>
 #include <trn/util.h>
-#include <util/env.h>
-#include <util/util2.h>
-#include <utility>
+
+#include <fmt/format.h>
+
+#include <cctype>
+#include <cstdio>
+#include <string>
+#include <string_view>
 #include <vector>
 
 enum TagFlags : std::uint16_t

@@ -12,7 +12,6 @@
 
 #include <cstdint>
 #include <cstdio>
-#include <string_view>
 
 struct Article;
 struct HashDatum;

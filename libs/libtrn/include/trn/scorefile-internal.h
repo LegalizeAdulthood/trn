@@ -5,8 +5,6 @@
 
 #include <trn/scorefile.h>
 
-#include <string_view>
-
 // Internal entry points for testing purposes.
 
 void sf_set_url_getter_for_test(ScoreFileUrlGetter *getter);

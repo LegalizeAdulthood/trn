@@ -2,24 +2,13 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/ArticlePager.h>
 
-#include <algorithm>
-#include <cctype>
 #include <config/common.h>
 #include <config/env.h>
 #include <config/file_access.h>
-#include <cstdio>
-#include <cstring>
-#include <ctime>
-#include <fmt/format.h>
-#include <fmt/printf.h>
-#include <iostream>
-#include <iterator>
-#include <string>
-#include <string_view>
-#include <sys/stat.h>
-#include <trn/art-internal.h>
+#include <trn/art.h>
 #include <trn/artio.h>
 #include <trn/artstate.h>
 #include <trn/backpage.h>
@@ -49,9 +38,20 @@
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/utf.h>
-#include <trn/util.h>
-#include <util/env.h>
 #include <util/util2.h>
+
+#include <fmt/format.h>
+#include <fmt/printf.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <ctime>
+#include <iostream>
+#include <iterator>
+#include <string>
+#include <string_view>
+#include <sys/stat.h>
 
 inline std::string_view line_view(ArticlePosition pos)
 {

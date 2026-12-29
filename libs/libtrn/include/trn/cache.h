@@ -6,21 +6,16 @@
 #define TRN_CACHE_H
 
 #include <config/common.h>
-#include <trn/Article.h>
 #include <trn/ArticleOrder.h>
 #include <trn/GroupArticleCache.h>
 #include <trn/hash.h>
 #include <trn/head.h>
-#include <trn/HeaderPrefetch.h>
-#include <trn/kfile.h>
-#include <trn/ngdata.h>
 #include <trn/SubjectIndex.h>
 
 #include <cstdint>
 #include <ctime>
 #include <string>
 #include <string_view>
-#include <vector>
 
 struct Subject;
 

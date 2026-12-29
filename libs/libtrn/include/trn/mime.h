@@ -5,16 +5,11 @@
 #define TRN_MIME_H
 
 #include <trn/decode.h>
-#include <trn/enum-flags.h>
-#include <trn/HtmlRenderer.h>
 #include <trn/MimeCapRegistry.h>
 #include <trn/MimeContext.h>
-#include <trn/MimeSection.h>
-#include <trn/utf.h>
 
 #include <cstdint>
 #include <cstdio>
-#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>

@@ -2,38 +2,27 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/MimeSection.h>
 
 #include "mime-private.h"
 
-#include "mime-private.h"
-#include <algorithm>
-#include <cctype>
-#include <charconv>
 #include <config/common.h>
-#include <config/env.h>
-#include <config/path_list.h>
 #include <config/string_case_compare.h>
-#include <cstdio>
-#include <fmt/format.h>
-#include <fstream>
-#include <string>
-#include <string_view>
-#include <trn/art.h>
-#include <trn/artio.h>
-#include <trn/artstate.h>
 #include <trn/decode.h>
-#include <trn/head.h>
-#include <trn/mime-internal.h>
-#include <trn/ng.h>
-#include <trn/respond.h>
-#include <trn/size_cast.h>
-#include <trn/string-algos.h>
+#include <trn/mime.h>
 #include <trn/terminal.h>
 #include <trn/utf.h>
 #include <trn/util.h>
-#include <util/env.h>
-#include <util/util2.h>
+
+#include <fmt/format.h>
+
+#include <algorithm>
+#include <cctype>
+#include <charconv>
+#include <cstdio>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

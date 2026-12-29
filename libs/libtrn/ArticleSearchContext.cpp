@@ -4,16 +4,9 @@
 // Copyright (c) 2026, Richard Thomson
 #include <trn/ArticleSearchContext.h>
 
-#include <algorithm>
-#include <cctype>
 #include <config/common.h>
-#include <cstdio>
-#include <fmt/format.h>
-#include <string>
-#include <string_view>
 #include <trn/artio.h>
 #include <trn/artsrch.h>
-#include <trn/bits.h>
 #include <trn/cache.h>
 #include <trn/CompiledRegex.h>
 #include <trn/final.h>
@@ -28,6 +21,14 @@
 #include <trn/rthread.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
+
+#include <fmt/format.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <string>
+#include <string_view>
 
 static void truncate_notes_pattern(std::string &pattern_text, std::size_t text_start)
 {

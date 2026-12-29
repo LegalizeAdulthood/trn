@@ -11,7 +11,6 @@
 #include <trn/samisc.h>
 #include <trn/scan.h>
 #include <trn/size_cast.h>
-#include <trn/smisc.h>
 
 #ifdef UNDEF
 // pointers to the two entries to be compared

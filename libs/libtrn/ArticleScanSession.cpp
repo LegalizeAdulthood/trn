@@ -7,33 +7,23 @@
 
 #include <trn/ArticleScanSession.h>
 
+#include <config/common.h>
 #include <trn/artio.h> // g_openart
-#include <trn/bits.h>
 #include <trn/cache.h>
-#include <trn/ng.h>     // for "m_target.m_number"
-#include <trn/ngdata.h> // several
-#include <trn/rthread.h>
-#include <trn/sathread.h>
-#include <trn/score.h>
-#include <trn/Subject.h>
-
-#include <algorithm>
-#include <trn/ngdata.h>
+#include <trn/ng.h>      // for "m_target.m_number"
+#include <trn/ngdata.h>  // several
 #include <trn/rt-util.h> // spinner
 #include <trn/samain.h>
 #include <trn/scanart.h>
 #include <trn/sdisp.h> // for display dimension sizes
-#include <trn/spage.h>
-
-#include <trn/samisc.h>
-#include <trn/smisc.h>
-
-#include <config/common.h>
-#include <cstdio>
-#include <fmt/format.h>
-#include <trn/scan.h>
 #include <trn/size_cast.h>
+#include <trn/smisc.h>
 #include <trn/sorder.h>
+
+#include <fmt/format.h>
+
+#include <algorithm>
+#include <cstdio>
 
 void ArticleScanSession::init_context(int cnum, ScanContextType type)
 {

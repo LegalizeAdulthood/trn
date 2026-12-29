@@ -7,24 +7,22 @@
 #include <trn/cache.h>
 
 #include "cache-internal.h"
-#include <trn/GroupArticleCache.h>
 
 #include <config/common.h>
 #include <trn/bits.h>
 #include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
-#include <trn/hash.h>
+#include <trn/GroupArticleCache.h>
 #include <trn/head.h>
+#include <trn/HeaderPrefetch.h>
 #include <trn/intrp.h>
-#include <trn/kfile.h>
 #include <trn/mime.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/nntp.h>
 #include <trn/rt-ov.h>
 #include <trn/rt-page.h>
-#include <trn/rt-process.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
@@ -33,16 +31,13 @@
 #include <trn/Subject.h>
 #include <trn/terminal.h>
 #include <trn/utf.h>
-#include <trn/util.h>
 #include <util/env.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 
 #include <algorithm>
 #include <cctype>
 #include <charconv>
-#include <cstring>
 #include <ctime>
 #include <iostream>
 #include <map>

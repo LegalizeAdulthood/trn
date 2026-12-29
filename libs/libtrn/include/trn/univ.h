@@ -7,12 +7,9 @@
 #ifndef TRN_UNIV_H
 #define TRN_UNIV_H
 
-#include <config/typedef.h>
-#include <trn/enum-flags.h>
 #include <trn/help.h>
 #include <trn/UniversalConfiguration.h>
 #include <trn/UniversalItem.h>
-#include <trn/UniversalItemIterator.h>
 #include <trn/UniversalItems.h>
 #include <trn/UniversalMenuContext.h>
 #include <trn/UniversalMenuLoader.h>
@@ -21,14 +18,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <optional>
-#include <string>
 #include <string_view>
-#include <unordered_set>
-#include <variant>
-#include <vector>
-
-
 
 extern bool g_univ_ng_virt_flag;   // if true, we are in the "virtual group" second pass
 extern bool g_univ_read_virt_flag; // if true, we are reading an article from a "virtual group"

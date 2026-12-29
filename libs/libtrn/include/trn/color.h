@@ -7,10 +7,6 @@
 #define TRN_COLOR_H
 
 #include <trn/ColorOutputContext.h>
-#include <trn/terminal.h>
-
-#include <string>
-#include <string_view>
 
 extern ColorOutputContext g_color;
 

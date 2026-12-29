@@ -8,21 +8,15 @@
 #include "head-internal.h"
 
 #include <config/common.h>
-#include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
-#include <trn/ngdata.h>
 #include <trn/artio.h>
 #include <trn/cache.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/ng.h>
+#include <trn/ngdata.h>
 #include <trn/nntp.h>
-#include <trn/rt-process.h>
 #include <trn/rt-util.h>
-#include <trn/string-algos.h>
-#include <trn/util.h>
-#include <util/util2.h>
-#include <parsedate/parsedate.h>
 
 #include <fmt/format.h>
 
@@ -30,12 +24,8 @@
 #include <cctype>
 #include <charconv>
 #include <cstdio>
-#include <cstring>
-#include <iostream>
-#include <limits>
 #include <string>
 #include <string_view>
-#include <vector>
 
 #define HIDDEN    (HT_HIDE|HT_DEF_HIDE)
 #define MAGIC_ON  (HT_MAGIC_OK|HT_MAGIC|HT_DEF_MAGIC)

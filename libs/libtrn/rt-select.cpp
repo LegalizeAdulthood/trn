@@ -3,8 +3,6 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/rt-select-internal.h>
-
 #include "rt-select-private.h"
 
 #include <config/common.h>
@@ -14,22 +12,19 @@
 #include <trn/cache.h>
 #include <trn/color.h>
 #include <trn/datasrc.h>
-#include <trn/enum-flags.h>
 #include <trn/final.h>
-#include <trn/intrp.h>
 #include <trn/kfile.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/ngsrch.h>
 #include <trn/ngstuff.h>
-#include <trn/nntp.h>
 #include <trn/only.h>
 #include <trn/opt.h>
 #include <trn/OptionCatalog.h>
 #include <trn/OptionDraft.h>
-#include <trn/rcln.h>
 #include <trn/rcstuff.h>
 #include <trn/rt-page.h>
+#include <trn/rt-select-internal.h>
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/smisc.h>
@@ -38,7 +33,6 @@
 #include <trn/trn.h>
 #include <trn/univ.h>
 #include <trn/util.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 
@@ -47,8 +41,6 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <string>
 #include <string_view>
 #include <thread>

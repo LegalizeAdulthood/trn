@@ -2,33 +2,25 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/NntpArticleCache.h>
 
-#include <charconv>
 #include <config/common.h>
 #include <config/file_access.h>
-#include <config/string_case_compare.h>
-#include <cstdio>
-#include <ctime>
-#include <fmt/format.h>
-#include <iterator>
 #include <nntp/nntpclient.h>
-#include <sstream>
-#include <string>
-#include <string_view>
-#include <sys/stat.h>
-#include <system_error>
 #include <trn/artio.h>
-#include <trn/cache.h>
-#include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/head.h>
-#include <trn/init.h>
-#include <trn/ngdata.h>
 #include <trn/nntp.h>
-#include <trn/rcstuff.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
+
+#include <fmt/format.h>
+
+#include <cstdio>
+#include <ctime>
+#include <string>
+#include <sys/stat.h>
 
 static std::string read_art_file_chunk(int limit)
 {

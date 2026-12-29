@@ -8,7 +8,6 @@
 #include <config/common.h>
 #include <config/config.h>
 #include <config/term_caps.h>
-#include <config/terminal_mode.h>
 #include <trn/enum-flags.h>
 #include <trn/InputPushback.h>
 #include <trn/MouseInteraction.h>

@@ -2,28 +2,24 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/ProgressDisplay.h>
 
-#include <cctype>
 #include <config/common.h>
-#include <cstdio>
-#include <ctime>
-#include <fmt/format.h>
-#include <string>
 #include <trn/artio.h>
 #include <trn/cache.h>
-#include <trn/charsubst.h>
-#include <trn/intrp.h>
 #include <trn/ng.h>
-#include <trn/ngdata.h>
-#include <trn/rt-select.h>
 #include <trn/rt-util.h>
-#include <trn/Subject.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
-#include <trn/utf.h>
 #include <trn/util.h>
-#include <util/util2.h>
+
+#include <fmt/format.h>
+
+#include <cctype>
+#include <cstdio>
+#include <ctime>
+#include <string>
 
 // Modified version of a spinner originally found in Clifford Adams' strn.
 

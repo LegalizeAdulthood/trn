@@ -27,14 +27,10 @@
 #include <trn/score.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>
-#include <trn/trn.h>
-#include <trn/util.h>
-#include <util/util2.h>
 
 #include <algorithm>
 #include <cstddef>
 #include <cstdio>
-#include <cstdlib>
 #include <ctime>
 #include <vector>
 

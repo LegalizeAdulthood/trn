@@ -5,7 +5,6 @@
 #ifndef TRN_ARTICLE_PAGER_H
 #define TRN_ARTICLE_PAGER_H
 
-#include <config/common.h>
 #include <config/typedef.h>
 #include <trn/CompiledRegex.h>
 

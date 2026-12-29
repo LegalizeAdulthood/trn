@@ -13,9 +13,6 @@
 #include <trn/rcstuff.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>
-#include <trn/trn.h>
-#include <trn/util.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 
@@ -23,8 +20,6 @@
 #include <cctype>
 #include <charconv>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <string>
 #include <string_view>
 #include <utility>

@@ -5,12 +5,10 @@
 #ifndef TRN_ART_H
 #define TRN_ART_H
 
-#include <config/common.h>
 #include <config/typedef.h>
 #include <trn/ArticlePager.h>
 
 #include <string>
-#include <string_view>
 
 extern ArticlePager g_pager;
 

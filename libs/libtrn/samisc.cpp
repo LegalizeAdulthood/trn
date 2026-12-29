@@ -13,14 +13,12 @@
 #include <trn/cache.h>
 #include <trn/ng.h>     // for "m_target.m_number"
 #include <trn/ngdata.h> // several
-#include <trn/rthread.h>
 #include <trn/samain.h>
 #include <trn/sathread.h>
 #include <trn/scan.h>
 #include <trn/scanart.h>
 #include <trn/score.h>
 #include <trn/size_cast.h>
-#include <trn/sorder.h>
 #include <trn/Subject.h>
 
 inline int check_article(ArticleNum a)

@@ -8,44 +8,16 @@
 #include "intrp-private.h"
 
 #include <config/common.h>
-#include <config/env.h>
-#include <config/pipe_io.h>
-#include <trn/artio.h>
-#include <trn/artsrch.h>
-#include <trn/bits.h>
-#include <trn/cache.h>
-#include <trn/CompiledRegex.h>
-#include <trn/datasrc.h>
-#include <trn/final.h>
-#include <trn/head.h>
-#include <trn/init.h>
-#include <trn/ng.h>
-#include <trn/ngdata.h>
-#include <trn/nntp.h>
-#include <trn/respond.h>
 #include <trn/rt-select.h>
-#include <trn/rt-util.h>
 #include <trn/string-algos.h>
-#include <trn/terminal.h>
-#include <trn/trn.h>
 #include <trn/util.h>
 #include <util/env.h>
 #include <util/util2.h>
 
-#include <fmt/format.h>
-#include <fmt/printf.h>
-
 #include <cctype>
-#include <cstdio>
-#include <cstdlib>
-#include <filesystem>
-#include <fstream>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <utility>
-
-namespace fs = std::filesystem;
 
 std::string g_orig_dir;    // cwd when rn invoked
 std::string g_host_name;   // host name to match local postings

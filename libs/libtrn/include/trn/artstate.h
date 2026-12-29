@@ -5,8 +5,6 @@
 #ifndef TRN_ARTSTATE_H
 #define TRN_ARTSTATE_H
 
-#include <config/typedef.h>
-
 #include <trn/SearchPattern.h>
 
 #include <string>

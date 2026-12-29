@@ -2,50 +2,42 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/KillFilePersistence.h>
 
 #include "kfile-private.h"
 
-#include "kfile-private.h"
-#include <algorithm>
+#include <config/common.h>
+#include <config/env.h>
+#include <trn/artsrch.h>
+#include <trn/bits.h>
+#include <trn/cache.h>
+#include <trn/hash.h>
+#include <trn/kfile.h>
+#include <trn/ngdata.h>
+#include <trn/rcstuff.h>
+#include <trn/rt-process.h>
+#include <trn/rthread.h>
+#include <trn/terminal.h>
+#include <trn/trn.h>
+#include <trn/util.h>
+#include <util/util2.h>
+
+#include <fmt/format.h>
+
 #include <cctype>
 #include <charconv>
 #include <chrono>
-#include <config/common.h>
-#include <config/env.h>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <cstring>
 #include <ctime>
 #include <filesystem>
-#include <fmt/format.h>
 #include <fstream>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <thread>
-#include <trn/artsrch.h>
-#include <trn/bits.h>
-#include <trn/cache.h>
-#include <trn/color.h>
-#include <trn/hash.h>
-#include <trn/kfile.h>
-#include <trn/ng.h>
-#include <trn/ngdata.h>
-#include <trn/ngstuff.h>
-#include <trn/rcstuff.h>
-#include <trn/rt-process.h>
-#include <trn/rt-select.h>
-#include <trn/rt-util.h>
-#include <trn/rthread.h>
-#include <trn/string-algos.h>
-#include <trn/Subject.h>
-#include <trn/terminal.h>
-#include <trn/trn.h>
-#include <trn/util.h>
-#include <util/env.h>
-#include <util/util2.h>
 #include <vector>
 
 namespace fs = std::filesystem;

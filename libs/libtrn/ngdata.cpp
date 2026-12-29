@@ -6,9 +6,7 @@
 #include <trn/ngdata.h>
 
 #include <config/common.h>
-#include <config/env.h>
 #include <config/file_access.h>
-#include <config/string_case_compare.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
 #include <trn/change_dir.h>
@@ -18,30 +16,21 @@
 #include <trn/kfile.h>
 #include <trn/ng.h>
 #include <trn/nntp.h>
-#include <trn/rcln.h>
 #include <trn/rcstuff.h>
 #include <trn/rt-select.h>
 #include <trn/rthread.h>
 #include <trn/scanart.h>
 #include <trn/score.h>
-#include <trn/size_cast.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
-#include <trn/util.h>
-#include <util/env.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 
 #include <algorithm>
-#include <charconv>
 #include <chrono>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <thread>
 #include <utility>
 #include <vector>

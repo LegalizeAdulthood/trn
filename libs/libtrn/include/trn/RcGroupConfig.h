@@ -5,11 +5,11 @@
 #ifndef TRN_RC_GROUP_CONFIG_H
 #define TRN_RC_GROUP_CONFIG_H
 
-class IniSchema;
-class IniSectionValues;
-
 #include <string>
 #include <string_view>
+
+class IniSchema;
+class IniSectionValues;
 
 enum class RcGroupConfigField
 {

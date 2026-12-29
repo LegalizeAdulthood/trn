@@ -8,11 +8,8 @@
 #include <trn/url.h>
 
 #include <config/common.h>
-#include <nntp/nntpinit.h>
 #include <trn/util.h>
 #include <util/util2.h>
-
-// Lower-level net routines grabbed from nntpinit.c.
 
 #include <boost/asio.hpp>
 #include <fmt/format.h>
@@ -25,6 +22,8 @@
 #include <iterator>
 #include <string>
 #include <string_view>
+
+// Lower-level net routines grabbed from nntpinit.c.
 
 namespace asio = boost::asio;
 namespace fs = std::filesystem;

@@ -10,39 +10,20 @@
 
 #include "scorefile-private.h"
 
-#include <cctype>
-#include <charconv>
 #include <config/common.h>
-#include <config/env.h>
-#include <config/string_case_compare.h>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <filesystem>
-#include <fmt/format.h>
-#include <fstream>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <trn/cache.h>
 #include <trn/CompiledRegex.h> // regex matches
 #include <trn/head.h>
 #include <trn/ng.h>
-#include <trn/ngdata.h>
-#include <trn/rt-util.h>
-#include <trn/score.h> // shared stuff...
-#include <trn/scorefile-internal.h>
 #include <trn/size_cast.h>
-#include <trn/string-algos.h>
 #include <trn/terminal.h> // finish_command()
-#include <trn/url.h>
-#include <trn/util.h>
-#include <util/env.h> // get_val
-#include <util/util2.h>
+
+#include <cctype>
+#include <cstdio>
+#include <filesystem>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-namespace fs = std::filesystem;
 
 void ScoreRules::free_patterns()
 {

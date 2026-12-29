@@ -2,43 +2,23 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/NewsgroupOrder.h>
+
+#include <config/common.h>
+#include <config/string_case_compare.h>
+#include <trn/datasrc.h>
+#include <trn/final.h>
+#include <trn/ngdata.h>
+#include <trn/rt-select.h>
+#include <trn/size_cast.h>
+
+#include <fmt/format.h>
 
 #include <algorithm>
 #include <charconv>
-#include <config/common.h>
-#include <config/env.h>
-#include <config/fdio.h>
-#include <config/string_case_compare.h>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <fmt/format.h>
 #include <string>
-#include <string_view>
-#include <system_error>
-#include <trn/bits.h>
-#include <trn/cache.h>
-#include <trn/change_dir.h>
-#include <trn/datasrc.h>
-#include <trn/final.h>
-#include <trn/head.h>
-#include <trn/kfile.h>
-#include <trn/ng.h>
-#include <trn/ngdata.h>
-#include <trn/nntp.h>
-#include <trn/rcln.h>
-#include <trn/rcstuff.h>
-#include <trn/rt-select.h>
-#include <trn/rthread.h>
-#include <trn/scanart.h>
-#include <trn/score.h>
-#include <trn/size_cast.h>
-#include <trn/terminal.h>
-#include <trn/trn.h>
-#include <trn/util.h>
-#include <util/env.h>
-#include <util/util2.h>
 #include <utility>
 #include <vector>
 

@@ -1,7 +1,7 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/art-internal.h>
+#include <trn/art.h>
 
 #include <trn/search.h>
 #include <trn/terminal.h>

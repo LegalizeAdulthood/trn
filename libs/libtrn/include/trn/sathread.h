@@ -7,10 +7,6 @@
 #define TRN_SATHREAD_H
 
 #include <trn/ArticleScanThreads.h>
-#include <trn/scanart.h>
-
-#include <string>
-#include <unordered_map>
 
 extern ArticleScanThreads g_sa_threads;
 

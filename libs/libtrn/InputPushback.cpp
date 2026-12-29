@@ -4,7 +4,6 @@
 // Copyright (c) 2026, Richard Thomson
 #include <trn/InputPushback.h>
 
-#include <config/config.h>
 #include <trn/final.h>
 
 #include <fmt/format.h>

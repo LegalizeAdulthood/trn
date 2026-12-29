@@ -7,13 +7,11 @@
 #include <trn/ArticleScanThreads.h>
 
 #include <config/common.h>
-#include <string>
 #include <trn/cache.h>
 #include <trn/sadesc.h> // sa_desc_subject()
-#include <trn/samisc.h>
-#include <trn/sathread.h>
-#include <trn/scan.h>
-#include <trn/sorder.h>
+#include <trn/scanart.h>
+
+#include <string>
 #include <unordered_map>
 
 void ArticleScanThreads::init_threads()

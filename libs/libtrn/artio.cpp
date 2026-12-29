@@ -4,8 +4,6 @@
 // Copyright (c) 2026, Richard Thomson
 
 #include <trn/artio.h>
-#include <trn/PresentationBuffer.h>
-#include <trn/PreserveArticleBuffer.h>
 
 #include "artio-buffer.h"
 
@@ -15,6 +13,7 @@
 #include <trn/artstate.h>
 #include <trn/cache.h>
 #include <trn/charsubst.h>
+#include <trn/CharSubstitution.h>
 #include <trn/color.h>
 #include <trn/datasrc.h>
 #include <trn/decode.h>
@@ -22,20 +21,18 @@
 #include <trn/mime.h>
 #include <trn/ngdata.h>
 #include <trn/nntp.h>
+#include <trn/PresentationBuffer.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/util.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 
 #include <cerrno>
 #include <cstddef>
 #include <cstdio>
-#include <cstring>
 #include <string>
 #include <string_view>
-#include <utility>
 
 ArticleInput    g_art_input;
 char            g_wrapped_nl{WRAPPED_NL}; //

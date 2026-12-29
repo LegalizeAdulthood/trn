@@ -8,7 +8,6 @@
 #include <config/typedef.h>
 #include <trn/ArticleInput.h>
 #include <trn/PresentationBuffer.h>
-#include <trn/PreserveArticleBuffer.h>
 
 #include <cstddef>
 #include <cstdio>

@@ -9,8 +9,6 @@
 
 #include <trn/ArticleScanSession.h>
 
-#include <vector>
-
 // return codes.  First two should be the same as article scan codes
 enum
 {

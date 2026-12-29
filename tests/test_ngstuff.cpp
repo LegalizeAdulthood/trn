@@ -1,20 +1,20 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/ngstuff-internal.h>
+#include <test_config.h>
 
 #include <config/common.h>
+#include <config/terminal_mode.h>
 #include <trn/cache.h>
 #include <trn/intrp.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
+#include <trn/ngstuff-internal.h>
 #include <trn/rcstuff.h>
 #include <trn/respond.h>
 #include <trn/rt-util.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
-
-#include <test_config.h>
 
 #include <gtest/gtest.h>
 

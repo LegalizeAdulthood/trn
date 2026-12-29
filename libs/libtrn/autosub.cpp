@@ -5,7 +5,6 @@
 
 #include <trn/autosub.h>
 
-#include <config/common.h>
 #include <config/env.h>
 #include <trn/CompiledRegex.h>
 #include <trn/final.h>

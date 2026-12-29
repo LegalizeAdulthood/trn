@@ -1,8 +1,6 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/scmd-internal.h>
-
 #include <trn/Article.h>
 #include <trn/cache.h>
 #include <trn/charsubst.h>
@@ -10,6 +8,8 @@
 #include <trn/sadesc.h>
 #include <trn/scan.h>
 #include <trn/scanart.h>
+#include <trn/scmd-internal.h>
+#include <trn/scmd.h>
 #include <trn/score.h>
 #include <trn/smisc.h>
 #include <trn/Subject.h>

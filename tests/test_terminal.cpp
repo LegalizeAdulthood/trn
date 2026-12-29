@@ -1,21 +1,21 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/terminal.h>
+#include <support/test_descriptors.h>
+#include <test_config.h>
 
 #include <config/env.h>
 #include <config/term_caps.h>
+#include <config/terminal_mode.h>
 #include <trn/artsrch.h>
 #include <trn/final.h>
 #include <trn/init.h>
 #include <trn/ng.h>
 #include <trn/opt.h>
 #include <trn/smisc.h>
+#include <trn/terminal.h>
 #include <trn/univ.h>
 #include <trn/util.h>
-
-#include <support/test_descriptors.h>
-#include <test_config.h>
 
 #include <gtest/gtest.h>
 

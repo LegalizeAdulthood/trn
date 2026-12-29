@@ -5,8 +5,6 @@
 #ifndef TRN_SOURCE_CHECKPOINT_H
 #define TRN_SOURCE_CHECKPOINT_H
 
-#include <trn/NewsrcCheckpoint.h>
-
 #include <string>
 #include <string_view>
 

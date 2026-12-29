@@ -12,7 +12,7 @@
 #include <trn/datasrc.h>
 #include <trn/file-contents.h>
 #include <trn/head.h>
-#include <trn/mime-internal.h>
+#include <trn/mime.h>
 #include <trn/mime.h>
 #include <trn/Subject.h>
 #include <trn/util.h>

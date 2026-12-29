@@ -1,9 +1,13 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/rt-select-internal.h>
+#include "mock_env.h"
+#include <support/test_descriptors.h>
+#include <test_config.h>
+#include <test_process_config.h>
 
 #include <config/term_caps.h>
+#include <config/terminal_mode.h>
 #include <trn/artsrch.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
@@ -18,6 +22,7 @@
 #include <trn/rcstuff.h>
 #include <trn/respond.h>
 #include <trn/rt-page.h>
+#include <trn/rt-select-internal.h>
 #include <trn/rt-util.h>
 #include <trn/rthread.h>
 #include <trn/score.h>
@@ -28,12 +33,6 @@
 #include <trn/trn.h>
 #include <trn/univ.h>
 #include <trn/util.h>
-
-#include <support/test_descriptors.h>
-#include <test_config.h>
-#include <test_process_config.h>
-
-#include "mock_env.h"
 
 #include <gtest/gtest.h>
 

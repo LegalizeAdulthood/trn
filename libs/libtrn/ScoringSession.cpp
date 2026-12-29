@@ -6,12 +6,7 @@
 
 #include <trn/ScoringSession.h>
 
-#include <algorithm>
 #include <config/common.h>
-#include <cstdio>
-#include <fmt/format.h>
-#include <string>
-#include <string_view>
 #include <trn/artio.h> // for g_openart var.
 #include <trn/bits.h>
 #include <trn/cache.h>
@@ -22,12 +17,17 @@
 #include <trn/scan.h>
 #include <trn/scanart.h>
 #include <trn/score-easy.h> // interactive menus and such
-#include <trn/score.h>
 #include <trn/scorefile.h>
 #include <trn/scoresave.h>
-#include <trn/sorder.h>
 #include <trn/string-algos.h>
 #include <trn/terminal.h> // input_pending()
+
+#include <fmt/format.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <string>
+#include <string_view>
 
 // bool pend_wait;       // if true, enter pending mode when scoring...
 void ScoringSession::init(bool pend_wait)

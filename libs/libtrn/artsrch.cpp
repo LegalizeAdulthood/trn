@@ -5,33 +5,13 @@
 
 #include <trn/artsrch.h>
 
-#include <config/common.h>
-#include <trn/artio.h>
-#include <trn/bits.h>
-#include <trn/cache.h>
-#include <trn/CompiledRegex.h>
-#include <trn/final.h>
-#include <trn/head.h>
-#include <trn/intrp.h>
-#include <trn/kfile.h>
-#include <trn/ng.h>
-#include <trn/ngdata.h>
-#include <trn/ngstuff.h>
-#include <trn/rt-select.h>
-#include <trn/rt-util.h>
-#include <trn/rthread.h>
-#include <trn/terminal.h>
-#include <trn/trn.h>
+#include <config/typedef.h>
 
 #include <fmt/format.h>
 
-#include <algorithm>
 #include <cctype>
 #include <cstdio>
-#include <string>
 #include <string_view>
-
-
 
 ArticleSearchContext   g_art_search;
 const std::string_view g_scope_str{"sfHhbBa"}; //

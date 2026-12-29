@@ -3,9 +3,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/ngstuff-internal.h>
-
 #include <config/common.h>
+#include <config/terminal_mode.h>
 #include <trn/addng.h>
 #include <trn/bits.h>
 #include <trn/cache.h>
@@ -17,17 +16,16 @@
 #include <trn/kfile.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
+#include <trn/ngstuff-internal.h>
 #include <trn/opt.h>
 #include <trn/OptionApplier.h>
 #include <trn/OptionCatalog.h>
-#include <trn/rcln.h>
 #include <trn/rcstuff.h>
 #include <trn/respond.h>
 #include <trn/rt-select.h>
 #include <trn/rt-util.h>
 #include <trn/rt-wumpus.h>
 #include <trn/rthread.h>
-#include <trn/string-algos.h>
 #include <trn/Subject.h>
 #include <trn/sw.h>
 #include <trn/terminal.h>
@@ -39,7 +37,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cstring>
 #include <filesystem>
 #include <string>
 #include <string_view>

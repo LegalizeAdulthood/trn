@@ -6,13 +6,11 @@
 #define TRN_NGDATA_H
 
 #include <config/typedef.h>
-#include <trn/enum-flags.h>
 #include <trn/NewsgroupData.h>
 #include <trn/NewsgroupOrder.h>
 
 #include <cstdint>
 #include <string>
-#include <string_view>
 #include <vector>
 
 extern NewsgroupOrder g_ng_order;

@@ -7,10 +7,9 @@
 
 #include <trn/sadisp.h>
 
-#include <trn/sadisp-internal.h>
-
 #include <config/common.h>
 #include <trn/color.h>
+#include <trn/sadisp-internal.h>
 #include <trn/samain.h>
 #include <trn/samisc.h>
 #include <trn/scan.h>
@@ -22,9 +21,8 @@
 
 #include <fmt/format.h>
 
-#include <string_view>
-
 #include <cstdio>
+#include <string_view>
 
 static std::string_view sa_order_text()
 {

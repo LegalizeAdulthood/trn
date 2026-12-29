@@ -7,8 +7,6 @@
 #ifndef TRN_SCMD_H
 #define TRN_SCMD_H
 
-#include <config/config2.h>
-
 #include <string>
 #include <string_view>
 

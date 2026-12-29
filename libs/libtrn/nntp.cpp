@@ -8,14 +8,11 @@
 #include <config/common.h>
 #include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
-#include <trn/artio.h>
 #include <trn/cache.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
-#include <trn/head.h>
 #include <trn/init.h>
 #include <trn/ngdata.h>
-#include <trn/rcstuff.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 
@@ -28,7 +25,6 @@
 #include <sstream>
 #include <string>
 #include <string_view>
-#include <system_error>
 
 static ArticleNum  nntp_next_art();
 

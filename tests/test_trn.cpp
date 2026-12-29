@@ -3,6 +3,7 @@
 
 #include <trn/trn.h>
 
+#include <config/get_user_info.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
 #include <trn/addng.h>
@@ -54,22 +55,20 @@
 #include <trn/util.h>
 #include <util/env.h>
 
-#include <config/get_user_info.h>
-
 #ifdef _WIN32
 #include <share.h>
 #endif
 
+#include "mock_env.h"
+#include "MockNNTPConnection.h"
+#include "support/MockNntpServer.h"
 #include <support/test_descriptors.h>
 #include <test_config.h>
 #include <test_process_config.h>
 
-#include "mock_env.h"
-#include "MockNNTPConnection.h"
-#include "support/MockNntpServer.h"
+#include <config/terminal_mode.h>
 
 #include <boost/asio/error.hpp>
-
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -77,7 +76,6 @@
 #include <array>
 #include <csignal>
 #include <cstdio>
-#include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <fstream>

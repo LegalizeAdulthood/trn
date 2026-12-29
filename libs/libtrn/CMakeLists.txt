@@ -1,7 +1,7 @@
 add_library(libtrn
     ActiveRecordEditor.cpp include/trn/ActiveRecordEditor.h
     addng.cpp include/trn/addng.h include/trn/addng-internal.h
-    art.cpp include/trn/art.h include/trn/art-internal.h
+    art.cpp include/trn/art.h
     Article.cpp include/trn/Article.h
     ArticleInput.cpp include/trn/ArticleInput.h
     ArticleLocation.cpp include/trn/ArticleLocation.h
@@ -40,7 +40,7 @@ add_library(libtrn
     intrp.cpp include/trn/intrp.h
     kfile.cpp include/trn/kfile.h
     last.cpp include/trn/last.h
-    mime.cpp include/trn/mime.h include/trn/mime-internal.h
+    mime.cpp include/trn/mime.h
     moderators.cpp include/trn/moderators.h
     ng.cpp include/trn/ng.h include/trn/ng-internal.h
     ngdata.cpp include/trn/ngdata.h
@@ -90,7 +90,6 @@ add_library(libtrn
     include/trn/size_cast.h
     smisc.cpp include/trn/smisc.h
     sorder.cpp include/trn/sorder.h
-    spage.cpp include/trn/spage.h
     include/trn/string-algos.h
     SourceCheckpoint.cpp include/trn/SourceCheckpoint.h
     SubjectIndex.cpp include/trn/SubjectIndex.h cache-internal.h

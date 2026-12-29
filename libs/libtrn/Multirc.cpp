@@ -2,58 +2,39 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/Multirc.h>
 
 #include "rcstuff-internal.h"
-#include <algorithm>
-#include <array>
-#include <cctype>
-#include <charconv>
-#include <chrono>
+
 #include <config/common.h>
-#include <config/env.h>
 #include <config/process.h>
-#include <config/string_case_compare.h>
-#include <cstddef>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <filesystem>
-#include <fmt/format.h>
-#include <iterator>
+#include <config/terminal_mode.h>
 #include <nntp/nntpclient.h>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <thread>
-#include <trn/autosub.h>
-#include <trn/bits.h>
-#include <trn/cache.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
-#include <trn/hash.h>
-#include <trn/IniDocument.h>
-#include <trn/IniSectionValues.h>
 #include <trn/init.h>
 #include <trn/last.h>
-#include <trn/NewsrcCheckpoint.h>
 #include <trn/ngdata.h>
-#include <trn/nntp.h>
-#include <trn/only.h>
-#include <trn/RcGroupConfig.h>
-#include <trn/rcln.h>
 #include <trn/rcstuff.h>
-#include <trn/rt-page.h>
-#include <trn/rt-select.h>
-#include <trn/size_cast.h>
-#include <trn/smisc.h>
-#include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
-#include <trn/univ.h>
 #include <trn/util.h>
 #include <util/env.h>
 #include <util/util2.h>
+
+#include <fmt/format.h>
+
+#include <algorithm>
+#include <cctype>
+#include <charconv>
+#include <chrono>
+#include <cstddef>
+#include <cstdio>
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <thread>
 #include <vector>
 
 namespace fs = std::filesystem;

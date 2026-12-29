@@ -5,9 +5,6 @@
 #ifndef TRN_SEARCH_H
 #define TRN_SEARCH_H
 
-#include <trn/CompiledRegex.h>
-#include <trn/RegexExecution.h>
-
-void        search_init();
+void search_init();
 
 #endif

@@ -9,10 +9,10 @@
 #include <config/env.h>
 #include <config/get_user_info.h>
 #include <config/string_case_compare.h>
+#include <config/terminal_mode.h>
 #include <nntp/nntpclient.h>
 #include <trn/art.h>
 #include <trn/artio.h>
-#include <trn/artstate.h>
 #include <trn/change_dir.h>
 #include <trn/charsubst.h>
 #include <trn/datasrc.h>
@@ -26,7 +26,6 @@
 #include <trn/ngdata.h>
 #include <trn/nntp.h>
 #include <trn/respond-internal.h>
-#include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/trn.h>
 #include <trn/util.h>
@@ -42,7 +41,6 @@
 #include <cctype>
 #include <charconv>
 #include <cstdio>
-#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
@@ -51,7 +49,6 @@
 #include <string_view>
 #include <sys/stat.h>
 #include <system_error>
-#include <utility>
 #include <vector>
 
 #ifdef _WIN32

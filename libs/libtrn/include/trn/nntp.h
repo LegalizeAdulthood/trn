@@ -6,7 +6,6 @@
 #define TRN_NNTP_H
 
 #include <config/typedef.h>
-#include <trn/addng.h>
 #include <trn/NntpArticleCache.h>
 
 #include <ctime>

@@ -13,7 +13,6 @@
 #include <trn/sadisp.h>
 #include <trn/scan.h>
 #include <trn/smisc.h>
-#include <trn/sorder.h>
 #include <trn/terminal.h>
 
 #include <fmt/format.h>

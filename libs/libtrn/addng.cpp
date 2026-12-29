@@ -2,12 +2,12 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-
-#include <trn/addng-internal.h>
+#include <trn/addng.h>
 
 #include <config/common.h>
 #include <config/string_case_compare.h>
 #include <nntp/nntpclient.h>
+#include <trn/addng-internal.h>
 #include <trn/autosub.h>
 #include <trn/CompiledRegex.h>
 #include <trn/datasrc.h>
@@ -18,25 +18,20 @@
 #include <trn/rcstuff.h>
 #include <trn/rt-page.h>
 #include <trn/rt-select.h>
-#include <trn/size_cast.h>
-#include <trn/string-algos.h>
 #include <trn/terminal.h>
 #include <trn/util.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 
 #include <algorithm>
-#include <charconv>
 #include <cctype>
+#include <charconv>
 #include <cstdio>
-#include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <iterator>
 #include <string>
 #include <string_view>
-#include <system_error>
-#include <ctime>
 #include <vector>
 
 namespace fs = std::filesystem;

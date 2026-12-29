@@ -1,8 +1,8 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
-#include <nntp/nntpinit.h>
 #include <trn/datasrc.h>
 
+#include <nntp/nntpinit.h>
 #include <config/common.h>
 #include <trn/hash.h>
 #include <trn/terminal.h>

@@ -23,11 +23,8 @@
 #include <trn/sdisp.h>
 #include <trn/size_cast.h>
 #include <trn/smisc.h> // needed?
-#include <trn/sorder.h>
-#include <trn/spage.h>
 #include <trn/terminal.h> // for LINES
 #include <trn/util.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 

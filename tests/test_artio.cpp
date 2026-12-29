@@ -1,17 +1,20 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <trn/art-internal.h>
-#include <trn/art.h>
 #include <trn/artio.h>
 
+#include <support/MockNntpServer.h>
+#include <test_config.h>
+
+#include <nntp/nntpclient.h>
+#include <nntp/nntpinit.h>
+#include <trn/art.h>
 #include <trn/artstate.h>
 #include <trn/cache.h>
 #include <trn/charsubst.h>
 #include <trn/datasrc.h>
 #include <trn/head.h>
 #include <trn/IniSection.h>
-#include <trn/mime-internal.h>
 #include <trn/mime.h>
 #include <trn/nntp.h>
 #include <trn/terminal.h>
@@ -19,13 +22,6 @@
 #include <trn/utf.h>
 #include <trn/util.h>
 #include <util/env.h>
-
-#include <nntp/nntpclient.h>
-#include <nntp/nntpinit.h>
-
-#include "support/MockNntpServer.h"
-
-#include <test_config.h>
 
 #include <gtest/gtest.h>
 

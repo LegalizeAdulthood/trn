@@ -7,19 +7,15 @@
 #include <trn/rt-util.h>
 
 #include <config/common.h>
-#include <trn/artio.h>
 #include <trn/cache.h>
 #include <trn/charsubst.h>
-#include <trn/intrp.h>
 #include <trn/ng.h>
 #include <trn/ngdata.h>
 #include <trn/rt-select.h>
 #include <trn/Subject.h>
 #include <trn/terminal.h>
-#include <trn/trn.h>
 #include <trn/utf.h>
 #include <trn/util.h>
-#include <util/util2.h>
 
 #include <fmt/format.h>
 

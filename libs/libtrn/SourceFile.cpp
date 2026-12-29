@@ -2,10 +2,10 @@
  */
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
+
 #include <trn/SourceFile.h>
 
 #include <config/common.h>
-#include <config/fdio.h>
 #include <nntp/nntpclient.h>
 #include <trn/hash.h>
 #include <trn/nntp.h>

@@ -8,6 +8,7 @@
 #include <config/common.h>
 #include <config/process.h>
 #include <config/signal.h>
+#include <config/terminal_mode.h>
 #include <nntp/nntpclient.h>
 #include <nntp/nntpinit.h>
 #include <trn/bits.h>
