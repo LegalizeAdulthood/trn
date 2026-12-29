@@ -6,6 +6,8 @@ find_package(OpenSSL REQUIRED)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 include(ConfigureTrnTestData)
 
+get_target_property(TRN_TEST_WINDOWS_NORM_SAVER data TRN_GENERATED_NORM_SAVER_FILE)
+get_target_property(TRN_TEST_WINDOWS_MBOX_SAVER data TRN_GENERATED_MBOX_SAVER_FILE)
 configure_trn_test_data()
 
 add_executable(trn-test
@@ -133,10 +135,8 @@ if(MSVC)
     set_source_files_properties(test_interp.cpp test_ng.cpp test_rt-select.cpp test_trn.cpp
         PROPERTIES COMPILE_OPTIONS /bigobj)
 endif()
-get_directory_property(TRN_TEST_RNMAIL DIRECTORY "${PROJECT_SOURCE_DIR}/config"
-    DEFINITION TRN_GENERATED_RNMAIL_FILE)
-get_directory_property(TRN_TEST_PNEWS DIRECTORY "${PROJECT_SOURCE_DIR}/config"
-    DEFINITION TRN_GENERATED_PNEWS_FILE)
+get_target_property(TRN_TEST_RNMAIL data TRN_GENERATED_RNMAIL_FILE)
+get_target_property(TRN_TEST_PNEWS data TRN_GENERATED_PNEWS_FILE)
 if(NOT WIN32)
     file(READ "${TRN_TEST_PNEWS}" pnews_test_script)
     string(REGEX REPLACE "artcheck=[^\n]*" "artcheck=\"$<TARGET_FILE:pnews-test-tool> artcheck\""

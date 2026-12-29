@@ -30,7 +30,6 @@ string(REPLACE "\\" "/" trn_private_lib_install_dir "${trn_private_lib_install_d
 string(REGEX REPLACE "^[A-Za-z]:/" "" trn_private_lib_install_dir "${trn_private_lib_install_dir}")
 string(REGEX REPLACE "^/+" "" trn_private_lib_install_dir "${trn_private_lib_install_dir}")
 
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/../../INIT.txt" INIT COPYONLY)
 configure_file(access_def.in access.def @ONLY)
 configure_file(environment.in environment @ONLY)
 configure_file(newsnews.in newsnews @ONLY)
@@ -133,12 +132,10 @@ set(trn_private_helper_outputs
 
 add_library(data INTERFACE
     configure_data.cmake
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../INIT.txt"
     access_def.in
     environment.in
     newsnews.in
     ${trn_helper_sources}
-    "${CMAKE_CURRENT_BINARY_DIR}/INIT"
     "${CMAKE_CURRENT_BINARY_DIR}/access.def"
     "${CMAKE_CURRENT_BINARY_DIR}/environment"
     "${CMAKE_CURRENT_BINARY_DIR}/newsnews"
@@ -153,6 +150,13 @@ add_library(data INTERFACE
     ${trn_public_helper_outputs}
     ${trn_pnews_header_output}
 )
+set_target_properties(data PROPERTIES
+    TRN_GENERATED_MAIL_ADAPTER_FILE "${trn_mail_support_output}"
+    TRN_GENERATED_MBOX_SAVER_FILE "${trn_mbox_saver_output}"
+    TRN_GENERATED_NORM_SAVER_FILE "${trn_norm_saver_output}"
+    TRN_GENERATED_PNEWS_FILE "${trn_pnews_output}"
+    TRN_GENERATED_RNMAIL_FILE "${trn_rnmail_output}"
+    TRN_GENERATED_SPELLER_FILE "${trn_speller_output}")
 source_group("CMake Scripts" REGULAR_EXPRESSION ".*\\.cmake$")
 source_group("CMake Templates" REGULAR_EXPRESSION ".*\\.in$")
 source_group("Data Files" REGULAR_EXPRESSION "${CMAKE_CURRENT_BINARY_DIR}/.*")
@@ -169,7 +173,6 @@ if(trn_rnmail_support_output)
 endif()
 install(PROGRAMS ${trn_private_helper_outputs} DESTINATION "${trn_private_lib_install_dir}")
 set(trn_private_data_outputs
-    "${CMAKE_CURRENT_BINARY_DIR}/INIT"
     "${CMAKE_CURRENT_BINARY_DIR}/access.def"
     "${CMAKE_CURRENT_BINARY_DIR}/environment"
     "${CMAKE_CURRENT_BINARY_DIR}/newsnews")

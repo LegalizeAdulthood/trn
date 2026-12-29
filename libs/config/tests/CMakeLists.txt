@@ -16,9 +16,10 @@ add_executable(pnews-test-tool pnews_test_tool.cpp)
 target_compile_features(pnews-test-tool PRIVATE cxx_std_17)
 target_folder(pnews-test-tool "Tests")
 if(WIN32)
+    get_target_property(TRN_TEST_MAIL_ADAPTER data TRN_GENERATED_MAIL_ADAPTER_FILE)
     add_test(NAME MailSubmissionTest.headers
         COMMAND "${CMAKE_COMMAND}"
-            "-DTRN_TEST_MAIL_ADAPTER=${PROJECT_BINARY_DIR}/config/data/trn-mail.ps1"
+            "-DTRN_TEST_MAIL_ADAPTER=${TRN_TEST_MAIL_ADAPTER}"
             "-DTRN_TEST_OUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/mail-headers"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/test_mail_headers.cmake")
     set_tests_properties(MailSubmissionTest.headers PROPERTIES LABELS trn TIMEOUT 60)
@@ -27,7 +28,7 @@ if(WIN32)
             -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass
             -File "${CMAKE_CURRENT_SOURCE_DIR}/test_mail_smtp.ps1"
             -WorkDirectory "${CMAKE_CURRENT_BINARY_DIR}/mail-smtp"
-            -Adapter "${PROJECT_BINARY_DIR}/config/data/trn-mail.ps1")
+            -Adapter "${TRN_TEST_MAIL_ADAPTER}")
     set_tests_properties(MailSubmissionTest.nativeSmtp PROPERTIES LABELS trn TIMEOUT 60)
 endif()
 set(rnmail_cases header arguments interactive inclusion loop abort eof signature record saver pgp forward)
