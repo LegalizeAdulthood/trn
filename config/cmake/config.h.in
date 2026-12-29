@@ -478,11 +478,8 @@
  */
 #cmakedefine MSDOS
 
-// USE_CONIO_TERMINAL_INPUT:
-//      This symbol, if defined, indicates that terminal input should use
-//      the conio kbhit() and getch() routines.
-//
-#cmakedefine USE_CONIO_TERMINAL_INPUT
+// The configured console backend provides input polling.
+#cmakedefine PENDING
 
 // USE_BUILTIN_TERMINAL_CAPABILITIES:
 //      This symbol, if defined, indicates that trn should use built-in

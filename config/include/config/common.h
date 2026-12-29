@@ -47,7 +47,7 @@ enum
 
 // Things we can figure out ourselves
 
-#if defined(FIONREAD) || defined(HAS_RDCHK) || defined(O_NDELAY) || defined(USE_CONIO_TERMINAL_INPUT)
+#if !defined(PENDING) && (defined(FIONREAD) || defined(HAS_RDCHK) || defined(O_NDELAY))
 #   define PENDING
 #endif
 

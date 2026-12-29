@@ -8,7 +8,7 @@
 
 #include <config/common.h>
 #include <config/env.h>
-#include <config/fdio.h>
+#include <config/terminal_input.h>
 #include <trn/art.h>
 #include <trn/cache.h>
 #include <trn/color.h>
@@ -31,10 +31,6 @@
 
 #include <fmt/format.h>
 #include <fmt/printf.h>
-
-#ifdef USE_CONIO_TERMINAL_INPUT
-#include <conio.h>
-#endif
 
 #include <algorithm>
 #include <cctype>
@@ -240,13 +236,10 @@ static int     s_left_cost{};
 static int     s_up_cost{};
 static bool    s_got_a_char{}; // true if we got a char since eating
 
+static TerminalInputPoll s_input_poll;
+
 #ifdef SIGALRM
 static void alarm_catcher(int signo);
-#endif
-#ifdef PENDING
-#if !defined(FIONREAD) && !defined(HAS_RDCHK) && !defined(USE_CONIO_TERMINAL_INPUT)
-static int circfill();
-#endif
 #endif
 static std::size_t edit_buffer(std::string &buffer, std::size_t cursor,
                                std::string_view command, bool &quote_one);
@@ -313,12 +306,6 @@ void term_init()
     }                               // don't want to know about it!
 }
 
-#ifdef PENDING
-# if !defined(FIONREAD) && !defined(HAS_RDCHK) && !defined(USE_CONIO_TERMINAL_INPUT)
-int devtty;
-# endif
-#endif
-
 #ifdef HAS_TERMLIB
 #ifndef USE_BUILTIN_TERMINAL_CAPABILITIES
 // guarantee capability pointer != nullptr
@@ -344,23 +331,11 @@ void term_set(TermCapScratchBuffer &tcbuf)
     struct winsize winsize;
 #endif
 
-#ifdef PENDING
-#if !defined(FIONREAD) && !defined(HAS_RDCHK) && !defined(USE_CONIO_TERMINAL_INPUT)
-    // do no delay reads on something that always gets closed on exit
-
-    devtty = fileno(stdin);
-    if (isatty(devtty))
+    if (!s_input_poll.initialize())
     {
-        devtty = open("/dev/tty", 0);
-        if (devtty < 0)
-        {
-            fmt::printf(cantopen, "/dev/tty");
-            finalize(1);
-        }
-        fcntl(devtty,F_SETFL,O_NDELAY);
+        fmt::print("Can't open /dev/tty\n");
+        finalize(1);
     }
-#endif
-#endif
 
     // get all that good termcap stuff
 
@@ -904,26 +879,17 @@ bool finput_pending(bool check_term)
             return true;
         }
     }
-#ifdef PENDING
-    if (check_term)
+    if (!check_term)
     {
-# ifdef FIONREAD
-        int iocount{};
-        return ioctl(0, FIONREAD, &iocount) == 0 && iocount > 0;
-# else // !FIONREAD
-#  ifdef HAS_RDCHK
-        return rdchk(0);
-#  else // !HAS_RDCHK
-#   ifdef USE_CONIO_TERMINAL_INPUT
-        return _kbhit();
-#   else // !USE_CONIO_TERMINAL_INPUT
-        return circfill();
-#   endif // !USE_CONIO_TERMINAL_INPUT
-#  endif // !HAS_RDCHK
-#  endif // !FIONREAD
+        return false;
     }
-# endif // !PENDING
-    return false;
+    char                      byte{};
+    const TerminalInputStatus status = s_input_poll.poll(byte);
+    if (status == TerminalInputStatus::BYTE_READ)
+    {
+        g_pushback.push(byte);
+    }
+    return status != TerminalInputStatus::NOT_READY;
 }
 
 // input the 2nd and succeeding characters of a multi-character command
@@ -1298,28 +1264,6 @@ static void alarm_catcher(int signo)
 }
 #endif
 
-// Read from the console or redirected standard input.
-
-int read_terminal_input(char *addr, int size)
-{
-#ifdef USE_CONIO_TERMINAL_INPUT
-    if (isatty(0))
-    {
-        *addr = static_cast<char>(_getch());
-        if (*addr == '\0')
-        {
-            *addr = Ctl('\035');
-        }
-        size = 1;
-    }
-    else
-#endif
-    {
-        size = read(0, addr, size);
-    }
-    return size;
-}
-
 // Read a character from the terminal, with multi-character pushback.
 
 static int read_tty(char *addr, int size)
@@ -1342,29 +1286,6 @@ char read_tty_char()
     (void) read_tty(&ch, 1);
     return ch;
 }
-
-#ifdef PENDING
-# if !defined(FIONREAD) && !defined(HAS_RDCHK) && !defined(USE_CONIO_TERMINAL_INPUT)
-static int circfill()
-{
-    int Howmany;
-
-    errno = 0;
-    Howmany = read(devtty, g_pushback.circle_buf + g_pushback.next_in, 1);
-
-    if (Howmany < 0 && (errno == EAGAIN || errno == EINTR))
-    {
-        Howmany = 0;
-    }
-    if (Howmany)
-    {
-        g_pushback.next_in += Howmany;
-        g_pushback.next_in %= PUSHSIZE;
-    }
-    return Howmany;
-}
-# endif // FIONREAD
-#endif // PENDING
 
 // print an underlined string, one way or another
 

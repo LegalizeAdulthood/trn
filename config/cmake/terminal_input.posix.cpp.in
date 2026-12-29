@@ -1,0 +1,59 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/terminal_input.h>
+
+#include <config/common.h>
+#include <config/fdio.h>
+
+#include <cerrno>
+#include <cstdio>
+
+#ifdef I_SYS_IOCTL
+#include <sys/ioctl.h>
+#endif
+
+int read_terminal_input(char *buffer, int size)
+{
+    return static_cast<int>(read(0, buffer, size));
+}
+
+bool TerminalInputPoll::initialize()
+{
+#if defined(PENDING) && !defined(FIONREAD) && !defined(HAS_RDCHK)
+    m_fd = fileno(stdin);
+    if (isatty(m_fd))
+    {
+        m_fd = open("/dev/tty", O_RDONLY);
+        if (m_fd < 0)
+        {
+            return false;
+        }
+        fcntl(m_fd, F_SETFL, O_NDELAY);
+    }
+#endif
+    return true;
+}
+
+TerminalInputStatus TerminalInputPoll::poll([[maybe_unused]] char &byte) const
+{
+#if defined(PENDING) && defined(FIONREAD)
+    int count{};
+    if (ioctl(0, FIONREAD, &count) == 0 && count > 0)
+    {
+        return TerminalInputStatus::READY;
+    }
+#elif defined(PENDING) && defined(HAS_RDCHK)
+    if (rdchk(0))
+    {
+        return TerminalInputStatus::READY;
+    }
+#elif defined(PENDING)
+    errno = 0;
+    if (read(m_fd, &byte, 1) == 1)
+    {
+        return TerminalInputStatus::BYTE_READ;
+    }
+#endif
+    return TerminalInputStatus::NOT_READY;
+}

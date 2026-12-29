@@ -16,6 +16,7 @@ add_library(config
     include/config/shell.h
     include/config/signal.h
     include/config/SigIntHolder.h
+    include/config/terminal_input.h
     include/config/typedef.h
     cmake/config.h.in
     cmake/configure_trn.cmake
@@ -38,6 +39,8 @@ add_library(config
     cmake/pipe_io.underscore.h.in
     cmake/string_case_compare.strings.h.in
     cmake/string_case_compare.manual.h.in
+    cmake/terminal_input.posix.cpp.in
+    cmake/terminal_input.windows.cpp.in
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/env.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/fdio.h"
@@ -47,6 +50,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/resolve_startup_account.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/shell.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/SigIntHolder.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/terminal_input.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/pipe_io.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/string_case_compare.h" ${STRING_CASE_COMPARE_SOURCES}

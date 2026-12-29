@@ -1,0 +1,29 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/terminal_input.h>
+
+#include <conio.h>
+#include <io.h>
+
+int read_terminal_input(char *buffer, int size)
+{
+    if (_isatty(0))
+    {
+        const char key = static_cast<char>(_getch());
+        // Preserve the prefix libtrn expects for keys reported with a leading NUL.
+        *buffer = key == '\0' ? '\035' : key;
+        return 1;
+    }
+    return _read(0, buffer, static_cast<unsigned int>(size));
+}
+
+bool TerminalInputPoll::initialize()
+{
+    return true;
+}
+
+TerminalInputStatus TerminalInputPoll::poll(char &) const
+{
+    return _kbhit() ? TerminalInputStatus::READY : TerminalInputStatus::NOT_READY;
+}

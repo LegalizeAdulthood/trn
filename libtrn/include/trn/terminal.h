@@ -180,7 +180,6 @@ extern TerminalInputReader g_terminal_input_reader;
 
 extern InputPushback g_pushback;
 
-int  read_terminal_input(char *address, int size);
 char read_tty_char();
 void under_print(std::string_view text);
 #ifdef NO_FIREWORKS
