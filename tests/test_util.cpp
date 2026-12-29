@@ -1,13 +1,14 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
+#include <config/common.h>
+#include <config/shell.h>
 #include <trn/init.h>
 #include <trn/terminal.h>
 #include <trn/util.h>
 #include <util/env.h>
 #include <util/util2.h>
 
-#include <config/common.h>
 #include <test_config.h>
 
 #include "mock_env.h"
@@ -80,13 +81,11 @@ void SensitiveNeedleTest::SetUp()
     m_needle = std::get<1>(GetParam());
 }
 
-TEST(ShellWaitStatusTest, decodesExitStatus)
+TEST(ShellLaunchTest, returnsExitStatus)
 {
-#ifdef USE_WIFSTAT
-    EXPECT_EQ(42, shell_wait_status_exit_code(42 << 8));
-#else
-    EXPECT_EQ(42, shell_wait_status_exit_code(42));
-#endif
+    const int status = launch_shell(SH, "exit 42", ShellOutput::DISCARD);
+
+    EXPECT_EQ(42, status);
 }
 
 class TempFilenameTest : public testing::Test

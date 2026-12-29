@@ -2610,7 +2610,7 @@ void UniversalSessionTest::expect_caller() const
 std::string UniversalSessionTest::helper_command(std::string_view role) const
 {
     return std::string{
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
                "call "
 #endif
                "\"" TRN_TEST_PROCESS_TOOL "\" "} +
@@ -7699,7 +7699,7 @@ void NewsgroupSelectorKillEditorTest::SetUp()
     g_waiting = g_no_wait_fork = false;
     g_kill.local_kfp = nullptr;
     const std::string editor =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" kill-editor";
@@ -10394,7 +10394,7 @@ void EditScoreArticleTest::SetUp()
     m_editor_output = m_output_dir / "score-editor";
     fs::create_directories(m_editor_output);
     m_editor_command =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" score-editor";
@@ -10689,7 +10689,7 @@ void ConfiguredSaveArticleTest::SetUp()
 {
     ExternalSaveArticleTest::SetUp();
     const std::string saver =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" article-saver \"%A\" %B \"%b\" %a %C";
@@ -10714,7 +10714,7 @@ void ConfiguredSaveArticleTest::expect_receiver() const
     EXPECT_EQ(preferred, fs::exists(fs::path{g_priv_dir} / "shell-used"));
     if (preferred)
     {
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         EXPECT_EQ("/c", receiver_text("shell-used"));
 #else
         EXPECT_EQ("-c", receiver_text("shell-used"));
@@ -10932,7 +10932,7 @@ void ExtractOverrideTest::SetUp()
         article(SHAR);
     }
     const std::string saver =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" article-saver \"%A\" %B payload %a %C";
@@ -10976,7 +10976,7 @@ void ViewArticleTest::SetUp()
 #endif
     m_mailcap = m_output_dir / "mailcap";
     m_viewer =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" viewer \"%s\"";
@@ -11086,7 +11086,7 @@ void ResponseArticleTest::SetUp()
     g_orig_dir = (m_output_dir / "origin").generic_string();
     fs::create_directories(g_orig_dir);
     g_head_name = (fs::path{g_priv_dir} /
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
                    "reply header"
 #else
                    "reply-header"
@@ -11112,7 +11112,7 @@ void ResponseArticleTest::SetUp()
     m_env.expect_env_repeatedly("MAILRECORD", "none");
     m_env.expect_env_repeatedly("MAILSIGNATURE", (m_home / "missing-signature").generic_string().c_str());
     const std::string tool =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "\"" TRN_TEST_PROCESS_TOOL "\"";
 #else
         TRN_TEST_PROCESS_TOOL;
@@ -11121,7 +11121,7 @@ void ResponseArticleTest::SetUp()
     m_env.expect_env_repeatedly("EDITOR", "missing-editor");
     m_env.expect_env_repeatedly("PGPCOMMAND", (tool + " pgp").c_str());
     m_env.expect_env_repeatedly("RNMAILER", (tool + " mailer").c_str());
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     const fs::path account = m_output_dir / "account.json";
     std::ofstream{account}
         << R"({"url":"smtps://smtp.example.test:465","sender":"reader@example.test","timeoutSeconds":3})";
@@ -11265,7 +11265,7 @@ void ForwardArticleTest::SetUp()
     ResponseArticleTest::SetUp();
     m_env.expect_no_envars({"FORWARDHEADER", "FORWARDMSG", "FORWARDMSGEND"});
     const std::string poster =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "< \"" + m_answers.generic_string() + "\" call \"" TRN_TEST_RNMAIL "\" -h \"%h\"";
 #else
         "sh \"" TRN_TEST_RNMAIL "\" -h \"%h\" < \"" + m_answers.generic_string() + '"';
@@ -11414,7 +11414,7 @@ void DisplayedForwardHeaderArticleTest::SetUp()
     use_plain_header();
     m_env.expect_env_repeatedly("FORWARD_DRAFT", g_head_name.c_str());
     const std::string poster =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "< \"" + m_answers.generic_string() + "\" call \"" TRN_TEST_RNMAIL "\" -h \"%{FORWARD_DRAFT}\"";
 #else
         "sh \"" TRN_TEST_RNMAIL "\" -h \"%{FORWARD_DRAFT}\" < \"" + m_answers.generic_string() + '"';
@@ -11461,7 +11461,7 @@ void FollowupArticleTest::SetUp()
     m_env.expect_env_repeatedly("AUTHORCOPY", "none");
     m_env.expect_env_repeatedly("NEWSSIGNATURE", (m_home / "missing-signature").generic_string().c_str());
     m_env.expect_no_envars({"NEWSHEADER", "ATTRIBUTION"});
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     m_env.expect_env_repeatedly("INEWS", "\"" TRN_TEST_PROCESS_TOOL "\" poster");
     m_env.expect_env_repeatedly("ARTCHECK", "\"" TRN_TEST_PROCESS_TOOL "\" artcheck");
     const std::string poster = "< \"" + m_answers.generic_string() + "\" call \"" TRN_TEST_PNEWS "\" -h \"%h\"";
@@ -11561,7 +11561,7 @@ void ArticleRevisionTest::SetUp()
     g_host_name = "example.test";
     m_env.expect_no_envars({"CANCELHEADER", "SUPERSEDEHEADER"});
     m_env.expect_env_repeatedly("CANCEL",
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
                                 "call "
 #endif
                                 "\"" TRN_TEST_PROCESS_TOOL "\" poster -h <\"%h\"");
@@ -11845,7 +11845,7 @@ void LegacyFollowupArticleTest::SetUp()
     FollowupArticleTest::SetUp();
     g_dot_dir = m_home.generic_string();
     const fs::path inews = fs::path{g_orig_dir} /
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
                            "inews.exe";
     const char separator = ';';
 #else
@@ -11857,7 +11857,7 @@ void LegacyFollowupArticleTest::SetUp()
     const std::string path = g_orig_dir + separator + (old_path ? old_path : "");
     m_env.expect_env_repeatedly("PATH", path.c_str());
     const std::string poster =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" handoff \"%h\"";
@@ -12425,7 +12425,7 @@ TEST_F(PipeSaveArticleTest, anUppercaseSavePipeUsesThePreferredShell)
 
     SCOPED_TRACE(do_interp(PIPE_SAVER));
     EXPECT_EQ(std::string{HEADER} + std::string{BODY}, receiver_text("posted"));
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     EXPECT_EQ("/c", receiver_text("shell-used"));
 #else
     EXPECT_EQ("-c", receiver_text("shell-used"));
@@ -12637,7 +12637,7 @@ TEST_F(ExtractSaveArticleTest, passesTheDetectedShellArchiveOffsetToTheConfigure
     constexpr std::string_view archive = "#!/bin/sh\necho controlled archive input\n";
     article(std::string{"Posted archive follows\n\n"} + std::string{archive});
     const std::string saver =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" article-saver \"%A\" %B \"shar source\" %a %C";
@@ -12656,7 +12656,7 @@ TEST_F(ExtractSaveArticleTest, passesTheDetectedShellArchiveOffsetToTheConfigure
 TEST_F(ExternalExtractTest, defaultCustomHandlerDeliversTheArticleInput)
 {
     const std::string source = source_bytes();
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     const std::string expected = source;
 #else
     const std::string expected = source.substr(source.find("\n\n") + 2);
@@ -12693,7 +12693,7 @@ INSTANTIATE_TEST_SUITE_P(Environment, ExtractOverrideTest,
                                          ExtractOverrideCase{"SharPrecedence", "UNSHAR", true, true}),
                          [](const testing::TestParamInfo<ExtractOverrideCase> &info) { return info.param.name; });
 
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
 TEST_F(ExternalExtractTest, defaultShellArchiveHandlerReportsUnsupported)
 {
     article(SHAR);
@@ -12795,7 +12795,7 @@ TEST_F(ViewArticleTest, reportsAnOrdinaryArticleWithoutInvokingAViewer)
 TEST_F(ViewArticleTest, selectsTheNextViewerWhenAMailcapTestCommandFails)
 {
     const std::string probe =
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" pager";
@@ -13082,7 +13082,7 @@ TEST_F(ArticleRevisionTest, theDefaultCancelCommandInvokesInewsWithTheControlDra
     const fs::path tools = m_output_dir / "tools";
     fs::create_directories(tools);
     const fs::path inews = tools /
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
                            "inews.exe";
     const char separator = ';';
 #else
@@ -13311,7 +13311,7 @@ TEST_P(EmailFollowupArticleTest, honorsTheRequestedEmailFollowupRoute)
 
     EXPECT_EQ(draft, receiver_text(fs::path{g_head_name}.filename().string().c_str()));
     EXPECT_FALSE(fs::exists(fs::path{g_priv_dir} / "posted"));
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     EXPECT_EQ(recipient + '\n', receiver_text("recipients"));
     EXPECT_THAT(receiver_text("mailed"), testing::HasSubstr(quote));
     EXPECT_EQ(draft + '\n', receiver_text("editor-input"));
@@ -13330,7 +13330,7 @@ INSTANTIATE_TEST_SUITE_P(
                     EmailFollowupCase{"ExplicitAddress", "desk@example.test", "", "desk@example.test"}),
     [](const testing::TestParamInfo<EmailFollowupCase> &info) { return info.param.name; });
 
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
 TEST_F(FollowupArticleTest, aFailedEmailFollowupRetainsTheDraftWithoutPostingNews)
 {
     article(BODY, std::string{NEWS_ARTICLE_HEADERS} + "Followup-To: poster\n");

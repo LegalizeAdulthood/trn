@@ -1,0 +1,57 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/shell.h>
+
+#include <boost/asio/io_context.hpp>
+#include <boost/process/v2/process.hpp>
+#include <boost/process/v2/stdio.hpp>
+#include <boost/system/system_error.hpp>
+
+#include <Windows.h>
+
+#include <cstddef>
+#include <filesystem>
+#include <string>
+#include <string_view>
+
+namespace process = boost::process::v2;
+
+int launch_shell(const char *shell_path, const std::string &command_text, ShellOutput output)
+{
+    const int length = MultiByteToWideChar(CP_ACP, 0, command_text.c_str(), -1, nullptr, 0);
+    if (length == 0)
+    {
+        return -1;
+    }
+    std::wstring command(static_cast<std::size_t>(length), L'\0');
+    if (MultiByteToWideChar(CP_ACP, 0, command_text.c_str(), -1, command.data(), length) == 0)
+    {
+        return -1;
+    }
+    command.pop_back();
+
+    const process::filesystem::path shell{std::filesystem::path{shell_path}.make_preferred().native()};
+    // cmd.exe interprets everything after /c as shell syntax.
+    const std::wstring command_line = L"\"" + shell.native() + L"\" /c " + command;
+    try
+    {
+        boost::asio::io_context context;
+        process::process_stdio  streams =
+            output == ShellOutput::DISCARD ? process::process_stdio{{}, nullptr, nullptr} : process::process_stdio{};
+        process::process child{context.get_executor(), shell, command_line.c_str(), streams};
+        return child.wait();
+    }
+    catch (const boost::system::system_error &)
+    {
+        return -1;
+    }
+}
+
+std::string quote_shell_filename(std::string_view filename)
+{
+    std::string quoted{"\""};
+    quoted += filename;
+    quoted += '"';
+    return quoted;
+}

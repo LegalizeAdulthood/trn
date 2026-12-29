@@ -1,3 +1,4 @@
+find_package(Boost CONFIG REQUIRED COMPONENTS process)
 find_package(strong_type CONFIG REQUIRED)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
@@ -12,6 +13,7 @@ add_library(config
     include/config/get_user_info.h
     include/config/msdos.h
     include/config/path_list.h
+    include/config/shell.h
     include/config/typedef.h
     cmake/config.h.in
     cmake/configure_trn.cmake
@@ -26,6 +28,8 @@ add_library(config
     cmake/get_user_info.lm.cpp.in
     cmake/get_user_info.pwd.cpp.in
     cmake/resolve_startup_account.cpp.in
+    cmake/shell.posix.cpp.in
+    cmake/shell.windows.cpp.in
     cmake/pipe_io.standard.h.in
     cmake/pipe_io.underscore.h.in
     cmake/string_case_compare.strings.h.in
@@ -37,6 +41,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/get_local_hostname.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/get_user_info.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/resolve_startup_account.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/shell.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/pipe_io.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/string_case_compare.h" ${STRING_CASE_COMPARE_SOURCES}
@@ -46,7 +51,7 @@ if(DEBUG)
 endif()
 target_include_directories(config PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/include" include)
 target_compile_definitions(config PUBLIC STRONG_HAS_FMT_FORMAT=0)
-target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE fmt::fmt ${LOCAL_HOSTNAME_LIBRARY})
+target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE Boost::process fmt::fmt ${LOCAL_HOSTNAME_LIBRARY})
 if(GET_USER_INFO_LIBRARIES)
     target_link_libraries(config PRIVATE ${GET_USER_INFO_LIBRARIES})
 endif()

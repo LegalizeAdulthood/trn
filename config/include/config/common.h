@@ -23,9 +23,6 @@
 #   include <sys/ioctl.h>
 # endif
 #endif
-#ifdef I_VFORK
-# include <vfork.h>
-#endif
 #include <fcntl.h>
 
 #ifdef I_TERMIOS
@@ -231,10 +228,6 @@ void report_assertion(const char *expr, const char *file, unsigned int line);
 // path to default editor
 #ifndef DEFAULT_EDITOR
 #   define DEFAULT_EDITOR "/usr/ucb/vi"
-#endif
-
-#ifndef HAS_VFORK
-#   define vfork fork
 #endif
 
 // *** end of the machine dependent stuff ***

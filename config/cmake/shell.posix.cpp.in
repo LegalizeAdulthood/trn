@@ -1,0 +1,69 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/shell.h>
+
+#include <boost/asio/io_context.hpp>
+#include <boost/process/v2/process.hpp>
+#include <boost/process/v2/stdio.hpp>
+
+#include <csignal>
+#include <string>
+#include <string_view>
+#include <sys/wait.h>
+#include <vector>
+
+namespace process = boost::process::v2;
+
+int launch_shell(const char *shell_path, const std::string &command_text, ShellOutput output)
+{
+    boost::asio::io_context          context;
+    process::posix::default_launcher launcher;
+    process::process_stdio           streams =
+        output == ShellOutput::DISCARD ? process::process_stdio{{}, nullptr, nullptr} : process::process_stdio{};
+    std::vector<std::string> args;
+    if (!command_text.empty())
+    {
+        args = {"-c", command_text};
+    }
+
+    process::error_code error;
+    process::process    child =
+        launcher(context.get_executor(), error, process::filesystem::path{shell_path}, args, streams);
+    if (error)
+    {
+        return launcher.pid > 0 ? 127 : -1;
+    }
+
+    using SignalHandler = void (*)(int);
+    const SignalHandler interrupt_handler = std::signal(SIGINT, SIG_IGN);
+    const SignalHandler quit_handler = std::signal(SIGQUIT, SIG_IGN);
+    child.wait(error);
+    if (quit_handler != SIG_ERR)
+    {
+        std::signal(SIGQUIT, quit_handler);
+    }
+    if (interrupt_handler != SIG_ERR)
+    {
+        std::signal(SIGINT, interrupt_handler);
+    }
+    return error ? -1 : WEXITSTATUS(child.native_exit_code());
+}
+
+std::string quote_shell_filename(std::string_view filename)
+{
+    std::string quoted{"'"};
+    for (const char ch : filename)
+    {
+        if (ch == '\'')
+        {
+            quoted += "'\\''";
+        }
+        else
+        {
+            quoted += ch;
+        }
+    }
+    quoted += '\'';
+    return quoted;
+}

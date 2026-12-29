@@ -730,7 +730,7 @@ TEST_F(InterpolatorTest, indentString)
 
 TEST_F(InterpolatorTest, doShellPassesQuotecharsFromIndentString)
 {
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     EXPECT_EQ(0, do_shell(SH, "if not defined QUOTECHARS exit 1"));
     EXPECT_EQ(">", get_env_var("QUOTECHARS"));
 #else

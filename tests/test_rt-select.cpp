@@ -1489,7 +1489,7 @@ void SelectorShellTest::TearDown()
 
 std::string SelectorShellTest::shell_command(bool output, bool fail) const
 {
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     return std::string(output ? "type shell-input & " : "") + "cd > shell-cwd" + (fail ? " & exit 7" : "");
 #else
     return std::string(output ? "cat shell-input; " : "") + "pwd > shell-cwd" + (fail ? "; exit 7" : "");
@@ -1537,7 +1537,7 @@ void SelectorShellTest::expect_selector_preserved()
 
 void SelectorShellTest::expect_one_shell()
 {
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
     constexpr std::string_view role = "/c";
 #else
     constexpr std::string_view role = "-c";
@@ -1658,7 +1658,7 @@ protected:
 
     std::filesystem::path m_kill_file;
     const std::string     m_editor{
-#ifdef USE_SPAWN_SHELL
+#ifdef _WIN32
         "call "
 #endif
         "\"" TRN_TEST_PROCESS_TOOL "\" kill-editor"};
