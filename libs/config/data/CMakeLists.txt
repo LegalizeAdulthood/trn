@@ -162,6 +162,18 @@ source_group("CMake Templates" REGULAR_EXPRESSION ".*\\.in$")
 source_group("Data Files" REGULAR_EXPRESSION "${CMAKE_CURRENT_BINARY_DIR}/.*")
 target_folder(data "Libraries")
 
+foreach(helper IN ITEMS ${trn_public_helper_outputs}
+        "${trn_pnews_support_output}" "${trn_rnmail_support_output}")
+    if(NOT helper STREQUAL "")
+        trn_install_action(trn_back_up_installed "${helper}" "${CMAKE_INSTALL_BINDIR}")
+    endif()
+endforeach()
+foreach(helper IN ITEMS "${trn_speller_output}" "${trn_speller_support_output}"
+        "${trn_pnews_header_output}" "${CMAKE_CURRENT_BINARY_DIR}/newsnews")
+    if(NOT helper STREQUAL "")
+        trn_install_action(trn_back_up_installed "${helper}" "${trn_private_lib_install_dir}")
+    endif()
+endforeach()
 install(PROGRAMS ${trn_public_helper_outputs} DESTINATION "${CMAKE_INSTALL_BINDIR}")
 if(trn_pnews_support_output)
     install(FILES "${trn_pnews_support_output}" DESTINATION "${CMAKE_INSTALL_BINDIR}")
@@ -194,6 +206,8 @@ endif()
 install(FILES
     ${trn_private_data_outputs}
     DESTINATION "${trn_private_lib_install_dir}")
+trn_install_action(trn_back_up_installed "${PROJECT_SOURCE_DIR}/HelpFiles"
+    "${trn_private_lib_install_dir}")
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/HelpFiles"
     DESTINATION "${trn_private_lib_install_dir}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/environment"

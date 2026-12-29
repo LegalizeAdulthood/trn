@@ -25,6 +25,7 @@ source_group("Markdown Files" FILES
     "${PROJECT_SOURCE_DIR}/docs/StructureFunctions.md"
 )
 target_link_libraries(trn PUBLIC libtrn)
+trn_install_action(trn_back_up_installed "$<TARGET_FILE:trn>" "${CMAKE_INSTALL_BINDIR}")
 install(TARGETS trn DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES
     "${PROJECT_SOURCE_DIR}/man/trn.1"

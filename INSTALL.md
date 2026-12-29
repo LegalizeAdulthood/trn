@@ -232,6 +232,9 @@ site edits to `INIT` and `access.def` and writes differing defaults beside
 them as `INIT.new` and `access.def.new`. Review those files for changes to
 merge into your site configuration.
 
+An upgrade keeps `.old` backups of replaced commands, selected posting
+helpers, and the previous `HelpFiles` directory.
+
 The supported POSIX runtime layout is:
 
 - `${prefix}/${bindir}`: `trn`, `inews`, `nntplist`, `trn-artchk`,
