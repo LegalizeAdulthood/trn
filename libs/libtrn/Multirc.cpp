@@ -244,18 +244,31 @@ bool Multirc::use_multirc()
     reserve_newsgroup_data(this);
     for (Newsrc *rp = m_first; rp; rp = rp->next)
     {
-        if ((rp->data_source->m_flags & DF_UNAVAILABLE) || !lock_newsrc(rp) //
-            || !rp->data_source->open() || !open_newsrc(rp))
+        NewsrcOpenResult result = NewsrcOpenResult::FAILED;
+        if (!(rp->data_source->m_flags & DF_UNAVAILABLE) && lock_newsrc(rp) && rp->data_source->open())
         {
-            unlock_newsrc(rp);
-            had_trouble = true;
+            result = open_newsrc(rp);
         }
-        else
+        if (result == NewsrcOpenResult::OPENED)
         {
             rp->data_source->m_flags |= DF_ACTIVE;
             rp->flags |= RF_ACTIVE;
             had_success = true;
+            continue;
         }
+        unlock_newsrc(rp);
+        if (result == NewsrcOpenResult::BACKUP_FAILED)
+        {
+            for (Newsrc *opened = m_first; opened != rp; opened = opened->next)
+            {
+                if (opened->flags & RF_ACTIVE)
+                {
+                    unlock_newsrc(opened);
+                }
+            }
+            finalize(1);
+        }
+        had_trouble = true;
     }
     if (had_trouble)
     {

@@ -18,7 +18,15 @@ inline constexpr std::size_t NEWSGROUP_DATA_RESERVE_SLACK = 4096;
 
 void ensure_newsgroup_data_capacity(std::size_t count);
 void unlock_newsrc(Newsrc *rp);
-bool open_newsrc(Newsrc *rp);
+
+enum class NewsrcOpenResult
+{
+    FAILED,
+    OPENED,
+    BACKUP_FAILED
+};
+
+NewsrcOpenResult open_newsrc(Newsrc *rp);
 
 void        parse_rcline(NewsgroupData *np);
 char        command_char(std::string_view command);

@@ -6,10 +6,12 @@
 #include <support/MockNNTPConnection.h>
 #include <tests/test_config.h>
 
+#include <config/terminal_mode.h>
 #include <trn/datasrc.h>
 #include <trn/final.h>
 #include <trn/hash.h>
 #include <trn/init.h>
+#include <trn/intrp.h>
 #include <trn/last.h>
 #include <trn/ngdata.h>
 #include <trn/rt-page.h>
@@ -543,6 +545,37 @@ TEST_F(NewsrcRotationTest, useMultircRejectsLockHeldByThisProcess)
     EXPECT_NE(std::string::npos, output.find("locked by process 2468 on host test-host.\n"));
     EXPECT_NE(std::string::npos, output.find("Hey, that *my* pid!"));
 #endif
+}
+
+TEST_F(NewsrcRotationTest, backupFailureStopsActivationBeforeTheNextNewsrc)
+{
+    const fs::path active_path = m_output_dir / "active";
+    std::ofstream{active_path} << "comp.lang.apl 0000000003 0000000001 y\n";
+    m_data_source.m_news_id = active_path.generic_string();
+    Newsrc first = make_newsrc();
+    first.flags = RF_NONE;
+    Newsrc next = make_newsrc();
+    next.name = m_output_dir / "next.newsrc";
+    next.flags = RF_NONE;
+    first.next = &next;
+    Multirc catalog{};
+    catalog.m_first = &first;
+    std::ofstream{first.name} << "comp.lang.apl: 1\n";
+    ASSERT_TRUE(fs::create_directory(first.old_name));
+    std::ofstream{first.old_name / "keep"} << "block replacement";
+
+    EXPECT_EXIT(
+        {
+            g_bizarre = false;
+            g_tmp_dir = m_output_dir.generic_string();
+            g_head_name.clear();
+            catalog.use_multirc();
+        },
+        testing::ExitedWithCode(1), "Can't copy backup");
+
+    EXPECT_EQ((std::vector<std::string>{"comp.lang.apl: 1"}), read_lines(first.name));
+    EXPECT_FALSE(fs::exists(first.name.generic_string() + ".LOCK"));
+    EXPECT_FALSE(fs::exists(next.name));
 }
 
 TEST_F(NewsrcRotationTest, useMultircReadsLongOptionsLine)

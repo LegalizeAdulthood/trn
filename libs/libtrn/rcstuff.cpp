@@ -433,7 +433,7 @@ static bool newsrc_backup_has_data(const fs::path &filename)
     return stat(filename.string().c_str(), &backup_stat) >= 0 && backup_stat.st_size > 0;
 }
 
-bool open_newsrc(Newsrc *rp)
+NewsrcOpenResult open_newsrc(Newsrc *rp)
 {
     // make sure the .newsrc file exists
 
@@ -453,7 +453,7 @@ bool open_newsrc(Newsrc *rp)
     {
         fmt::print("\nCan't open {}.\n", rp->name.generic_string());
         term_down(2);
-        return false;
+        return NewsrcOpenResult::FAILED;
     }
     if (created)
     {
@@ -492,7 +492,8 @@ bool open_newsrc(Newsrc *rp)
         if (stat_stream(rcfp, newsrc_stat) < 0)
         {
             std::perror(rp->name.string().c_str());
-            return false;
+            std::fclose(rcfp);
+            return NewsrcOpenResult::FAILED;
         }
         if (newsrc_stat.st_size == 0 && newsrc_backup_has_data(rp->old_name))
         {
@@ -500,13 +501,14 @@ bool open_newsrc(Newsrc *rp)
                        rp->old_name.generic_string());
             fmt::print("Either recover your newsrc or else remove the backup copy.\n");
             term_down(2);
-            return false;
+            std::fclose(rcfp);
+            return NewsrcOpenResult::FAILED;
         }
         if (!rp->refresh_backup())
         {
-            fmt::print("Can't copy backup ({}) from .newsrc ({})\n", rp->old_name.string(), rp->name.string());
-            finalize(1);
-            return false;
+            fmt::print(stderr, "Can't copy backup ({}) from .newsrc ({})\n", rp->old_name.string(), rp->name.string());
+            std::fclose(rcfp);
+            return NewsrcOpenResult::BACKUP_FAILED;
         }
     }
 
@@ -627,7 +629,7 @@ bool open_newsrc(Newsrc *rp)
     {
         cleanup_newsrc(rp);
     }
-    return true;
+    return NewsrcOpenResult::OPENED;
 }
 
 void parse_rcline(NewsgroupData *np)
