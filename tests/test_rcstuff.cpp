@@ -123,6 +123,8 @@ protected:
         m_old_erase_screen = g_erase_screen;
         m_old_tc_lines = g_tc_LINES;
         m_old_tc_cols = g_tc_COLS;
+        m_old_tc_cr = g_tc_CR;
+        m_old_tc_ce = g_tc_CE;
         m_old_tc_so = g_tc_SO;
         m_old_tc_se = g_tc_SE;
         m_old_tc_am = g_tc_AM;
@@ -177,6 +179,8 @@ protected:
         g_erase_screen = false;
         g_tc_LINES = 200;
         g_tc_COLS = 200;
+        g_tc_CR = "";
+        g_tc_CE = "";
         g_tc_SO = m_empty_tc_so;
         g_tc_SE = m_empty_tc_se;
         g_tc_AM = false;
@@ -246,6 +250,8 @@ protected:
         g_erase_screen = m_old_erase_screen;
         g_tc_LINES = m_old_tc_lines;
         g_tc_COLS = m_old_tc_cols;
+        g_tc_CR = m_old_tc_cr;
+        g_tc_CE = m_old_tc_ce;
         g_tc_SO = m_old_tc_so;
         g_tc_SE = m_old_tc_se;
         g_tc_AM = m_old_tc_am;
@@ -324,6 +330,8 @@ protected:
     bool                         m_old_erase_screen{};
     int                          m_old_tc_lines{};
     int                          m_old_tc_cols{};
+    std::string_view                                         m_old_tc_cr;
+    std::string_view                                         m_old_tc_ce;
     std::string_view             m_old_tc_so;
     std::string_view             m_old_tc_se;
     bool                         m_old_tc_am{};
@@ -535,9 +543,6 @@ TEST_F(NewsrcRotationTest, useMultircDoesNotCreateTheMissingTargetOfAnExistingNe
 
 TEST_F(NewsrcRotationTest, useMultircRejectsLockHeldByThisProcess)
 {
-#ifndef CHECK_NEWSRC_LOCK_PROCESS
-    GTEST_SKIP() << "newsrc lock process checks are not available";
-#else
     const fs::path active_path = m_output_dir / "active";
     std::ofstream{active_path} << "comp.lang.apl 0000000003 0000000001 y\n";
     m_data_source.m_news_id = active_path.generic_string();
@@ -548,7 +553,7 @@ TEST_F(NewsrcRotationTest, useMultircRejectsLockHeldByThisProcess)
     newsrc.flags = RF_NONE;
     std::ofstream{newsrc.name} << "comp.lang.apl: 1\n";
     const fs::path lock_path{newsrc.name.generic_string() + ".LOCK"};
-    std::ofstream{lock_path} << "  " << g_our_pid << "junk\n" << g_local_host << '\n';
+    std::ofstream{lock_path} << "  " << g_our_pid << "  \n" << g_local_host << '\n';
 
     g_pushback.push('\n');
     testing::internal::CaptureStdout();
@@ -559,7 +564,44 @@ TEST_F(NewsrcRotationTest, useMultircRejectsLockHeldByThisProcess)
     EXPECT_FALSE(fs::exists(lock_path));
     EXPECT_NE(std::string::npos, output.find("locked by process 2468 on host test-host.\n"));
     EXPECT_NE(std::string::npos, output.find("Hey, that *my* pid!"));
-#endif
+}
+
+TEST_F(NewsrcRotationTest, foreignLockStopsActivationAndKeepsTheLockFile)
+{
+    Newsrc newsrc = make_newsrc();
+    newsrc.flags = RF_NONE;
+    Multirc catalog{};
+    catalog.m_first = &newsrc;
+    const fs::path lock_path{newsrc.name.generic_string() + ".LOCK"};
+    std::ofstream{lock_path} << "9100\nforeign-host\n";
+
+    EXPECT_EXIT(
+        {
+            g_bizarre = false;
+            g_tmp_dir = m_output_dir.generic_string();
+            g_head_name.clear();
+            catalog.use_multirc();
+        },
+        testing::ExitedWithCode(0), ".*");
+
+    EXPECT_EQ((std::vector<std::string>{"9100", "foreign-host"}), read_lines(lock_path));
+    EXPECT_FALSE(fs::exists(newsrc.name));
+}
+
+TEST_F(NewsrcRotationTest, invalidPidKeepsTheLockFile)
+{
+    Newsrc newsrc = make_newsrc();
+    newsrc.flags = RF_NONE;
+    Multirc catalog{};
+    catalog.m_first = &newsrc;
+    const fs::path lock_path{newsrc.name.generic_string() + ".LOCK"};
+    std::ofstream{lock_path} << g_our_pid << "junk\n" << g_local_host << '\n';
+    g_pushback.push('\n');
+
+    const bool opened = catalog.use_multirc();
+
+    EXPECT_FALSE(opened);
+    EXPECT_EQ((std::vector<std::string>{std::to_string(g_our_pid) + "junk", g_local_host}), read_lines(lock_path));
 }
 
 TEST_F(NewsrcRotationTest, backupFailureStopsActivationBeforeTheNextNewsrc)

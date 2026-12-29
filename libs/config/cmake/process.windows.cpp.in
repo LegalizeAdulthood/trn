@@ -3,17 +3,73 @@
 
 #include <config/process.h>
 
+#include <Windows.h>
+
+// tlhelp32.h requires Windows.h.
 #include <io.h>
+#include <memory>
 #include <process.h>
+#include <tlhelp32.h>
 
 long get_process_id() noexcept
 {
     return static_cast<long>(_getpid());
 }
 
-bool can_signal_process(long) noexcept
+static ProcessState check_process_snapshot(DWORD pid) noexcept
 {
-    return false;
+    const HANDLE raw_snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (raw_snapshot == INVALID_HANDLE_VALUE)
+    {
+        return ProcessState::UNKNOWN;
+    }
+    const std::unique_ptr<void, decltype(&CloseHandle)> snapshot{raw_snapshot, CloseHandle};
+    PROCESSENTRY32W                                     entry{};
+    entry.dwSize = sizeof(entry);
+    if (!Process32FirstW(snapshot.get(), &entry))
+    {
+        return ProcessState::UNKNOWN;
+    }
+    do
+    {
+        if (entry.th32ProcessID == pid)
+        {
+            return ProcessState::UNKNOWN;
+        }
+    } while (Process32NextW(snapshot.get(), &entry));
+    return GetLastError() == ERROR_NO_MORE_FILES ? ProcessState::NOT_RUNNING : ProcessState::UNKNOWN;
+}
+
+ProcessState get_process_state(long pid) noexcept
+{
+    if (pid <= 0)
+    {
+        return ProcessState::UNKNOWN;
+    }
+    const DWORD  process_id = static_cast<DWORD>(pid);
+    const HANDLE handle = OpenProcess(SYNCHRONIZE, FALSE, process_id);
+    if (handle == nullptr)
+    {
+        switch (GetLastError())
+        {
+        case ERROR_ACCESS_DENIED:
+            return ProcessState::ACCESS_DENIED;
+        case ERROR_INVALID_PARAMETER:
+            return check_process_snapshot(process_id);
+        default:
+            return ProcessState::UNKNOWN;
+        }
+    }
+    const std::unique_ptr<void, decltype(&CloseHandle)> process{handle, CloseHandle};
+    switch (WaitForSingleObject(process.get(), 0))
+    {
+    case WAIT_TIMEOUT:
+        return ProcessState::RUNNING;
+    case WAIT_OBJECT_0:
+        return ProcessState::NOT_RUNNING;
+    default:
+        return ProcessState::UNKNOWN;
+    }
 }
 
 void signal_process_group(int) noexcept

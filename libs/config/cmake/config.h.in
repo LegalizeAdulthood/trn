@@ -430,12 +430,6 @@
 // Both terminal backends provide input polling.
 #define PENDING
 
-// CHECK_NEWSRC_LOCK_PROCESS:
-//      This symbol, if defined, indicates that stale newsrc locks can be
-//      checked against live process IDs.
-//
-#cmakedefine CHECK_NEWSRC_LOCK_PROCESS
-
 // SET_ARTICLE_TEMP_FILE_PERMISSIONS:
 //      This symbol, if defined, indicates that fetched article temporary
 //      files should be made private with file permissions.

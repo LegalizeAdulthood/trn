@@ -3,6 +3,8 @@
 
 #include <config/process.h>
 
+#include <cerrno>
+#include <limits>
 #include <signal.h>
 #include <unistd.h>
 
@@ -11,9 +13,25 @@ long get_process_id() noexcept
     return static_cast<long>(getpid());
 }
 
-bool can_signal_process(long pid) noexcept
+ProcessState get_process_state(long pid) noexcept
 {
-    return kill(static_cast<pid_t>(pid), 0) == 0;
+    if (pid <= 0 || pid > std::numeric_limits<pid_t>::max())
+    {
+        return ProcessState::UNKNOWN;
+    }
+    if (kill(static_cast<pid_t>(pid), 0) == 0)
+    {
+        return ProcessState::RUNNING;
+    }
+    switch (errno)
+    {
+    case ESRCH:
+        return ProcessState::NOT_RUNNING;
+    case EPERM:
+        return ProcessState::ACCESS_DENIED;
+    default:
+        return ProcessState::UNKNOWN;
+    }
 }
 
 void signal_process_group(int signal) noexcept

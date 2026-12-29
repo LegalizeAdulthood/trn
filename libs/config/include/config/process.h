@@ -5,7 +5,15 @@
 
 #include <string_view>
 
+enum class ProcessState
+{
+    RUNNING,
+    NOT_RUNNING,
+    ACCESS_DENIED,
+    UNKNOWN
+};
+
 long get_process_id() noexcept;
-bool can_signal_process(long pid) noexcept;
+ProcessState get_process_state(long pid) noexcept;
 void signal_process_group(int signal) noexcept;
 void write_signal_message(std::string_view message) noexcept;

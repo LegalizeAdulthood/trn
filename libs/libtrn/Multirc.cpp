@@ -27,13 +27,13 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
 #include <string>
-#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -105,28 +105,43 @@ static bool lock_newsrc(Newsrc *rp)
         rp->lock_name += ".LOCK";
     }
 
-    std::string runninghost;
-    if (std::FILE *fp = std::fopen(rp->lock_name.string().c_str(), "r"))
+    const std::string lock_path = rp->lock_name.string();
+    std::string       runninghost;
+    if (std::FILE *fp = std::fopen(lock_path.c_str(), "r"))
     {
         const std::string pid_line = get_a_line(fp);
-        if (!pid_line.empty())
-        {
-            std::string_view                       pid_text{pid_line};
-            const std::string_view::const_iterator pid_text_start = std::find_if_not(
-                pid_text.begin(), pid_text.end(), [](char ch) { return std::isspace(static_cast<unsigned char>(ch)); });
-            pid_text.remove_prefix(static_cast<std::size_t>(pid_text_start - pid_text.begin()));
-            (void) std::from_chars(pid_text.data(), pid_text.data() + pid_text.size(), processnum);
-            runninghost = get_a_line(fp);
-            if (!runninghost.empty() && runninghost.back() == '\n')
-            {
-                runninghost.pop_back();
-            }
-        }
+        const char *const pid_end = pid_line.data() + pid_line.size();
+        const char *const pid_begin =
+            std::find_if_not(pid_line.data(), pid_end, [](unsigned char ch) { return std::isspace(ch); });
+        const std::from_chars_result pid = std::from_chars(pid_begin, pid_end, processnum);
+        runninghost = get_a_line(fp);
+        const bool valid_pid = !std::ferror(fp) && pid.ec == std::errc{} && processnum > 0 &&
+                               std::all_of(pid.ptr, pid_end, [](unsigned char ch) { return std::isspace(ch); });
         std::fclose(fp);
+        if (!valid_pid)
+        {
+            fmt::print("Can't read a valid process ID from {}\n", rp->lock_name.generic_string());
+            rp->lock_name.clear();
+            return false;
+        }
+        if (!runninghost.empty() && runninghost.back() == '\n')
+        {
+            runninghost.pop_back();
+        }
+    }
+    else
+    {
+        const int       open_error = errno;
+        std::error_code error;
+        if (open_error != ENOENT || fs::symlink_status(rp->lock_name, error).type() != fs::file_type::not_found)
+        {
+            fmt::print("Can't read {}\n", rp->lock_name.generic_string());
+            rp->lock_name.clear();
+            return false;
+        }
     }
     if (processnum)
     {
-#ifdef CHECK_NEWSRC_LOCK_PROCESS
         if (g_verbose)
         {
             fmt::print("\nThe requested newsrc is locked by process {} on host {}.\n", processnum, runninghost);
@@ -156,6 +171,7 @@ static bool lock_newsrc(Newsrc *rp)
             {
                 reset_tty();
             }
+            rp->lock_name.clear();
             finalize(0);
         }
         if (processnum == g_our_pid)
@@ -173,7 +189,8 @@ static bool lock_newsrc(Newsrc *rp)
             term_down(2);
             return false;
         }
-        if (!can_signal_process(processnum))
+        const ProcessState state = get_process_state(processnum);
+        if (state == ProcessState::NOT_RUNNING)
         {
             // Process is apparently gone
             std::this_thread::sleep_for(std::chrono::seconds{2});
@@ -207,9 +224,9 @@ static bool lock_newsrc(Newsrc *rp)
         {
             if (g_verbose)
             {
-                fmt::print("\n"
-                           "It looks like that process still exists.  To override this, remove\n"
-                           "the lock file: {}\n",
+                fmt::print("\n{}  To override this, remove the lock file: {}\n",
+                           state == ProcessState::RUNNING ? "It looks like that process still exists."
+                                                          : "Couldn't confirm that the lock owner has exited.",
                            rp->lock_name.generic_string());
             }
             else
@@ -221,11 +238,11 @@ static bool lock_newsrc(Newsrc *rp)
             {
                 reset_tty();
             }
+            rp->lock_name.clear();
             finalize(0);
         }
-#endif
     }
-    std::FILE *fp = std::fopen(rp->lock_name.string().c_str(), "w");
+    std::FILE *fp = std::fopen(lock_path.c_str(), "w");
     if (fp == nullptr)
     {
         fmt::print("Can't create {}\n", rp->lock_name.generic_string());
