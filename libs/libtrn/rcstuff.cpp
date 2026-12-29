@@ -42,6 +42,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <cstddef>
@@ -436,16 +437,26 @@ bool open_newsrc(Newsrc *rp)
 {
     // make sure the .newsrc file exists
 
-    std::FILE *rcfp = std::fopen(rp->name.string().c_str(), "r");
+    const std::string newsrc_path = rp->name.string();
+    std::FILE        *rcfp = std::fopen(newsrc_path.c_str(), "r");
+    bool              created{};
+    if (rcfp == nullptr && errno == ENOENT)
+    {
+        rcfp = std::fopen(newsrc_path.c_str(), "w+x");
+        created = rcfp != nullptr;
+        if (!created && errno == EEXIST)
+        {
+            rcfp = std::fopen(newsrc_path.c_str(), "r");
+        }
+    }
     if (rcfp == nullptr)
     {
-        rcfp = std::fopen(rp->name.string().c_str(), "w+");
-        if (rcfp == nullptr)
-        {
-            fmt::print("\nCan't create {}.\n", rp->name.generic_string());
-            term_down(2);
-            return false;
-        }
+        fmt::print("\nCan't open {}.\n", rp->name.generic_string());
+        term_down(2);
+        return false;
+    }
+    if (created)
+    {
         constexpr std::string_view subscriptions{SUBSCRIPTIONS};
         if ((rp->data_source->m_flags & DF_REMOTE) //
             && nntp_list("SUBSCRIPTIONS", "") == 1)

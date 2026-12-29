@@ -479,6 +479,32 @@ TEST_F(NewsrcRotationTest, useMultircRefreshesBackupFile)
     EXPECT_FALSE(fs::exists(lock_path));
 }
 
+#ifndef _WIN32
+TEST_F(NewsrcRotationTest, useMultircDoesNotCreateTheMissingTargetOfAnExistingNewsrc)
+{
+    const fs::path active_path = m_output_dir / "active";
+    std::ofstream{active_path} << "comp.lang.apl 0000000003 0000000001 y\n";
+    m_data_source.m_news_id = active_path.generic_string();
+    Newsrc newsrc = make_newsrc();
+    newsrc.flags = RF_NONE;
+    Multirc multirc{};
+    multirc.m_first = &newsrc;
+    const fs::path missing = m_output_dir / "missing-target";
+    fs::create_symlink(missing, newsrc.name);
+    g_pushback.push('\n');
+
+    const bool opened = multirc.use_multirc();
+
+    EXPECT_FALSE(opened);
+    EXPECT_FALSE(fs::exists(missing));
+
+    if (opened)
+    {
+        unuse_multirc(&multirc);
+    }
+}
+#endif
+
 TEST_F(NewsrcRotationTest, useMultircRejectsLockHeldByThisProcess)
 {
 #ifndef CHECK_NEWSRC_LOCK_PROCESS
