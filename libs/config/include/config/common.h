@@ -185,8 +185,6 @@ void report_assertion(const char *expr, const char *file, unsigned int line);
     } while (false)
 #endif
 
-#define TC_SIZE 512 // capacity for termcap strings
-
 #define MIN_DIST 7 // Maximum error count for acceptable match
 
 /* Additional ideas:

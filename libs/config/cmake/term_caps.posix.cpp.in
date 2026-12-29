@@ -1,0 +1,137 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/term_caps.h>
+
+#include <config/env.h>
+
+#include <array>
+#include <sys/ioctl.h>
+#include <termcap.h>
+#include <unistd.h>
+
+#ifdef u3b2
+#undef TIOCGWINSZ
+#endif
+
+namespace
+{
+
+const char *get_term_string(const char *key)
+{
+    char       *area{};
+    const char *value = tgetstr(key, &area);
+    return value ? value : "";
+}
+
+} // namespace
+
+TermCapsStatus load_term_caps(TermCaps &caps)
+{
+    const std::string             term = get_env_var("TERM", "dumb");
+    constexpr std::size_t         buffer_size = 1024;
+    std::array<char, buffer_size> buffer{};
+    const int                     status = tgetent(buffer.data(), term.c_str());
+    if (status < 1)
+    {
+        return status == 0 ? TermCapsStatus::NO_ENTRY : TermCapsStatus::NO_DATABASE;
+    }
+
+    caps.pad_char = *get_term_string("pc");
+    caps.backspace = "\b";
+    if (!tgetflag("bs"))
+    {
+        caps.backspace = get_term_string("bc");
+        if (caps.backspace.empty())
+        {
+            caps.backspace = get_term_string("le");
+            if (caps.backspace.empty())
+            {
+                caps.backspace = "\b";
+            }
+        }
+    }
+    caps.up = get_term_string("up");
+    caps.clear_screen = get_term_string("cl");
+    caps.erase_eol = get_term_string("ce");
+    caps.enter_display = get_term_string("ti");
+    caps.exit_display = get_term_string("te");
+    caps.enter_keypad = get_term_string("ks");
+    caps.exit_keypad = get_term_string("ke");
+    caps.home = get_term_string("ho");
+    caps.insert_line = get_term_string("al");
+    caps.motion = get_term_string("cm");
+    caps.clear_rest = get_term_string("cd");
+    if (caps.erase_eol.empty())
+    {
+        caps.erase_eol = caps.clear_rest;
+    }
+    caps.standout_start = get_term_string("so");
+    caps.standout_end = get_term_string("se");
+    const bool standout_glitch = tgetnum("sg") > 0;
+    caps.underline_start = get_term_string("us");
+    caps.underline_end = get_term_string("ue");
+    caps.underline_glitch = tgetnum("ug") > 0;
+    caps.underline_char = caps.underline_start.empty() ? get_term_string("uc") : "";
+    if (caps.underline_start.empty() && caps.underline_char.empty())
+    {
+        caps.underline_start = caps.standout_start;
+        caps.underline_end = caps.standout_end;
+        caps.underline_glitch = standout_glitch;
+    }
+
+    caps.lines = tgetnum("li");
+    caps.columns = tgetnum("co");
+#ifdef TIOCGWINSZ
+    struct winsize size{};
+    if (ioctl(STDIN_FILENO, TIOCGWINSZ, &size) >= 0 && size.ws_row > 0 && size.ws_col > 0)
+    {
+        caps.lines = size.ws_row;
+        caps.columns = size.ws_col;
+    }
+#endif
+
+    caps.auto_margin = tgetflag("am");
+    caps.newline_glitch = tgetflag("xn");
+    caps.bell = get_term_string("vb");
+    if (caps.bell.empty())
+    {
+        caps.bell = "\007";
+    }
+    caps.carriage_return = get_term_string("cr");
+    if (caps.carriage_return.empty())
+    {
+        caps.carriage_return = tgetflag("nc") && !caps.up.empty() ? caps.up + '\r' : "\r";
+    }
+#ifdef TIOCGWINSZ
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) >= 0)
+    {
+        if (size.ws_row > 0)
+        {
+            caps.lines = size.ws_row;
+        }
+        if (size.ws_col > 0)
+        {
+            caps.columns = size.ws_col;
+        }
+    }
+#endif
+    return TermCapsStatus::LOADED;
+}
+
+TermArrowKeys term_arrow_keys()
+{
+    return {get_term_string("ku"), get_term_string("kd"), get_term_string("kl"), get_term_string("kr")};
+}
+
+std::string tgoto_string(std::string_view sequence, int x, int y)
+{
+    const std::string format{sequence};
+    const char       *result = tgoto(format.c_str(), x, y);
+    return result ? result : "";
+}
+
+void put_term_sequence(const char *sequence, int lines, int (*output)(int))
+{
+    tputs(sequence, lines, output);
+}

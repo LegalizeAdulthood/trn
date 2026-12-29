@@ -8,6 +8,7 @@
 
 #include <config/common.h>
 #include <config/env.h>
+#include <config/term_caps.h>
 #include <config/terminal_input.h>
 #include <trn/art.h>
 #include <trn/cache.h>
@@ -30,7 +31,6 @@
 #include <util/util2.h>
 
 #include <fmt/format.h>
-#include <fmt/printf.h>
 
 #include <algorithm>
 #include <cctype>
@@ -51,7 +51,7 @@
 #undef  USETITE         // use terminal init/exit sequences (not recommended)
 #undef  USEKSKE         // use keypad start/end sequences
 
-#if defined(USE_BUILTIN_TERMINAL_CAPABILITIES) && !defined(I_TERMIOS)
+#if defined(_WIN32) && !defined(I_TERMIOS)
 #ifndef B19200
 #define B19200 19200
 #endif
@@ -162,10 +162,7 @@ static const char *s_tc_TI{}; // initialize terminal
 static const char *s_tc_TE{}; // reset terminal
 static const char *s_tc_KS{}; // enter `keypad transmit' mode
 static const char *s_tc_KE{}; // exit `keypad transmit' mode
-static char  s_tc_PC{}; // pad character for use by tputs()
-#ifndef USE_BUILTIN_TERMINAL_CAPABILITIES
-static std::string s_tc_CR_fallback;
-#endif
+static TermCaps    s_term_caps;
 #ifdef _POSIX_SOURCE
 static speed_t s_out_speed{}; // terminal output speed,
 #else
@@ -228,9 +225,6 @@ enum
 InputPushback      g_pushback;
 static const char *s_read_err{"rn read error"};
 
-#ifndef USE_BUILTIN_TERMINAL_CAPABILITIES
-static char s_termcap_area[TC_SIZE]; // area for "compiled" termcap strings
-#endif
 static KeyMap *s_top_map{};
 static int     s_left_cost{};
 static int     s_up_cost{};
@@ -263,14 +257,14 @@ void term_init()
     g_erase_char = g_tty.c_cc[VERASE]; // for finish_command()
     g_kill_char = g_tty.c_cc[VKILL];   // for finish_command()
 #else // !I_TERMIOS
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
+#ifdef _WIN32
     s_out_speed = B19200;
     g_erase_char = '\b';
     g_kill_char = Ctl('u');
     g_tc_GT = true;
 #else
     ..."Don't know how to initialize the terminal!"
-#endif // !USE_BUILTIN_TERMINAL_CAPABILITIES
+#endif // !_WIN32
 #endif // !I_TERMIOS
 
     // The following could be a table but I can't be sure that there isn't
@@ -304,166 +298,44 @@ void term_init()
     }                               // don't want to know about it!
 }
 
-#ifdef HAS_TERMLIB
-#ifndef USE_BUILTIN_TERMINAL_CAPABILITIES
-// guarantee capability pointer != nullptr
-// (I believe terminfo will ignore the &tmpaddr argument.)
-inline const char *Tgetstr(const char *key)
-{
-    char *tmpaddr{};
-    char *temp = tgetstr(key, &tmpaddr);
-    return temp ? temp : "";
-}
-#endif
-#endif
-
 // set terminal characteristics
 
-void term_set(TermCapScratchBuffer &tcbuf)
+void term_set()
 {
-    char* tmpaddr;                      // must not be register
-    char* tmpstr;
-    const char *s;
-    int status;
-#ifdef TIOCGWINSZ
-    struct winsize winsize;
-#endif
-
-    // get all that good termcap stuff
-
 #ifdef HAS_TERMLIB
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-    g_tc_BC = "\b";
-    g_tc_UP = "\033[A";
-    g_tc_CR = "\r";
-    g_tc_VB = "";
-    s_tc_CL = "\033[H\033[2J";
-    g_tc_CE = "\033[K";
-    s_tc_TI = "";
-    s_tc_TE = "";
-    s_tc_KS = "";
-    s_tc_KE = "";
-    g_tc_CM = "\033[%d;%dH";
-    g_tc_HO = "\033[H";
-    g_tc_IL = "";
-    g_tc_CD = "";
-    g_tc_SO = "\033[7m";
-    g_tc_SE = "\033[m";
-    g_tc_US = "\033[7m";
-    g_tc_UE = "\033[m";
-    g_tc_UC = "";
-    g_tc_AM = true;
-#else
-    const std::string term = get_env_var("TERM", "dumb");
-    status = tgetent(tcbuf.data(), term.c_str()); // get termcap entry
-    if (status < 1)
+    s_term_caps.lines = g_tc_LINES;
+    s_term_caps.columns = g_tc_COLS;
+    const TermCapsStatus status = load_term_caps(s_term_caps);
+    if (status != TermCapsStatus::LOADED)
     {
-        fmt::print("No termcap {} found.\n", status ? "file" : "entry");
+        fmt::print("No termcap {} found.\n", status == TermCapsStatus::NO_ENTRY ? "entry" : "file");
         finalize(1);
     }
-    tmpaddr = s_termcap_area;           // set up strange tgetstr pointer
-    s = Tgetstr("pc");                  // get pad character
-    s_tc_PC = *s;                       // get it where tputs wants it
-    if (!tgetflag("bs"))                // is backspace not used?
-    {
-        g_tc_BC = Tgetstr("bc");        // find out what is
-        if (g_tc_BC.empty())            // terminfo grok's 'bs' but not 'bc'
-        {
-            g_tc_BC = Tgetstr("le");
-            if (g_tc_BC.empty())
-            {
-                g_tc_BC = "\b";         // better than nothing...
-            }
-        }
-    }
-    else
-    {
-        g_tc_BC = "\b";                 // make a backspace handy
-    }
-    g_tc_UP = Tgetstr("up");            // move up a line
-    s_tc_CL = Tgetstr("cl");            // get clear string
-    g_tc_CE = Tgetstr("ce");            // clear to end of line string
-    s_tc_TI = Tgetstr("ti");            // initialize display
-    s_tc_TE = Tgetstr("te");            // reset display
-    s_tc_KS = Tgetstr("ks");            // enter `keypad transmit' mode
-    s_tc_KE = Tgetstr("ke");            // exit `keypad transmit' mode
-    g_tc_HO = Tgetstr("ho");            // home cursor
-    g_tc_IL = Tgetstr("al");            // insert (add) line
-    g_tc_CM = Tgetstr("cm");            // cursor motion
-    g_tc_CD = Tgetstr("cd");            // clear to end of display
-    if (g_tc_CE.empty())
-    {
-        g_tc_CE = g_tc_CD;
-    }
-    g_tc_SO = Tgetstr("so");            // begin standout
-    g_tc_SE = Tgetstr("se");            // end standout
-    const bool tc_SG = tgetnum("sg") > 0; // standout glitch; blanks left by SG, SE
-    g_tc_US = Tgetstr("us");            // start underline
-    g_tc_UE = Tgetstr("ue");            // end underline
-    g_tc_UG = tgetnum("ug") > 0;        // underline glitch
-    if (!g_tc_US.empty())
-    {
-        g_tc_UC = "";           // UC must not be nullptr
-    }
-    else
-    {
-        g_tc_UC = Tgetstr("uc");                // underline a character
-    }
-    if (g_tc_US.empty() && g_tc_UC.empty())     // no underline mode?
-    {
-        g_tc_US = g_tc_SO;                      // substitute standout mode
-        g_tc_UE = g_tc_SE;
-        g_tc_UG = tc_SG;
-    }
-    g_tc_LINES = tgetnum("li");         // lines per page
-    g_tc_COLS = tgetnum("co");          // columns on page
 
-#ifdef TIOCGWINSZ
-    {
-        struct winsize ws;
-        if (ioctl(0, TIOCGWINSZ, &ws) >= 0 && ws.ws_row > 0 && ws.ws_col > 0)
-        {
-            g_tc_LINES = ws.ws_row;
-            g_tc_COLS = ws.ws_col;
-        }
-    }
-#endif
-
-    g_tc_AM = tgetflag("am");           // terminal wraps automatically?
-    g_tc_XN = tgetflag("xn");           // then eats next newline?
-    g_tc_VB = Tgetstr("vb");
-    if (g_tc_VB.empty())
-    {
-        g_tc_VB = "\007";
-    }
-    s_tc_CR_fallback.clear();
-    g_tc_CR = Tgetstr("cr");
-    if (g_tc_CR.empty())
-    {
-        if (tgetflag("nc") && !g_tc_UP.empty())
-        {
-            s_tc_CR_fallback = fmt::format("{}\r", g_tc_UP);
-            g_tc_CR = s_tc_CR_fallback;
-        }
-        else
-        {
-            g_tc_CR = "\r";
-        }
-    }
-#ifdef TIOCGWINSZ
-    if (ioctl(1, TIOCGWINSZ, &winsize) >= 0)
-    {
-        if (winsize.ws_row > 0)
-        {
-            g_tc_LINES = winsize.ws_row;
-        }
-        if (winsize.ws_col > 0)
-        {
-            g_tc_COLS = winsize.ws_col;
-        }
-    }
-# endif
-#endif
+    g_tc_BC = s_term_caps.backspace;
+    g_tc_UP = s_term_caps.up;
+    g_tc_CR = s_term_caps.carriage_return;
+    g_tc_VB = s_term_caps.bell;
+    s_tc_CL = s_term_caps.clear_screen.c_str();
+    g_tc_CE = s_term_caps.erase_eol;
+    s_tc_TI = s_term_caps.enter_display.c_str();
+    s_tc_TE = s_term_caps.exit_display.c_str();
+    s_tc_KS = s_term_caps.enter_keypad.c_str();
+    s_tc_KE = s_term_caps.exit_keypad.c_str();
+    g_tc_CM = s_term_caps.motion;
+    g_tc_HO = s_term_caps.home;
+    g_tc_IL = s_term_caps.insert_line;
+    g_tc_CD = s_term_caps.clear_rest;
+    g_tc_SO = s_term_caps.standout_start;
+    g_tc_SE = s_term_caps.standout_end;
+    g_tc_US = s_term_caps.underline_start;
+    g_tc_UE = s_term_caps.underline_end;
+    g_tc_UC = s_term_caps.underline_char;
+    g_tc_UG = s_term_caps.underline_glitch;
+    g_tc_AM = s_term_caps.auto_margin;
+    g_tc_XN = s_term_caps.newline_glitch;
+    g_tc_LINES = s_term_caps.lines;
+    g_tc_COLS = s_term_caps.columns;
     if (g_tc_UP.empty())                // no UP string?
     {
         g_marking = NO_MARKING;          // disable any marking
@@ -563,47 +435,28 @@ void arrow_macros()
     // If arrows are defined as single keys, we probably don't
     // want to redefine them.  (The tvi912c defines kl as ^H)
     //
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-    std::string_view seq = "\035\110";
-#else
-    std::string_view seq = Tgetstr("ku"); // up
-#endif
-    if (seq.size() > 1)
+    const TermArrowKeys keys = term_arrow_keys();
+    if (keys.up.size() > 1)
     {
-        set_macro(seq, s_up[g_auto_arrow_macros]);
+        set_macro(keys.up, s_up[g_auto_arrow_macros]);
     }
 
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-    seq = "\035\120";
-#else
-    seq = Tgetstr("kd"); // down
-#endif
-    if (seq.size() > 1)
+    if (keys.down.size() > 1)
     {
-        set_macro(seq, s_down[g_auto_arrow_macros]);
+        set_macro(keys.down, s_down[g_auto_arrow_macros]);
     }
 
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-    seq = "\035\113";
-#else
-    seq = Tgetstr("kl"); // left
-#endif
-    if (seq.size() > 1)
+    if (keys.left.size() > 1)
     {
-        set_macro(seq, s_left[g_auto_arrow_macros]);
+        set_macro(keys.left, s_left[g_auto_arrow_macros]);
     }
 
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-    seq = "\035\115";
-#else
-    seq = Tgetstr("kr"); // right
-#endif
-    if (seq.size() > 1)
+    if (keys.right.size() > 1)
     {
-        set_macro(seq, s_right[g_auto_arrow_macros]);
+        set_macro(keys.right, s_right[g_auto_arrow_macros]);
     }
 
-    if (!seq.empty() && seq.front() == '\033')
+    if (!keys.right.empty() && keys.right.front() == '\033')
     {
         set_macro("\033\033", "\033");
     }
@@ -2056,7 +1909,7 @@ void pad(int num)
 {
     for (int i = num; i; i--)
     {
-        std::putchar(s_tc_PC);
+        std::putchar(s_term_caps.pad_char);
     }
     std::fflush(stdout);
 }
@@ -2123,12 +1976,12 @@ void clear()
     g_fire_is_out = 0;
     if (s_tc_CL)
     {
-        tputs(s_tc_CL,g_tc_LINES,put_char);
+        put_term_sequence(s_tc_CL, g_tc_LINES, put_char);
     }
     else if (!g_tc_CD.empty())
     {
         home_cursor();
-        tputs(g_tc_CD.data(),g_tc_LINES,put_char);
+        put_term_sequence(g_tc_CD.data(), g_tc_LINES, put_char);
     }
     else
     {
@@ -2138,7 +1991,7 @@ void clear()
         }
         home_cursor();
     }
-    tputs(g_tc_CR.data(),1,put_char);
+    put_term_sequence(g_tc_CR.data(), 1, put_char);
 }
 
 void home_cursor()
@@ -2151,11 +2004,11 @@ void home_cursor()
             term_down(3);
             return; // forget it.
         }
-        tputs(tgoto_string(g_tc_CM, 0, 0).c_str(), 1, put_char); // go to home via CM
+        put_term_sequence(tgoto_string(g_tc_CM, 0, 0).c_str(), 1, put_char); // go to home via CM
     }
     else                        // we have home sequence
     {
-        tputs(g_tc_HO.data(), 1, put_char);// home via HO
+        put_term_sequence(g_tc_HO.data(), 1, put_char); // home via HO
     }
     carriage_return();  // Resets kernel's tab column counter to 0
     g_term_line = 0;
@@ -2214,7 +2067,7 @@ void goto_xy(int to_col, int to_line)
 
     if (cmcost <= xcost + ycost)
     {
-        tputs(str,1,put_char);
+        put_term_sequence(str, 1, put_char);
         g_term_line = to_line;
         g_term_col = to_col;
         return;
@@ -2338,14 +2191,14 @@ void termlib_init()
 #ifdef USETITE
     if (s_tc_TI && *s_tc_TI)
     {
-        tputs(s_tc_TI,1,putchr);
+        put_term_sequence(s_tc_TI, 1, put_char);
         std::fflush(stdout);
     }
 #endif
 #ifdef USEKSKE
     if (s_tc_KS && *s_tc_KS)
     {
-        tputs(s_tc_KS,1,putchr);
+        put_term_sequence(s_tc_KS, 1, put_char);
         std::fflush(stdout);
     }
 #endif
@@ -2359,14 +2212,14 @@ void termlib_reset()
 #ifdef USETITE
     if (s_tc_TE && *s_tc_TE)
     {
-        tputs(s_tc_TE,1,putchr);
+        put_term_sequence(s_tc_TE, 1, put_char);
         std::fflush(stdout);
     }
 #endif
 #ifdef USEKSKE
     if (s_tc_KE && *s_tc_KE)
     {
-        tputs(s_tc_KE,1,putchr);
+        put_term_sequence(s_tc_KE, 1, put_char);
         std::fflush(stdout);
     }
 #endif
@@ -2392,21 +2245,3 @@ void xmouse_init(std::string_view progname)
 }
 
 TermCapColors g_tc_colors;
-
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-int tputs(const char *str, int num, int (*func)(int))
-{
-    fmt::printf(str, num);
-    return 0;
-}
-#endif
-
-std::string tgoto_string(std::string_view str, int x, int y)
-{
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-    return fmt::sprintf(str, y + 1, x + 1);
-#else
-    const char *result = tgoto(str.data(), x, y);
-    return result == nullptr ? std::string{} : result;
-#endif
-}

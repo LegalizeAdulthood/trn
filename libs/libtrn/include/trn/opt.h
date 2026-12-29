@@ -8,7 +8,6 @@
 #include <trn/CompiledRegex.h>
 #include <trn/enum-flags.h>
 #include <trn/head.h>
-#include <trn/init.h>
 #include <trn/OptionEditSession.h>
 
 #include <filesystem>
@@ -26,7 +25,7 @@ extern std::string   g_ini_file;
 extern OptionValueList g_option_def_vals;
 extern OptionValueList g_option_saved_vals;
 
-void        opt_init(int argc, char *argv[], TermCapScratchBuffer &tcbuf);
+void                            opt_init(int argc, char *argv[]);
 void        opt_final();
 void                            load_options(const std::filesystem::path &filename, bool bleat = false);
 void        set_options(const OptionDraft &draft);

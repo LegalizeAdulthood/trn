@@ -74,9 +74,6 @@ static void news_news_check();
 ///
 bool initialize(int argc, char *argv[])
 {
-    // Temp buffer for termcap and other initialization stuff.
-    TermCapScratchBuffer tcbuf{};
-
     g_our_pid = (long)getpid();
 
     // init terminal
@@ -96,8 +93,8 @@ bool initialize(int argc, char *argv[])
 
     // decode switches
 
-    opt_init(argc,argv,tcbuf);          // must not do % interps!
-                                        // (but may mung environment)
+    opt_init(argc, argv); // must not do % interps!
+                          // (but may mung environment)
     g_color.init();
 
     // init signals, status flags
@@ -124,7 +121,7 @@ bool initialize(int argc, char *argv[])
 
     if (!g_check_flag)
     {
-        term_set(tcbuf);
+        term_set();
     }
 
     // get info on last trn run, if any

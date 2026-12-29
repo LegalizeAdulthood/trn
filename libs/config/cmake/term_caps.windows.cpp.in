@@ -1,0 +1,46 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/term_caps.h>
+
+#include <fmt/printf.h>
+
+TermCapsStatus load_term_caps(TermCaps &caps)
+{
+    caps.backspace = "\b";
+    caps.up = "\033[A";
+    caps.carriage_return = "\r";
+    caps.bell.clear();
+    caps.clear_screen = "\033[H\033[2J";
+    caps.erase_eol = "\033[K";
+    caps.enter_display.clear();
+    caps.exit_display.clear();
+    caps.enter_keypad.clear();
+    caps.exit_keypad.clear();
+    caps.motion = "\033[%d;%dH";
+    caps.home = "\033[H";
+    caps.insert_line.clear();
+    caps.clear_rest.clear();
+    caps.standout_start = "\033[7m";
+    caps.standout_end = "\033[m";
+    caps.underline_start = "\033[7m";
+    caps.underline_end = "\033[m";
+    caps.underline_char.clear();
+    caps.auto_margin = true;
+    return TermCapsStatus::LOADED;
+}
+
+TermArrowKeys term_arrow_keys()
+{
+    return {"\035\110", "\035\120", "\035\113", "\035\115"};
+}
+
+std::string tgoto_string(std::string_view sequence, int x, int y)
+{
+    return fmt::sprintf(sequence, y + 1, x + 1);
+}
+
+void put_term_sequence(const char *sequence, int lines, int (*)(int))
+{
+    fmt::printf(sequence, lines);
+}

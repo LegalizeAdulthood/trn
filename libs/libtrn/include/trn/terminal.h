@@ -7,8 +7,8 @@
 
 #include <config/common.h>
 #include <config/config.h>
+#include <config/term_caps.h>
 #include <trn/enum-flags.h>
-#include <trn/init.h>
 #include <trn/InputPushback.h>
 #include <trn/MouseInteraction.h>
 #include <trn/TermCapColors.h>
@@ -22,9 +22,6 @@
 
 #ifdef I_SYS_IOCTL
 #include <sys/ioctl.h>
-#endif
-#ifdef I_TERMCAP
-#include <termcap.h>
 #endif
 #ifdef I_TERMIOS
 #include <termios.h>
@@ -161,7 +158,7 @@ extern bool  g_error_occurred;
 extern int   g_auto_arrow_macros; // -A
 
 void  term_init();
-void  term_set(TermCapScratchBuffer &tcbuf);
+void        term_set();
 void  set_macro(std::string_view seq, std::string_view def);
 void  arrow_macros();
 void  mac_line(std::string_view line);
@@ -218,11 +215,6 @@ std::string cursor_motion(int x, int y);
 std::string_view standout_start();
 std::string_view standout_end();
 extern TermCapColors g_tc_colors;
-
-std::string      tgoto_string(std::string_view str, int x, int y);
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-int   tputs(const char *str, int num, int (*func)(int));
-#endif
 
 // terminal mode diddling routines
 
@@ -284,7 +276,7 @@ inline void unflush_output()
 }
 
 #else // !I_TERMIOS
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
+#ifdef _WIN32
 
 inline void cr_mode()
 {
@@ -320,9 +312,9 @@ inline void reset_tty()
 inline void unflush_output()
 {
 }
-#else  // !USE_BUILTIN_TERMINAL_CAPABILITIES
+#else  // !_WIN32
 // ..."Don't know how to define the term macros!"
-#endif // !USE_BUILTIN_TERMINAL_CAPABILITIES
+#endif // !_WIN32
 #endif // !I_TERMIOS
 
 #if defined(SIGTSTP) || (defined(SIGWINCH) && defined(TIOCGWINSZ))
@@ -349,62 +341,62 @@ inline void newline()
 }
 inline void backspace()
 {
-    tputs(g_tc_BC.data(), 0, put_char);
+    put_term_sequence(g_tc_BC.data(), 0, put_char);
 }
 inline void erase_eol()
 {
-    tputs(g_tc_CE.data(), 1, put_char);
+    put_term_sequence(g_tc_CE.data(), 1, put_char);
 }
 inline void clear_rest()
 {
-    tputs(g_tc_CD.data(), g_tc_LINES, put_char);
+    put_term_sequence(g_tc_CD.data(), g_tc_LINES, put_char);
 }
 inline void maybe_eol()
 {
     if (g_erase_screen && g_erase_each_line)
     {
-        tputs(g_tc_CE.data(), 1, put_char);
+        put_term_sequence(g_tc_CE.data(), 1, put_char);
     }
 }
 inline void underline()
 {
-    tputs(g_tc_US.data(), 1, put_char);
+    put_term_sequence(g_tc_US.data(), 1, put_char);
 }
 inline void un_underline()
 {
     g_fire_is_out |= UNDERLINE;
-    tputs(g_tc_UE.data(), 1, put_char);
+    put_term_sequence(g_tc_UE.data(), 1, put_char);
 }
 inline void underchar()
 {
-    tputs(g_tc_UC.data(), 0, put_char);
+    put_term_sequence(g_tc_UC.data(), 0, put_char);
 }
 inline void standout()
 {
-    tputs(g_tc_SO.data(), 1, put_char);
+    put_term_sequence(g_tc_SO.data(), 1, put_char);
 }
 inline void un_standout()
 {
     g_fire_is_out |= STANDOUT;
-    tputs(g_tc_SE.data(), 1, put_char);
+    put_term_sequence(g_tc_SE.data(), 1, put_char);
 }
 inline void up_line()
 {
     g_term_line--;
-    tputs(g_tc_UP.data(), 1, put_char);
+    put_term_sequence(g_tc_UP.data(), 1, put_char);
 }
 inline void insert_line()
 {
-    tputs(g_tc_IL.data(), 1, put_char);
+    put_term_sequence(g_tc_IL.data(), 1, put_char);
 }
 inline void carriage_return()
 {
     g_term_col = 0;
-    tputs(g_tc_CR.data(), 1, put_char);
+    put_term_sequence(g_tc_CR.data(), 1, put_char);
 }
 inline void dingaling()
 {
-    tputs(g_tc_VB.data(), 1, put_char);
+    put_term_sequence(g_tc_VB.data(), 1, put_char);
 }
 #else  // !HAS_TERMLIB
 //..."Don't know how to define the term macros!"

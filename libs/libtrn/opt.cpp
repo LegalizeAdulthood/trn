@@ -76,7 +76,7 @@ static std::string s_univ_sel_cmds{"Z>"};
 static MouseButtonList parse_mouse_buttons(std::string_view btns);
 static std::string expand_mouse_buttons(const MouseButtonList &buttons);
 
-void opt_init(int argc, char *argv[], TermCapScratchBuffer &tcbuf)
+void opt_init(int argc, char *argv[])
 {
     g_sel_grp_display_mode = "slm";
     g_sel_art_display_mode = "lmds";
@@ -98,7 +98,6 @@ void opt_init(int argc, char *argv[], TermCapScratchBuffer &tcbuf)
     }
     const std::string global_init_file = do_interp(GLOBAL_INIT);
     load_options(global_init_file);
-    tcbuf[0] = '\0';
 
     const OptionCatalog catalog;
     const int            len = catalog.option_limit();

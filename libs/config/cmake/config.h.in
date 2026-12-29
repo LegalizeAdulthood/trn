@@ -23,11 +23,6 @@
 #cmakedefine I_SYS_IOCTL
 #cmakedefine I_SYS_FILIO
 
-/* I_TERMCAP
- *      This symbol, if defined, indicates that <termcap.h> should be included.
- */
-#cmakedefine I_TERMCAP
-
 /* I_TERMIOS:
  *      This symbol, if defined, indicates that <termios.h> is available.
  */
@@ -463,12 +458,6 @@
 
 // Both terminal backends provide input polling.
 #define PENDING
-
-// USE_BUILTIN_TERMINAL_CAPABILITIES:
-//      This symbol, if defined, indicates that trn should use built-in
-//      terminal capability strings instead of reading termcap entries.
-//
-#cmakedefine USE_BUILTIN_TERMINAL_CAPABILITIES
 
 // USE_WINDOWS_FILENAME_RULES:
 //      This symbol, if defined, indicates that decoded filenames should

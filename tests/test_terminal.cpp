@@ -4,6 +4,7 @@
 #include <trn/terminal.h>
 
 #include <config/env.h>
+#include <config/term_caps.h>
 #include <trn/artsrch.h>
 #include <trn/final.h>
 #include <trn/init.h>
@@ -445,8 +446,8 @@ TEST_F(TerminalTest, finishCommandAppliesEraseCharacter)
     EXPECT_EQ(":a", command);
 }
 
-#ifdef USE_BUILTIN_TERMINAL_CAPABILITIES
-TEST_F(TerminalTest, tgotoStringFormatsDosCursorMotion)
+#ifdef _WIN32
+TEST_F(TerminalTest, tgotoStringFormatsWindowsCursorMotion)
 {
     EXPECT_EQ("\033[8;4H", tgoto_string("\033[%d;%dH", 3, 7));
 }
@@ -471,9 +472,8 @@ TEST_F(MacroFileInitTest, termSetLoadsMacroFile)
     std::ofstream{macro_file} << "^D y\n";
     set_env_var("RNMACRO", macro_file.generic_string());
 
-    TermCapScratchBuffer tcbuf{};
     term_init();
-    term_set(tcbuf);
+    term_set();
 
     g_pushback.push('\004');
     const std::string command = get_cmd();

@@ -220,7 +220,8 @@ TEST(SwitchFileTest, readsSwitchesBeyondOldBufferCapacity)
     const fs::path switch_file = output_dir / "switches";
     std::ofstream  output{switch_file};
     ASSERT_TRUE(output);
-    output << std::string(TCBUF_SIZE, ' ') << "# comment\n\"-c\"\n-U\n";
+    constexpr std::size_t old_switch_buffer_size = 1024;
+    output << std::string(old_switch_buffer_size, ' ') << "# comment\n\"-c\"\n-U\n";
     output.close();
 
     sw_file(switch_file.string());

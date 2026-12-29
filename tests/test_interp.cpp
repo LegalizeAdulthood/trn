@@ -163,7 +163,6 @@ protected:
 
     Environment                  m_env;
     TestOutputDirectory          m_output;
-    TermCapScratchBuffer         m_tcbuf{};
     std::string                  m_buffer;
     long                         m_test_pid{6421};
 };
@@ -219,11 +218,11 @@ void InterpolatorTest::SetUp()
     head_init();
     char trn[]{"trn"};
     char *argv[]{trn};
-    opt_init(1, argv, m_tcbuf);
+    opt_init(1, argv);
     g_color.init();
     interp_init();
     cwd_check();
-    term_set(m_tcbuf);
+    term_set();
     g_last_run.init();
     univ_init();
     data_source_init();

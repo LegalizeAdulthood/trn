@@ -3,6 +3,7 @@
 
 #include <trn/rt-select-internal.h>
 
+#include <config/term_caps.h>
 #include <trn/artsrch.h>
 #include <trn/bits.h>
 #include <trn/cache.h>

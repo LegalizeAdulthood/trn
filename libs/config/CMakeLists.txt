@@ -16,6 +16,7 @@ add_library(config
     include/config/shell.h
     include/config/signal.h
     include/config/SigIntHolder.h
+    include/config/term_caps.h
     include/config/terminal_input.h
     include/config/typedef.h
     cmake/config.h.in
@@ -39,6 +40,8 @@ add_library(config
     cmake/pipe_io.underscore.h.in
     cmake/string_case_compare.strings.h.in
     cmake/string_case_compare.manual.h.in
+    cmake/term_caps.posix.cpp.in
+    cmake/term_caps.windows.cpp.in
     cmake/terminal_input.posix.cpp.in
     cmake/terminal_input.windows.cpp.in
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h"
@@ -63,6 +66,12 @@ target_compile_definitions(config PUBLIC STRONG_HAS_FMT_FORMAT=0)
 target_link_libraries(config PUBLIC strong_type::strong_type PRIVATE Boost::process fmt::fmt ${LOCAL_HOSTNAME_LIBRARY})
 if(GET_USER_INFO_LIBRARIES)
     target_link_libraries(config PRIVATE ${GET_USER_INFO_LIBRARIES})
+endif()
+if(HAS_TERMLIB)
+    target_sources(config PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/term_caps.cpp")
+    if(NOT WIN32)
+        target_link_libraries(config PRIVATE curses)
+    endif()
 endif()
 target_parallel_build(config)
 target_folder(config "Libraries")
