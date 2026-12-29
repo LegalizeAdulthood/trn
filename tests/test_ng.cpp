@@ -9827,9 +9827,11 @@ INSTANTIATE_TEST_SUITE_P(ScopeDirectionAndEligibility, SubjectFallbackEligibilit
 TEST_P(SubjectFallbackMissingParentsArticleTest, skipsMissingParentsBeforeFallingBackToASelectedReadArticle)
 {
     const char                        command = std::get<1>(GetParam());
+    const std::initializer_list<long> thread_missing{5, 7};
+    const std::initializer_list<long> next_subject_missing{3};
+    const std::initializer_list<long> previous_subject_missing{7};
     const std::initializer_list<long> missing =
-        std::get<0>(GetParam()) ? std::initializer_list<long>{5, 7}
-                                : (command == '>' ? std::initializer_list<long>{3} : std::initializer_list<long>{7});
+        std::get<0>(GetParam()) ? thread_missing : (command == '>' ? next_subject_missing : previous_subject_missing);
 
     expect_navigation(command, m_target, true, missing);
 }
@@ -9850,10 +9852,10 @@ TEST_P(SubjectFallbackArticleTest, nextClearsRereadAfterSkippingMissingScopesBef
 TEST_P(SubjectFallbackExhaustedArticleTest, exhaustingMissingScopesClearsRereadAndRequestsTheEndOfGroup)
 {
     const char                        command = std::get<1>(GetParam());
-    const std::initializer_list<long> missing =
-        command == '>' ? std::initializer_list<long>{9, 10, 11, 12} : std::initializer_list<long>{1, 2, 3, 4};
+    const std::initializer_list<long> next_missing{9, 10, 11, 12};
+    const std::initializer_list<long> previous_missing{1, 2, 3, 4};
 
-    expect_navigation(command, 13, false, missing, true);
+    expect_navigation(command, 13, false, command == '>' ? next_missing : previous_missing, true);
 }
 
 INSTANTIATE_TEST_SUITE_P(ScopeAndDirection, SubjectFallbackExhaustedArticleTest,
