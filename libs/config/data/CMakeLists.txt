@@ -174,7 +174,6 @@ endif()
 install(PROGRAMS ${trn_private_helper_outputs} DESTINATION "${trn_private_lib_install_dir}")
 set(trn_private_data_outputs
     "${CMAKE_CURRENT_BINARY_DIR}/access.def"
-    "${CMAKE_CURRENT_BINARY_DIR}/environment"
     "${CMAKE_CURRENT_BINARY_DIR}/newsnews")
 if(trn_norm_saver_support_output)
     list(APPEND trn_private_data_outputs "${trn_norm_saver_support_output}")
@@ -196,3 +195,5 @@ install(FILES
     DESTINATION "${trn_private_lib_install_dir}")
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/HelpFiles"
     DESTINATION "${trn_private_lib_install_dir}")
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/environment"
+    DESTINATION "${trn_private_lib_install_dir}/HelpFiles/config")
