@@ -8,6 +8,7 @@
 #include <config/common.h>
 #include <config/config.h>
 #include <config/term_caps.h>
+#include <config/terminal_mode.h>
 #include <trn/enum-flags.h>
 #include <trn/InputPushback.h>
 #include <trn/MouseInteraction.h>
@@ -18,22 +19,9 @@
 #include <string_view>
 #include <vector>
 
-// stuff wanted by terminal mode diddling routines
-
-#ifdef I_SYS_IOCTL
-#include <sys/ioctl.h>
-#endif
-#ifdef I_TERMIOS
-#include <termios.h>
-
-extern termios g_tty;
-extern termios g_oldtty;
-#endif
-
 extern char          g_erase_char; // rubout character
 extern char          g_kill_char;  // line delete character
 extern unsigned char g_last_char;
-extern bool          g_bizarre; // do we need to restore terminal?
 
 extern MouseInteraction g_mouse;
 
@@ -216,116 +204,9 @@ std::string_view standout_start();
 std::string_view standout_end();
 extern TermCapColors g_tc_colors;
 
-// terminal mode diddling routines
-
-#ifdef I_TERMIOS
-extern int  g_tty_ch;
-
-inline void cr_mode()
-{
-    g_bizarre = true;
-    g_tty.c_lflag &= ~ICANON;
-    g_tty.c_cc[VMIN] = 1;
-    tcsetattr(g_tty_ch, TCSAFLUSH, &g_tty);
-}
-inline void no_cr_mode()
-{
-    g_bizarre = true;
-    g_tty.c_lflag |= ICANON;
-    g_tty.c_cc[VEOF] = CEOF;
-    tcsetattr(g_tty_ch, TCSAFLUSH, &g_tty);
-}
-inline void echo()
-{
-    g_bizarre = true;
-    g_tty.c_lflag |= ECHO;
-    tcsetattr(g_tty_ch, TCSAFLUSH, &g_tty);
-}
-inline void no_echo()
-{
-    g_bizarre = true;
-    g_tty.c_lflag &= ~ECHO;
-    tcsetattr(g_tty_ch, TCSAFLUSH, &g_tty);
-}
-inline void nl()
-{
-    g_bizarre = true;
-    g_tty.c_iflag |= ICRNL;
-    g_tty.c_oflag |= ONLCR;
-    tcsetattr(g_tty_ch, TCSAFLUSH, &g_tty);
-}
-inline void no_nl()
-{
-    g_bizarre = true;
-    g_tty.c_iflag &= ~ICRNL;
-    g_tty.c_oflag &= ~ONLCR;
-    tcsetattr(g_tty_ch, TCSAFLUSH, &g_tty);
-}
-inline void save_tty()
-{
-    tcgetattr(g_tty_ch, &g_oldtty);
-    tcgetattr(g_tty_ch, &g_tty);
-}
-inline void reset_tty()
-{
-    g_bizarre = false;
-    tcsetattr(g_tty_ch, TCSAFLUSH, &g_oldtty);
-}
 inline void unflush_output()
 {
 }
-
-#else // !I_TERMIOS
-#ifdef _WIN32
-
-inline void cr_mode()
-{
-    g_bizarre = true;
-}
-inline void no_cr_mode()
-{
-    g_bizarre = true;
-}
-inline void echo()
-{
-    g_bizarre = true;
-}
-inline void no_echo()
-{
-    g_bizarre = true;
-}
-inline void nl()
-{
-    g_bizarre = true;
-}
-inline void no_nl()
-{
-    g_bizarre = true;
-}
-inline void save_tty()
-{
-}
-inline void reset_tty()
-{
-    g_bizarre = false;
-}
-inline void unflush_output()
-{
-}
-#else  // !_WIN32
-// ..."Don't know how to define the term macros!"
-#endif // !_WIN32
-#endif // !I_TERMIOS
-
-#if defined(SIGTSTP) || (defined(SIGWINCH) && defined(TIOCGWINSZ))
-inline void request_refresh()
-{
-#ifdef TIOCSTI
-    const char c{'\f'};
-    ioctl(g_tty_ch, TIOCSTI, &c); // pass character in c
-#endif
-}
-#endif
 
 // define a few handy macros
 inline void term_down(int x)

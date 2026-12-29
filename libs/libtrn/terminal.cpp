@@ -10,6 +10,7 @@
 #include <config/env.h>
 #include <config/term_caps.h>
 #include <config/terminal_input.h>
+#include <config/terminal_mode.h>
 #include <trn/art.h>
 #include <trn/cache.h>
 #include <trn/color.h>
@@ -44,6 +45,10 @@
 #include <string_view>
 #include <vector>
 
+#ifdef I_SYS_IOCTL
+#include <sys/ioctl.h>
+#endif
+
 #ifdef u3b2
 #undef TIOCGWINSZ
 #endif
@@ -51,61 +56,9 @@
 #undef  USETITE         // use terminal init/exit sequences (not recommended)
 #undef  USEKSKE         // use keypad start/end sequences
 
-#if defined(_WIN32) && !defined(I_TERMIOS)
-#ifndef B19200
-#define B19200 19200
-#endif
-#ifndef B9600
-#define B9600 9600
-#endif
-#ifndef B4800
-#define B4800 4800
-#endif
-#ifndef B2400
-#define B2400 2400
-#endif
-#ifndef B1800
-#define B1800 1800
-#endif
-#ifndef B1200
-#define B1200 1200
-#endif
-#ifndef B600
-#define B600 600
-#endif
-#ifndef B300
-#define B300 300
-#endif
-#ifndef B200
-#define B200 200
-#endif
-#ifndef B150
-#define B150 150
-#endif
-#ifndef B134
-#define B134 134
-#endif
-#ifndef B110
-#define B110 110
-#endif
-#ifndef B75
-#define B75 75
-#endif
-#ifndef B50
-#define B50 50
-#endif
-#endif
-
-#ifdef I_TERMIOS
-termios g_tty;
-termios g_oldtty;
-int     g_tty_ch{2};
-#endif
-
 char          g_erase_char{}; // rubout character
 char          g_kill_char{};  // line delete character
 unsigned char g_last_char{};  //
-bool          g_bizarre{};    // do we need to restore terminal?
 MouseButtonList g_univ_sel_btns;
 MouseButtonList g_newsrc_sel_btns;
 MouseButtonList g_add_sel_btns;
@@ -163,11 +116,7 @@ static const char *s_tc_TE{}; // reset terminal
 static const char *s_tc_KS{}; // enter `keypad transmit' mode
 static const char *s_tc_KE{}; // exit `keypad transmit' mode
 static TermCaps    s_term_caps;
-#ifdef _POSIX_SOURCE
-static speed_t s_out_speed{}; // terminal output speed,
-#else
-static long s_out_speed{}; // for use by tputs()
-#endif
+static TtyOutputSpeed s_out_speed{};
 
 bool has_underchar_capability()
 {
@@ -250,52 +199,13 @@ static void        line_col_calcs();
 
 void term_init()
 {
-    save_tty();                          // remember current tty state
-
-#ifdef I_TERMIOS
-    s_out_speed = cfgetospeed(&g_tty);  // for tputs() (output)
-    g_erase_char = g_tty.c_cc[VERASE]; // for finish_command()
-    g_kill_char = g_tty.c_cc[VKILL];   // for finish_command()
-#else // !I_TERMIOS
-#ifdef _WIN32
-    s_out_speed = B19200;
-    g_erase_char = '\b';
-    g_kill_char = Ctl('u');
-    g_tc_GT = true;
-#else
-    ..."Don't know how to initialize the terminal!"
-#endif // !_WIN32
-#endif // !I_TERMIOS
-
-    // The following could be a table but I can't be sure that there isn't
-    // some degree of sparsity out there in the world.
-
-    switch (s_out_speed)                         // 1 second of padding
-    {
-#ifdef BEXTA
-    case BEXTA:  g_just_a_sec = 1920; break;
-#else
-#ifdef B19200
-    case B19200: g_just_a_sec = 1920; break;
-#endif
-#endif
-    case B9600:  g_just_a_sec =  960; break;
-    case B4800:  g_just_a_sec =  480; break;
-    case B2400:  g_just_a_sec =  240; break;
-    case B1800:  g_just_a_sec =  180; break;
-    case B1200:  g_just_a_sec =  120; break;
-    case B600:   g_just_a_sec =   60; break;
-    case B300:   g_just_a_sec =   30; break;
-    // do I really have to type the rest of this???
-    case B200:   g_just_a_sec =   20; break;
-    case B150:   g_just_a_sec =   15; break;
-    case B134:   g_just_a_sec =   13; break;
-    case B110:   g_just_a_sec =   11; break;
-    case B75:    g_just_a_sec =    8; break;
-    case B50:    g_just_a_sec =    5; break;
-    default:     g_just_a_sec =  960; break;
-                                    // if we are running detached I
-    }                               // don't want to know about it!
+    save_tty();
+    const TtySettings settings = tty_settings();
+    g_erase_char = settings.erase_char;
+    g_kill_char = settings.kill_char;
+    g_tc_GT = settings.hardware_tabs;
+    g_just_a_sec = settings.padding_rate;
+    s_out_speed = settings.output_speed;
 }
 
 // set terminal characteristics
@@ -1051,11 +961,7 @@ dbl_break:
             push_string(typeahead,0);
         }
 #else // this is probably v7
-#ifdef I_TERMIOS
-        tcsetattr(g_tty_ch, TCSAFLUSH, &g_tty);
-#else
-        ... "Don't know how to eat typeahead!"
-#endif
+        flush_tty_input();
 #endif
     }
     last_time = this_time;
@@ -2118,11 +2024,11 @@ static void line_col_calcs()
         if (!g_init_lines || !g_option_def_vals[OI_INITIAL_ARTICLE_LINES])
         {
             // no -i or unreasonable value for g_initlines
-            if (s_out_speed >= B9600)    // whole page at >= 9600 baud
+            if (s_out_speed == TtyOutputSpeed::AT_LEAST_9600) // whole page
             {
                 g_init_lines = ArticleLine{g_tc_LINES};
             }
-            else if (s_out_speed >= B4800)       // 16 lines at 4800
+            else if (s_out_speed == TtyOutputSpeed::AT_LEAST_4800) // 16 lines
             {
                 g_init_lines = ArticleLine{16};
             }

@@ -18,6 +18,7 @@ add_library(config
     include/config/SigIntHolder.h
     include/config/term_caps.h
     include/config/terminal_input.h
+    include/config/terminal_mode.h
     include/config/typedef.h
     cmake/config.h.in
     cmake/configure_trn.cmake
@@ -44,6 +45,8 @@ add_library(config
     cmake/term_caps.windows.cpp.in
     cmake/terminal_input.posix.cpp.in
     cmake/terminal_input.windows.cpp.in
+    cmake/terminal_mode.posix.cpp.in
+    cmake/terminal_mode.windows.cpp.in
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/env.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/fdio.h"
@@ -54,6 +57,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/shell.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/SigIntHolder.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/terminal_input.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/terminal_mode.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/path_list.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/pipe_io.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/string_case_compare.h" ${STRING_CASE_COMPARE_SOURCES}

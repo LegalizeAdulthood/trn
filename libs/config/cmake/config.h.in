@@ -23,11 +23,6 @@
 #cmakedefine I_SYS_IOCTL
 #cmakedefine I_SYS_FILIO
 
-/* I_TERMIOS:
- *      This symbol, if defined, indicates that <termios.h> is available.
- */
-#cmakedefine I_TERMIOS
-
 /* I_UNISTD:
  *      This symbol, if defined, indicates to the C program that it should
  *      include <unistd.h>.

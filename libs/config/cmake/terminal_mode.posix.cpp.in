@@ -1,0 +1,152 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/terminal_mode.h>
+
+#include <sys/ioctl.h>
+#include <termios.h>
+#include <unistd.h>
+
+bool g_bizarre{};
+
+namespace
+{
+
+termios s_current_tty{};
+termios s_saved_tty{};
+
+int padding_rate(speed_t speed)
+{
+    switch (speed)
+    {
+#ifdef BEXTA
+    case BEXTA:
+        return 1920;
+#elif defined(B19200)
+    case B19200:
+        return 1920;
+#endif
+    case B9600:
+        return 960;
+    case B4800:
+        return 480;
+    case B2400:
+        return 240;
+    case B1800:
+        return 180;
+    case B1200:
+        return 120;
+    case B600:
+        return 60;
+    case B300:
+        return 30;
+    case B200:
+        return 20;
+    case B150:
+        return 15;
+    case B134:
+        return 13;
+    case B110:
+        return 11;
+    case B75:
+        return 8;
+    case B50:
+        return 5;
+    default:
+        return 960;
+    }
+}
+
+TtyOutputSpeed output_speed(speed_t speed)
+{
+    if (speed >= B9600)
+    {
+        return TtyOutputSpeed::AT_LEAST_9600;
+    }
+    if (speed >= B4800)
+    {
+        return TtyOutputSpeed::AT_LEAST_4800;
+    }
+    return TtyOutputSpeed::BELOW_4800;
+}
+
+} // namespace
+
+void cr_mode()
+{
+    g_bizarre = true;
+    s_current_tty.c_lflag &= ~ICANON;
+    s_current_tty.c_cc[VMIN] = 1;
+    flush_tty_input();
+}
+
+void no_cr_mode()
+{
+    g_bizarre = true;
+    s_current_tty.c_lflag |= ICANON;
+    s_current_tty.c_cc[VEOF] = CEOF;
+    flush_tty_input();
+}
+
+void echo()
+{
+    g_bizarre = true;
+    s_current_tty.c_lflag |= ECHO;
+    flush_tty_input();
+}
+
+void no_echo()
+{
+    g_bizarre = true;
+    s_current_tty.c_lflag &= ~ECHO;
+    flush_tty_input();
+}
+
+void nl()
+{
+    g_bizarre = true;
+    s_current_tty.c_iflag |= ICRNL;
+    s_current_tty.c_oflag |= ONLCR;
+    flush_tty_input();
+}
+
+void no_nl()
+{
+    g_bizarre = true;
+    s_current_tty.c_iflag &= ~ICRNL;
+    s_current_tty.c_oflag &= ~ONLCR;
+    flush_tty_input();
+}
+
+void save_tty()
+{
+    tcgetattr(STDERR_FILENO, &s_saved_tty);
+    tcgetattr(STDERR_FILENO, &s_current_tty);
+}
+
+void reset_tty()
+{
+    g_bizarre = false;
+    tcsetattr(STDERR_FILENO, TCSAFLUSH, &s_saved_tty);
+}
+
+void flush_tty_input()
+{
+    tcsetattr(STDERR_FILENO, TCSAFLUSH, &s_current_tty);
+}
+
+void request_refresh()
+{
+#ifdef TIOCSTI
+    const char refresh{'\f'};
+    ioctl(STDERR_FILENO, TIOCSTI, &refresh);
+#endif
+}
+
+TtySettings tty_settings()
+{
+    const termios &current = s_current_tty;
+    const speed_t  speed = cfgetospeed(&current);
+    return {static_cast<char>(current.c_cc[VERASE]), static_cast<char>(current.c_cc[VKILL]), false, output_speed(speed),
+            padding_rate(speed)};
+}

@@ -25,10 +25,6 @@
 #endif
 #include <fcntl.h>
 
-#ifdef I_TERMIOS
-#include <termios.h>
-#endif
-
 #include "config/typedef.h"
 
 enum

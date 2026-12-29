@@ -1,0 +1,58 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/terminal_mode.h>
+
+bool g_bizarre{};
+
+void cr_mode()
+{
+    g_bizarre = true;
+}
+
+void no_cr_mode()
+{
+    g_bizarre = true;
+}
+
+void echo()
+{
+    g_bizarre = true;
+}
+
+void no_echo()
+{
+    g_bizarre = true;
+}
+
+void nl()
+{
+    g_bizarre = true;
+}
+
+void no_nl()
+{
+    g_bizarre = true;
+}
+
+void save_tty()
+{
+}
+
+void reset_tty()
+{
+    g_bizarre = false;
+}
+
+void flush_tty_input()
+{
+}
+
+void request_refresh()
+{
+}
+
+TtySettings tty_settings()
+{
+    return {'\b', '\025', true, TtyOutputSpeed::AT_LEAST_9600, 1920};
+}
