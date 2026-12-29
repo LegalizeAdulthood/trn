@@ -441,7 +441,7 @@ TEST(DecodeFixFilenameTest, fallsBackForBadBasename)
     EXPECT_EQ("x", decode_fix_filename("/tmp/.."));
 }
 
-#ifdef USE_WINDOWS_FILENAME_RULES
+#ifdef _WIN32
 TEST(DecodeFixFilenameTest, preservesWindowsLongFilenameCharacters)
 {
     EXPECT_EQ("a!#$%&'()+,;=@[]^_`{}~.txt", decode_fix_filename("a!#$%&'()+,;=@[]^_`{}~.txt"));
@@ -460,5 +460,21 @@ TEST(DecodeFixFilenameTest, stripsWindowsTrailingDotsAndSpaces)
 TEST(DecodeFixFilenameTest, rejectsWindowsDeviceNameWithExtension)
 {
     EXPECT_EQ("x", decode_fix_filename("con.txt"));
+}
+
+class DecodeNumberedPortFilenameTest : public testing::TestWithParam<const char *>
+{
+};
+
+TEST_P(DecodeNumberedPortFilenameTest, rejectsMultiDigitWindowsPortName)
+{
+    EXPECT_EQ("x", decode_fix_filename(GetParam()));
+}
+
+INSTANTIATE_TEST_SUITE_P(SerialAndParallel, DecodeNumberedPortFilenameTest, testing::Values("CoM42.txt", "LpT123.txt"));
+
+TEST(DecodeFixFilenameTest, preservesPortPrefixWithNonDigitSuffix)
+{
+    EXPECT_EQ("COM12notes.txt", decode_fix_filename("COM12notes.txt"));
 }
 #endif

@@ -1,0 +1,32 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/filename.h>
+
+#include <cctype>
+#include <string>
+#include <string_view>
+
+std::string strip_bad_filename_chars(std::string_view filename)
+{
+    constexpr std::string_view bad_chars{"!$&*()|'\";<>[]{}?/`\\ \t"};
+    std::string                result;
+    result.reserve(filename.size());
+    for (const char ch : filename)
+    {
+        if (std::isprint(static_cast<unsigned char>(ch)) && bad_chars.find(ch) == std::string_view::npos)
+        {
+            result.push_back(ch);
+        }
+    }
+    return result;
+}
+
+void trim_filename_end(std::string &)
+{
+}
+
+bool is_reserved_filename(std::string_view filename)
+{
+    return !filename.empty() && filename.size() <= 2 && filename.front() == '.';
+}

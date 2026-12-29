@@ -1,0 +1,51 @@
+// This software is copyrighted as detailed in the LICENSE file.
+// Copyright (c) 2026, Richard Thomson
+
+#include <config/filename.h>
+
+#include <config/string_case_compare.h>
+
+#include <cctype>
+#include <string>
+#include <string_view>
+
+std::string strip_bad_filename_chars(std::string_view filename)
+{
+    constexpr std::string_view bad_chars{"<>:\"/\\|?* \t"};
+    std::string                result;
+    result.reserve(filename.size());
+    for (const char ch : filename)
+    {
+        if (std::isprint(static_cast<unsigned char>(ch)) && bad_chars.find(ch) == std::string_view::npos)
+        {
+            result.push_back(ch);
+        }
+    }
+    return result;
+}
+
+void trim_filename_end(std::string &filename)
+{
+    while (!filename.empty() && (filename.back() == ' ' || filename.back() == '.'))
+    {
+        filename.pop_back();
+    }
+}
+
+bool is_reserved_filename(std::string_view filename)
+{
+    if (filename == "." || filename == "..")
+    {
+        return true;
+    }
+
+    const std::string_view device_name = filename.substr(0, filename.find('.'));
+    if (device_name.size() == 3)
+    {
+        return string_case_equal(device_name, "aux") || string_case_equal(device_name, "con") ||
+               string_case_equal(device_name, "nul") || string_case_equal(device_name, "prn");
+    }
+    const std::string_view prefix = device_name.substr(0, 3);
+    return device_name.size() > 3 && (string_case_equal(prefix, "com") || string_case_equal(prefix, "lpt")) &&
+           device_name.find_first_not_of("0123456789", 3) == std::string_view::npos;
+}

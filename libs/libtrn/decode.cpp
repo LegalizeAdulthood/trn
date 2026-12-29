@@ -3,11 +3,11 @@
 // This software is copyrighted as detailed in the LICENSE file.
 // Copyright (c) 2026, Richard Thomson
 
-#include <config/string_case_compare.h>
-
-#include "config/common.h"
 #include "trn/decode.h"
 
+#include "config/common.h"
+#include "config/filename.h"
+#include "config/string_case_compare.h"
 #include "trn/art.h"
 #include "trn/artio.h"
 #include "trn/artstate.h"
@@ -35,15 +35,8 @@
 
 namespace fs = std::filesystem;
 
-#ifdef USE_WINDOWS_FILENAME_RULES
-static constexpr std::string_view s_bad_chars{"<>:\"/\\|?* \t"};
-#else
-static constexpr std::string_view s_bad_chars{"!$&*()|'\";<>[]{}?/`\\ \t"};
-#endif
-
 std::string g_decode_filename;
 
-static bool bad_filename(std::string_view filename);
 static DecodeFunc decode_function(MimeEncoding encoding);
 static fs::path decode_mkdir(std::string_view filename);
 static void     decode_rmdir(const fs::path &dir);
@@ -58,67 +51,13 @@ std::string decode_fix_filename(std::string_view text)
     std::string path{text};
     std::replace(path.begin(), path.end(), '\\', '/');
 
-    std::string filename;
-    filename.reserve(path.size());
-    for (const char ch : fs::path{path}.filename().string())
-    {
-        if (std::isprint(static_cast<unsigned char>(ch)) && s_bad_chars.find(ch) == std::string_view::npos)
-        {
-            filename.push_back(ch);
-        }
-    }
-#ifdef USE_WINDOWS_FILENAME_RULES
-    while (!filename.empty() && (filename.back() == ' ' || filename.back() == '.'))
-    {
-        filename.pop_back();
-    }
-#endif
-    if (filename.empty() || bad_filename(filename))
+    std::string filename = strip_bad_filename_chars(fs::path{path}.filename().string());
+    trim_filename_end(filename);
+    if (filename.empty() || is_reserved_filename(filename))
     {
         filename = "x";
     }
     return filename;
-}
-
-// Returns true if "filename" is a bad choice
-static bool bad_filename(std::string_view filename)
-{
-#ifdef USE_WINDOWS_FILENAME_RULES
-    if (filename == "." || filename == "..")
-    {
-        return true;
-    }
-
-    const std::size_t      dot = filename.find('.');
-    const std::string_view device_name = dot == std::string_view::npos ? filename : filename.substr(0, dot);
-    if (device_name.size() == 3)
-    {
-        if (string_case_equal(device_name, "aux") || string_case_equal(device_name, "con") //
-            || string_case_equal(device_name, "nul") || string_case_equal(device_name, "prn"))
-        {
-            return true;
-        }
-    }
-    else if (device_name.size() == 4)
-    {
-        if (string_case_equal(device_name, "com1") || string_case_equal(device_name, "com2")    //
-            || string_case_equal(device_name, "com3") || string_case_equal(device_name, "com4") //
-            || string_case_equal(device_name, "lpt1") || string_case_equal(device_name, "lpt2") //
-            || string_case_equal(device_name, "lpt3"))
-        {
-            return true;
-        }
-    }
-#else
-    if (filename.size() <= 2 && !filename.empty())
-    {
-        if (filename.front() == '.')
-        {
-            return true;
-        }
-    }
-#endif
-    return false;
 }
 
 // Parse the subject looking for filename and part number information.
@@ -603,13 +542,7 @@ static DecodeFunc decode_function(MimeEncoding encoding)
 // return a directory to use for unpacking the pieces of a given filename
 static fs::path decode_mkdir(std::string_view filename)
 {
-    fs::path dir;
-
-#ifdef USE_WINDOWS_FILENAME_RULES
-    dir = file_exp("%Y/parts/");
-#else
-    dir = file_exp("%Y/m-prts-%L/");
-#endif
+    fs::path dir = file_exp(DECODE_PARTS_DIR);
     if (filename.empty())
     {
         return {};

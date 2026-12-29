@@ -10969,7 +10969,7 @@ void ViewArticleTest::SetUp()
     ExtractSaveArticleTest::SetUp();
     g_tmp_dir = (m_output_dir / "viewer temp").generic_string();
     g_login_name = "view-user";
-#ifdef USE_WINDOWS_FILENAME_RULES
+#ifdef _WIN32
     m_parts = fs::path{g_tmp_dir} / "parts";
 #else
     m_parts = fs::path{g_tmp_dir} / "m-prts-view-user";

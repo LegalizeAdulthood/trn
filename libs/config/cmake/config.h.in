@@ -313,6 +313,9 @@
 //
 #define CUSTOM_SAVER R"trn(@CUSTOM_SAVER@)trn"
 
+// Interpolation pattern for the multipart decode staging directory.
+#define DECODE_PARTS_DIR "@DECODE_PARTS_DIR@"
+
 // VERIFY_RIPEM:
 //      The shell command to verify a RIPEM signature.
 //
@@ -431,12 +434,6 @@
 
 // Both terminal backends provide input polling.
 #define PENDING
-
-// USE_WINDOWS_FILENAME_RULES:
-//      This symbol, if defined, indicates that decoded filenames should
-//      follow Windows filename restrictions.
-//
-#cmakedefine USE_WINDOWS_FILENAME_RULES
 
 // CHECK_NEWSRC_LOCK_PROCESS:
 //      This symbol, if defined, indicates that stale newsrc locks can be

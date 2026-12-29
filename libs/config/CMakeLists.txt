@@ -12,6 +12,7 @@ add_library(config
     common.cpp include/config/common.h
     include/config/config2.h
     include/config/file_access.h
+    include/config/filename.h
     include/config/get_domain_name.h
     include/config/get_local_hostname.h
     include/config/get_user_info.h
@@ -33,6 +34,8 @@ add_library(config
     cmake/fdio.io.h.in
     cmake/file_access.io.cpp.in
     cmake/file_access.unistd.cpp.in
+    cmake/filename.posix.cpp.in
+    cmake/filename.windows.cpp.in
     cmake/get_domain_name.unistd.cpp.in
     cmake/get_domain_name.windows.cpp.in
     cmake/get_local_hostname.unistd.cpp.in
@@ -60,6 +63,7 @@ add_library(config
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/env.h"
     "${CMAKE_CURRENT_BINARY_DIR}/include/config/fdio.h"
     "${CMAKE_CURRENT_BINARY_DIR}/file_access.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/filename.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/get_domain_name.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/get_local_hostname.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/get_user_info.cpp"
