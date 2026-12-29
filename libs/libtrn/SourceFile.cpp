@@ -84,23 +84,25 @@ int SourceFile::open(const fs::path &filename, std::string_view fetch_cmd, std::
         }
         else if (now - m_last_fetch > m_refetch_secs && (m_refetch_secs != 2 || !m_last_fetch))
         {
-            fp = std::fopen(filename.string().c_str(), "w+");
-            if (fp)
+            fmt::print("Getting {} file from {}.", fetch_cmd, server);
+            std::fflush(stdout);
+            if (!(g_nntp.link.flags & NNTP_NEW_CMD_OK))
             {
-                fmt::print("Getting {} file from {}.", fetch_cmd, server);
-                std::fflush(stdout);
-                // tell server we want the file
-                if (!(g_nntp.link.flags & NNTP_NEW_CMD_OK))
-                {
-                    use_first_line = !first_line.empty();
-                }
-                else if (nntp_list(fetch_cmd, "") < 0)
-                {
-                    fmt::print("\nCan't get {} file from server: \n{}\n", fetch_cmd, g_nntp.ser_line);
-                    term_down(2);
-                    std::fclose(fp);
-                    return 0;
-                }
+                use_first_line = !first_line.empty();
+            }
+            else if (nntp_list(fetch_cmd, "") < 0)
+            {
+                fmt::print("\nCan't get {} file from server: \n{}\n", fetch_cmd, g_nntp.ser_line);
+                term_down(2);
+                return 0;
+            }
+            fp = std::fopen(filename.string().c_str(), "w+");
+            if (!fp)
+            {
+                nntp_finish_list();
+            }
+            else
+            {
                 m_last_fetch = now;
                 if (g_net_speed > 8)
                 {

@@ -235,6 +235,30 @@ TEST_F(SourceFileRemoteOpenTest, openFetchesRemoteLinesFromServer)
     EXPECT_EQ("comp.lang.c++ 20 1 y\n", source_file.m_lines[1]);
 }
 
+TEST_F(SourceFileRemoteOpenTest, aRefusedListLeavesThePreviousCacheReadable)
+{
+    const fs::path    path = m_output_dir / "active";
+    const std::string original{"comp.old 10 1 y\n"};
+    std::ofstream{path} << original;
+    SourceFileOwner owner;
+    SourceFile     &source = owner.get();
+    ASSERT_EQ(1, source.open(path, "", ""));
+    source.m_refetch_secs = DEFAULT_REFETCH_SECS;
+    EXPECT_CALL(*m_connection, write_line(testing::StrEq("LIST"), testing::_));
+    EXPECT_CALL(*m_connection, read_line(testing::_)).WillOnce(testing::Return("502 permission denied"));
+
+    const int result = source.open(path, "active", "news.example");
+
+    EXPECT_EQ(0, result);
+    const SourceFile::Line cached = source.lookup("comp.old");
+    ASSERT_NE(nullptr, cached.text);
+    EXPECT_EQ(original, *cached.text);
+    std::ifstream saved{path};
+    std::string   line;
+    ASSERT_TRUE(std::getline(saved, line));
+    EXPECT_EQ("comp.old 10 1 y", line);
+}
+
 TEST_F(SourceFileRemoteOpenTest, openFetchesRemoteLinesFromMockServer)
 {
     const fs::path  source_path = m_output_dir / "active";
