@@ -362,14 +362,21 @@ static void prefetch_remote_lines(ArticleNum art_num, HeaderLineType which_line,
     }
     if (status > 0)
     {
+        std::string line;
         while (true)
         {
-            std::string line = nntp_get_a_line();
+            const NntpListRowStatus row_status = g_nntp.read_list_row(line);
+            if (row_status == NntpListRowStatus::TRANSPORT_FAILURE)
+            {
+                return;
+            }
 #ifdef DEBUG
             if (g_debug & DEB_NNTP)
-                fmt::print("<{}", line.empty() ? "<EOF>" : line);
+            {
+                fmt::print("<{}\n", line);
+            }
 #endif
-            if (g_nntp.at_list_end(line))
+            if (row_status == NntpListRowStatus::TERMINATOR)
             {
                 break;
             }

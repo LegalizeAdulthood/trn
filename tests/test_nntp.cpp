@@ -1114,3 +1114,21 @@ TEST_F(RemoteHeaderPrefetchTest, hdrEmptyValueDoesNotMarkArticleMissing)
     EXPECT_TRUE(g_cache.ptr(ArticleNum{1})->m_flags & AF_EXISTS);
     EXPECT_EQ("Casey <casey@example.test>", g_cache.ptr(ArticleNum{2})->get_cached_line_text(FROM_LINE, false));
 }
+
+TEST_F(RemoteHeaderPrefetchTest, leavesUnreadHeaderRecordsPendingAfterDisconnect)
+{
+    g_nntp.link.capabilities.available = true;
+    g_nntp.link.capabilities.add("HDR");
+    g_last_art = ArticleNum{3};
+    g_cache.ptr(ArticleNum{2})->m_flags = AF_EXISTS;
+    EXPECT_CALL(*m_connection, write_line(StrEq("HDR from 1-3"), _));
+    EXPECT_CALL(*m_connection, read_line(_))
+        .WillOnce(Return("225 headers follow"))
+        .WillOnce(Return("1 Casey <casey@example.test>\r\n"))
+        .WillOnce(DoAll(SetArgReferee<0>(error_code_t{boost::asio::error::eof}), Return(std::string{})));
+
+    const std::string from = prefetch_lines_copy(ArticleNum{1}, FROM_LINE);
+
+    EXPECT_EQ("Casey <casey@example.test>", from);
+    EXPECT_TRUE(g_cache.ptr(ArticleNum{2})->m_flags & AF_EXISTS);
+}
