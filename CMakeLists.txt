@@ -29,6 +29,7 @@ include(target_parallel_build)
 include(vs_startup_project)
 include(CTest)
 include(GNUInstallDirs)
+include(packaging/InstallUpgrade.cmake)
 
 set_cxx_standard(17)
 

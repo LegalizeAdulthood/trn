@@ -227,6 +227,11 @@ The install tree includes the built commands, generated posting helpers,
 generated private helper/data files, `HelpFiles`, and the supported man
 pages for `trn`, `Pnews`, and `Rnmail`.
 
+When installing over an existing tree with `cmake --install`, trn keeps
+site edits to `INIT` and `access.def` and writes differing defaults beside
+them as `INIT.new` and `access.def.new`. Review those files for changes to
+merge into your site configuration.
+
 The supported POSIX runtime layout is:
 
 - `${prefix}/${bindir}`: `trn`, `inews`, `nntplist`, `trn-artchk`,

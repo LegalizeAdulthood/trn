@@ -172,8 +172,9 @@ if(trn_rnmail_support_output)
     install(FILES "${PROJECT_SOURCE_DIR}/docs/windows-mail.md" DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 endif()
 install(PROGRAMS ${trn_private_helper_outputs} DESTINATION "${trn_private_lib_install_dir}")
+trn_install_action(trn_install_site_file "${CMAKE_CURRENT_BINARY_DIR}/access.def"
+    "${trn_private_lib_install_dir}")
 set(trn_private_data_outputs
-    "${CMAKE_CURRENT_BINARY_DIR}/access.def"
     "${CMAKE_CURRENT_BINARY_DIR}/newsnews")
 if(trn_norm_saver_support_output)
     list(APPEND trn_private_data_outputs "${trn_norm_saver_support_output}")
