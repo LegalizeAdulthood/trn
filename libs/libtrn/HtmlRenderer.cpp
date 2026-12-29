@@ -4,8 +4,6 @@
 // Copyright (c) 2026, Richard Thomson
 #include <trn/HtmlRenderer.h>
 
-#include <internal/mime-private.h>
-
 #include <config/common.h>
 #include <config/string_case_compare.h>
 #include <trn/artio.h>
@@ -20,9 +18,12 @@
 #include <fmt/format.h>
 
 #include <cctype>
+#include <charconv>
+#include <cstddef>
 #include <cstdio>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 enum TagFlags : std::uint16_t
@@ -68,12 +69,6 @@ struct HtmlTag
     std::string_view name;
     TagFlags         flags;
 };
-
-#ifdef USE_UTF_HACK
-#define CODE_POINT_MAX 0x7FFFFFFFL
-#else
-#define CODE_POINT_MAX 0x7F
-#endif
 
 // clang-format off
 static const HtmlTag s_tag_attr[LAST_TAG] = {
@@ -331,45 +326,25 @@ void HtmlRenderer::filter_into(std::string &output, std::string_view input)
         }
         else if (current == '&' && cursor[1] == '#')
         {
-            long int ncr = 0;
-            int      ncr_found = 0;
-            int      is_hex = cursor[2] == 'x';
-            int      base = is_hex ? 16 : 10;
-            int      i;
-            for (i = 0;; i++)
+            const bool                   is_hex = cursor_text.size() > 2 && cursor_text[2] == 'x';
+            const char                  *end = cursor + cursor_text.size();
+            CodePoint                    scalar{};
+            const std::from_chars_result parsed = std::from_chars(cursor + 2 + is_hex, end, scalar, is_hex ? 16 : 10);
+
+            const unsigned char delimiter = parsed.ptr == end ? '\0' : static_cast<unsigned char>(*parsed.ptr);
+            const bool          found = parsed.ec == std::errc{} && delimiter != '-' && !std::isalnum(delimiter);
+            const std::string   encoded = found && scalar != 0 ? encode_utf8_scalar(scalar) : std::string{};
+            if (!encoded.empty() || (found && scalar == 0))
             {
-                int c = cursor[2 + is_hex + i];
-                int v = s_index_hex[c];
-                if (c == '\0' || v == XX || v > base)
-                {
-                    break;
-                }
-                ncr *= base;
-                ncr += v;
-            }
-            if (i)
-            {
-                char det = cursor[2 + is_hex + i];
-                if (det == ';')
-                {
-                    ncr_found = 2 + is_hex + i;
-                }
-                else if (!(det == '-' || std::isalnum(det))) // see html-spec.txt 3.2.1
-                {
-                    ncr_found = 1 + is_hex + i;
-                }
-            }
-            if (ncr_found && ncr <= CODE_POINT_MAX)
-            {
-                if (ncr)
-                {
-                    output += encode_utf8_scalar(static_cast<CodePoint>(ncr));
-                }
-                pos += static_cast<std::size_t>(ncr_found);
+                output += encoded;
+                const std::size_t length = static_cast<std::size_t>(parsed.ptr - cursor);
+                pos += delimiter == ';' ? length : length - 1;
             }
             else
             {
+                output_prep(output);
                 output.push_back(current);
+                flags |= HF_NL_OK | HF_P_OK | HF_SPACE_OK;
             }
         }
         else if (current == '&' && std::isalpha(cursor[1])) // see html-spec.txt 3.2.1

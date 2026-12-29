@@ -2166,6 +2166,28 @@ TEST_F(ArticleIoTest, htmlScanningIgnoresLegacyCharsetState)
     EXPECT_EQ("\xF0\x9F\x98\x9A \n", line);
 }
 
+class InvalidHtmlReferenceTest : public ArticleIoTest, public testing::WithParamInterface<const char *>
+{
+};
+
+TEST_P(InvalidHtmlReferenceTest, preservesTheLiteralText)
+{
+    m_mime_section.mime_parse_type("text/html; charset=UTF-8");
+    g_mime.section = &m_mime_section;
+    g_mime.state = HTML_TEXT_MIME;
+    g_mime.is_mime = true;
+    const std::string reference{GetParam()};
+    open_article_text("<b>" + reference + "</b>\n");
+    std::string line;
+
+    ASSERT_TRUE(read_art_buf(line, false));
+
+    EXPECT_EQ(reference + " \n", line);
+}
+
+INSTANTIATE_TEST_SUITE_P(InvalidValues, InvalidHtmlReferenceTest,
+                         testing::Values("&#xD800;", "&#x110000;", "&#18446744073709551616;"));
+
 TEST_F(ArticleIoTest, unencodedTextUsesDeclaredCharsetWithoutMimeVersion)
 {
     m_mime_section.mime_parse_type("text/plain; charset=Latin1");
