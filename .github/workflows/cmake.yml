@@ -90,6 +90,7 @@ jobs:
         trace: "false"
 
     - name: CMake workflow on FreeBSD
+      id: vm
       uses: vmactions/freebsd-vm@b84ab5559b5a1bb4b8ee2737d2506a16e1737636 # v1
       env:
         VCPKG_GITHUB_CACHE_TOKEN: ${{github.token}}
@@ -123,7 +124,7 @@ jobs:
           rmdir .freebsd-copyback
 
     - name: Analyze vcpkg package cache
-      if: always()
+      if: ${{ !cancelled() && hashFiles('build.log') != '' }}
       uses: LegalizeAdulthood/vcpkg-github-cache/analyze@40cd86389171f069d4524dc5c2c2588c89a93cd8 # v1.5
       with:
         token: ${{github.token}}
@@ -134,13 +135,19 @@ jobs:
         trace: "false"
 
     - name: Check FreeBSD build status
-      if: always()
+      if: ${{ !cancelled() && (steps.vm.outcome == 'success' || steps.vm.outcome == 'failure') }}
+      env:
+        VM_OUTCOME: ${{ steps.vm.outcome }}
       run: |
-        if [ ! -f build.status ]; then
-          echo "build.status was not copied back from the FreeBSD VM"
-          exit 1
+        if [ -f build.status ]; then
+          exit "$(cat build.status)"
         fi
-        exit "$(cat build.status)"
+        if [ "$VM_OUTCOME" = failure ]; then
+          echo "::error::FreeBSD VM action failed before returning build results. See the CMake workflow on FreeBSD step."
+        else
+          echo "::error::build.status was not copied back from the FreeBSD VM"
+        fi
+        exit 1
 
   build-netbsd:
     runs-on: ubuntu-24.04
@@ -164,6 +171,7 @@ jobs:
         trace: "false"
 
     - name: CMake workflow on NetBSD
+      id: vm
       uses: vmactions/netbsd-vm@99816dccf75edf233ed6cd00a159e3a5b85ea373 # v1
       env:
         VCPKG_GITHUB_CACHE_TOKEN: ${{github.token}}
@@ -202,7 +210,7 @@ jobs:
           rmdir .netbsd-copyback
 
     - name: Analyze vcpkg package cache
-      if: always()
+      if: ${{ !cancelled() && hashFiles('build.log') != '' }}
       uses: LegalizeAdulthood/vcpkg-github-cache/analyze@40cd86389171f069d4524dc5c2c2588c89a93cd8 # v1.5
       with:
         token: ${{github.token}}
@@ -213,13 +221,19 @@ jobs:
         trace: "false"
 
     - name: Check NetBSD build status
-      if: always()
+      if: ${{ !cancelled() && (steps.vm.outcome == 'success' || steps.vm.outcome == 'failure') }}
+      env:
+        VM_OUTCOME: ${{ steps.vm.outcome }}
       run: |
-        if [ ! -f build.status ]; then
-          echo "build.status was not copied back from the NetBSD VM"
-          exit 1
+        if [ -f build.status ]; then
+          exit "$(cat build.status)"
         fi
-        exit "$(cat build.status)"
+        if [ "$VM_OUTCOME" = failure ]; then
+          echo "::error::NetBSD VM action failed before returning build results. See the CMake workflow on NetBSD step."
+        else
+          echo "::error::build.status was not copied back from the NetBSD VM"
+        fi
+        exit 1
 
   build-openbsd:
     runs-on: ubuntu-24.04
@@ -243,6 +257,7 @@ jobs:
         trace: "false"
 
     - name: CMake workflow on OpenBSD
+      id: vm
       uses: vmactions/openbsd-vm@18edb32f4e48dae5865d7b8b3a9587bc01218a20 # v1
       env:
         VCPKG_GITHUB_CACHE_TOKEN: ${{github.token}}
@@ -280,7 +295,7 @@ jobs:
           rmdir .openbsd-copyback
 
     - name: Analyze vcpkg package cache
-      if: always()
+      if: ${{ !cancelled() && hashFiles('build.log') != '' }}
       uses: LegalizeAdulthood/vcpkg-github-cache/analyze@40cd86389171f069d4524dc5c2c2588c89a93cd8 # v1.5
       with:
         token: ${{github.token}}
@@ -291,10 +306,16 @@ jobs:
         trace: "false"
 
     - name: Check OpenBSD build status
-      if: always()
+      if: ${{ !cancelled() && (steps.vm.outcome == 'success' || steps.vm.outcome == 'failure') }}
+      env:
+        VM_OUTCOME: ${{ steps.vm.outcome }}
       run: |
-        if [ ! -f build.status ]; then
-          echo "build.status was not copied back from the OpenBSD VM"
-          exit 1
+        if [ -f build.status ]; then
+          exit "$(cat build.status)"
         fi
-        exit "$(cat build.status)"
+        if [ "$VM_OUTCOME" = failure ]; then
+          echo "::error::OpenBSD VM action failed before returning build results. See the CMake workflow on OpenBSD step."
+        else
+          echo "::error::build.status was not copied back from the OpenBSD VM"
+        fi
+        exit 1
