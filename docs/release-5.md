@@ -97,6 +97,63 @@ or defer an issue, use `Fixes` only when the issue is actually resolved.
 
 ## Implementation Slices
 
+### 49.1 Modernize inline OpenPGP signing in Pnews
+
+Tasks:
+
+- Use modern GnuPG commands for Sign, Test, and Unsign in the Unix and
+  Windows Pnews scripts. Allow the user to select a signing key.
+- Keep inline OpenPGP as the default when the user asks to sign. Use the
+  legacy arguments and input/output contract for inline operations when
+  the user explicitly sets `PGPCOMMAND`.
+- Document signer setup and the legacy override in `man/Pnews.1`.
+
+Acceptance:
+
+- Tests cover modern Sign, Test, and Unsign and the existing wrapper
+  contract on both platforms. A failed signer leaves the draft intact.
+- An inline signature verifies on the article received after submission
+  through `inews`. Unsigned posting works without signing tools.
+
+### 49.2 Offer PGP/MIME signing in Pnews
+
+Tasks:
+
+- Offer inline OpenPGP and PGP/MIME when the user chooses Sign in either
+  Pnews script. Let the user configure a preferred format.
+- Finish composing the MIME entity before signing. Emit `multipart/signed`
+  with an `application/pgp-signature` part per RFC 3156. Have Test and
+  Unsign recognize the format already present in the draft.
+- Document format selection and verification in `man/Pnews.1`.
+
+Acceptance:
+
+- Tests cover explicit and configured format selection on Unix and
+  Windows. The PGP/MIME signature verifies after submission, including a
+  body with non-ASCII text and a configured text signature footer.
+- Unsign restores the unsigned draft for editing.
+
+### 49.3 Offer S/MIME signing in Pnews
+
+Tasks:
+
+- Add S/MIME to the same signing format choice on Unix and Windows. Use a
+  user-selected X.509 certificate and private key to sign the MIME entity
+  and emit `multipart/signed` with an `application/pkcs7-signature` part
+  per RFC 8551.
+- Document an OpenSSL setup for both platforms and allow a configured
+  S/MIME signer to select a certificate from its own store. Pass the MIME
+  entity to that signer and consume its detached CMS signature. Leave key
+  access and passphrase or PIN prompts to the signer.
+- Extend Test and Unsign to recognize S/MIME drafts. Document certificate
+  selection and the signing workflow in `man/Pnews.1`.
+
+Acceptance:
+
+- Tests use a test certificate to verify a submitted S/MIME article on
+  both platforms. A missing certificate or signer failure leaves the draft
+  intact. Unsign restores the unsigned draft for editing.
+
 ## Deferred Slices
 
 ### Deferred. Python NNTP Fixture Server
