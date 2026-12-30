@@ -47,7 +47,9 @@ int launch_shell(const char *shell_path, const std::string &command_text, ShellO
     {
         std::signal(SIGINT, interrupt_handler);
     }
-    return error ? -1 : WEXITSTATUS(child.native_exit_code());
+    // NetBSD's WEXITSTATUS takes the address of its argument.
+    const int status = child.native_exit_code();
+    return error ? -1 : WEXITSTATUS(status);
 }
 
 std::string quote_shell_filename(std::string_view filename)
