@@ -95,6 +95,23 @@ When a slice is the final active slice for an open GitHub issue, its
 commit description must include `Fixes #nnn`.  If a slice can either fix
 or defer an issue, use `Fixes` only when the issue is actually resolved.
 
+## Implementation Slices
+
+### 48. Render HTML Articles Without MIME-Version
+
+Issue: [#40](https://github.com/LegalizeAdulthood/trn/issues/40).
+
+1. Add a pager regression test using a synthetic article with
+   `Content-Type: text/html`, an HTML body, and no `MIME-Version`. Assert
+   that normal reading displays the rendered text without the HTML tags.
+   Run the test against the current implementation and verify it fails
+   because the pager shows the HTML source.
+2. Route articles with an explicit top-level `text/html` media type
+   through the built-in HTML renderer when `MIME-Version` is absent.
+   Preserve the MIME header magic setting and verbatim display.
+3. Rerun the regression test and verify it passes. Verify the existing
+   HTML and multipart presentation tests still pass.
+
 ## Deferred Slices
 
 ### Deferred. Python NNTP Fixture Server
