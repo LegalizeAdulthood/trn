@@ -123,6 +123,28 @@ jobs:
           mv .freebsd-copyback/* .
           rmdir .freebsd-copyback
 
+    - name: Summarize FreeBSD VM failure
+      if: ${{ always() && steps.vm.outcome != 'success' }}
+      env:
+        VM_OUTCOME: ${{ steps.vm.outcome }}
+        JOB_LOG_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/job/${{ job.check_run_id }}
+      run: |
+        {
+          printf '### FreeBSD VM / infrastructure: %s\n\n' "$VM_OUTCOME"
+          printf '%s\n' "- VM action: $VM_OUTCOME"
+          if [ -f build.status ]; then
+            printf '%s\n' "- Build status: $(cat build.status)"
+          else
+            printf '%s\n' '- Build status: not returned'
+          fi
+          if [ -f build.log ]; then
+            printf '%s\n' '- Build log: available'
+          else
+            printf '%s\n' '- Build log: unavailable'
+          fi
+          printf '\n[View the VM job log](%s)\n' "$JOB_LOG_URL"
+        } >> "$GITHUB_STEP_SUMMARY"
+
     - name: Analyze vcpkg package cache
       if: ${{ !cancelled() && hashFiles('build.log') != '' }}
       uses: LegalizeAdulthood/vcpkg-github-cache/analyze@40cd86389171f069d4524dc5c2c2588c89a93cd8 # v1.5
@@ -209,6 +231,28 @@ jobs:
           mv .netbsd-copyback/* .
           rmdir .netbsd-copyback
 
+    - name: Summarize NetBSD VM failure
+      if: ${{ always() && steps.vm.outcome != 'success' }}
+      env:
+        VM_OUTCOME: ${{ steps.vm.outcome }}
+        JOB_LOG_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/job/${{ job.check_run_id }}
+      run: |
+        {
+          printf '### NetBSD VM / infrastructure: %s\n\n' "$VM_OUTCOME"
+          printf '%s\n' "- VM action: $VM_OUTCOME"
+          if [ -f build.status ]; then
+            printf '%s\n' "- Build status: $(cat build.status)"
+          else
+            printf '%s\n' '- Build status: not returned'
+          fi
+          if [ -f build.log ]; then
+            printf '%s\n' '- Build log: available'
+          else
+            printf '%s\n' '- Build log: unavailable'
+          fi
+          printf '\n[View the VM job log](%s)\n' "$JOB_LOG_URL"
+        } >> "$GITHUB_STEP_SUMMARY"
+
     - name: Analyze vcpkg package cache
       if: ${{ !cancelled() && hashFiles('build.log') != '' }}
       uses: LegalizeAdulthood/vcpkg-github-cache/analyze@40cd86389171f069d4524dc5c2c2588c89a93cd8 # v1.5
@@ -293,6 +337,28 @@ jobs:
             ! -name .openbsd-copyback -exec rm -rf {} +
           mv .openbsd-copyback/* .
           rmdir .openbsd-copyback
+
+    - name: Summarize OpenBSD VM failure
+      if: ${{ always() && steps.vm.outcome != 'success' }}
+      env:
+        VM_OUTCOME: ${{ steps.vm.outcome }}
+        JOB_LOG_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/job/${{ job.check_run_id }}
+      run: |
+        {
+          printf '### OpenBSD VM / infrastructure: %s\n\n' "$VM_OUTCOME"
+          printf '%s\n' "- VM action: $VM_OUTCOME"
+          if [ -f build.status ]; then
+            printf '%s\n' "- Build status: $(cat build.status)"
+          else
+            printf '%s\n' '- Build status: not returned'
+          fi
+          if [ -f build.log ]; then
+            printf '%s\n' '- Build log: available'
+          else
+            printf '%s\n' '- Build log: unavailable'
+          fi
+          printf '\n[View the VM job log](%s)\n' "$JOB_LOG_URL"
+        } >> "$GITHUB_STEP_SUMMARY"
 
     - name: Analyze vcpkg package cache
       if: ${{ !cancelled() && hashFiles('build.log') != '' }}
