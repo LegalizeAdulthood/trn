@@ -1969,7 +1969,19 @@ std::string_view PagerArticleTest::page_text(std::size_t page) const
     return text.substr(0, text.find("--MORE--("));
 }
 
-class PagerHtmlArticleTest : public PagerArticleTest
+struct PagerHtmlArticle
+{
+    const char      *name;
+    std::string_view headers;
+    std::string_view body;
+};
+
+void PrintTo(const PagerHtmlArticle &article, std::ostream *output)
+{
+    *output << article.name;
+}
+
+class PagerHtmlArticleTest : public PagerArticleTest, public WithParamInterface<PagerHtmlArticle>
 {
 protected:
     void load_html();
@@ -1982,10 +1994,10 @@ private:
 
 void PagerHtmlArticleTest::load_html()
 {
-    load_body("<b>HTML &amp; text</b>\n", "Content-Type: text/html; charset=UTF-8\n");
+    load_body(GetParam().body, GetParam().headers);
 }
 
-TEST_F(PagerHtmlArticleTest, rendersHtmlWithoutMimeVersion)
+TEST_P(PagerHtmlArticleTest, rendersHtmlWithoutMimeVersion)
 {
     load_html();
 
@@ -1995,25 +2007,33 @@ TEST_F(PagerHtmlArticleTest, rendersHtmlWithoutMimeVersion)
     EXPECT_THAT(m_rendered, Not(HasSubstr("<b>")));
 }
 
-TEST_F(PagerHtmlArticleTest, displaysRawHtmlWhenMimeMagicIsDisabled)
+TEST_P(PagerHtmlArticleTest, displaysRawHtmlWhenMimeMagicIsDisabled)
 {
     g_header_rules.type[MIME_VER_LINE].flags &= ~HT_MAGIC;
     load_html();
 
     read_pages({});
 
-    EXPECT_THAT(m_rendered, HasSubstr("<b>HTML &amp; text</b>"));
+    EXPECT_THAT(m_rendered, HasSubstr(std::string{GetParam().body}));
 }
 
-TEST_F(PagerHtmlArticleTest, displaysRawHtmlInVerbatimMode)
+TEST_P(PagerHtmlArticleTest, displaysRawHtmlInVerbatimMode)
 {
     g_do_hiding = false;
     load_html();
 
     read_pages({});
 
-    EXPECT_THAT(m_rendered, HasSubstr("<b>HTML &amp; text</b>"));
+    EXPECT_THAT(m_rendered, HasSubstr(std::string{GetParam().body}));
 }
+
+INSTANTIATE_TEST_SUITE_P(WithoutMimeVersion, PagerHtmlArticleTest,
+                         Values(PagerHtmlArticle{"SinglePart", "Content-Type: text/html; charset=UTF-8\n",
+                                                 "<b>HTML &amp; text</b>\n"},
+                                PagerHtmlArticle{"Multipart", "Content-Type: multipart/mixed; boundary=\"html-part\"\n",
+                                                 "--html-part\nContent-Type: text/html; charset=UTF-8\n\n"
+                                                 "<b>HTML &amp; text</b>\n--html-part--\n"}),
+                         [](const TestParamInfo<PagerHtmlArticle> &info) { return info.param.name; });
 
 struct ArticleCacheCase
 {

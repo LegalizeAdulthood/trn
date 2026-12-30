@@ -101,7 +101,8 @@ void mime_set_article()
     const bool has_mime_version = g_parsed_header.positions[MIME_VER_LINE].min_pos >= 0;
     const bool declared_html =
         g_mime.section->m_type_name && string_case_equal(*g_mime.section->m_type_name, "text/html");
-    g_mime.is_mime = (g_header_rules.type[MIME_VER_LINE].flags & HT_MAGIC) && (has_mime_version || declared_html);
+    g_mime.is_mime = (g_header_rules.type[MIME_VER_LINE].flags & HT_MAGIC) &&
+                     (has_mime_version || declared_html || g_mime.section->m_type == MULTIPART_MIME);
 
     if (g_mime.is_mime)
     {
