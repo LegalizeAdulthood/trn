@@ -1969,6 +1969,52 @@ std::string_view PagerArticleTest::page_text(std::size_t page) const
     return text.substr(0, text.find("--MORE--("));
 }
 
+class PagerHtmlArticleTest : public PagerArticleTest
+{
+protected:
+    void load_html();
+
+private:
+    ValueSaver<bool>            m_hiding{g_do_hiding, true};
+    ValueSaver<HeaderTypeFlags> m_magic{g_header_rules.type[MIME_VER_LINE].flags,
+                                        g_header_rules.type[MIME_VER_LINE].flags | HT_MAGIC};
+};
+
+void PagerHtmlArticleTest::load_html()
+{
+    load_body("<b>HTML &amp; text</b>\n", "Content-Type: text/html; charset=UTF-8\n");
+}
+
+TEST_F(PagerHtmlArticleTest, rendersHtmlWithoutMimeVersion)
+{
+    load_html();
+
+    read_pages({});
+
+    EXPECT_THAT(m_rendered, HasSubstr("HTML & text"));
+    EXPECT_THAT(m_rendered, Not(HasSubstr("<b>")));
+}
+
+TEST_F(PagerHtmlArticleTest, displaysRawHtmlWhenMimeMagicIsDisabled)
+{
+    g_header_rules.type[MIME_VER_LINE].flags &= ~HT_MAGIC;
+    load_html();
+
+    read_pages({});
+
+    EXPECT_THAT(m_rendered, HasSubstr("<b>HTML &amp; text</b>"));
+}
+
+TEST_F(PagerHtmlArticleTest, displaysRawHtmlInVerbatimMode)
+{
+    g_do_hiding = false;
+    load_html();
+
+    read_pages({});
+
+    EXPECT_THAT(m_rendered, HasSubstr("<b>HTML &amp; text</b>"));
+}
+
 struct ArticleCacheCase
 {
     const char              *name;

@@ -96,13 +96,12 @@ void mime_set_article()
     g_mime.init_sections();
     // TODO: Check mime version #?
     g_mime.multimedia_mime = false;
-    g_mime.is_mime =
-        g_header_rules.type[MIME_VER_LINE].flags & HT_MAGIC && g_parsed_header.positions[MIME_VER_LINE].min_pos >= 0;
 
-    {
-        std::string s = fetch_lines(g_nav.target.num, CONT_TYPE_LINE);
-        g_mime.section->mime_parse_type(s);
-    }
+    g_mime.section->mime_parse_type(fetch_lines(g_nav.target.num, CONT_TYPE_LINE));
+    const bool has_mime_version = g_parsed_header.positions[MIME_VER_LINE].min_pos >= 0;
+    const bool declared_html =
+        g_mime.section->m_type_name && string_case_equal(*g_mime.section->m_type_name, "text/html");
+    g_mime.is_mime = (g_header_rules.type[MIME_VER_LINE].flags & HT_MAGIC) && (has_mime_version || declared_html);
 
     if (g_mime.is_mime)
     {
