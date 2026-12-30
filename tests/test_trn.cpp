@@ -9356,6 +9356,8 @@ private:
 void NewsgroupSelectorRefreshStateTest::SetUp()
 {
     NewsgroupSelectorDelegatedExitStateTest::SetUp();
+    // The refresh sources open the active file already opened by the base fixture.
+    m_data_source.m_act_sf.close();
     m_saved_sources.swap(g_data_sources);
     g_data_sources.reserve(4);
     (void) add_refresh_source();
